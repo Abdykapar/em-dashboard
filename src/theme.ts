@@ -2,10 +2,9 @@
 import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
-  typography: {
-    fontFamily: "var(--font-roboto)",
+  cssVariables: {
+    colorSchemeSelector: "class",
   },
-  cssVariables: true,
   colorSchemes: {
     light: {
       palette: {
@@ -14,12 +13,15 @@ const theme = createTheme({
         },
         background: {
           default: "#EEEFF2",
+          paper: "#FFFFFF",
         },
         grey: {
           100: "#8C929D",
+          200: "#EEEFF2",
         },
         text: {
           primary: "#303651",
+          secondary: "#2664EB",
         },
       },
     },
@@ -29,13 +31,16 @@ const theme = createTheme({
           main: "#E0C2FF",
         },
         background: {
-          default: "#EEEFF2",
+          default: "#060910",
+          paper: "#0E1118",
         },
         grey: {
           100: "#8C929D",
+          200: "#191E29",
         },
         text: {
-          primary: "#303651",
+          primary: "#FFFFFF",
+          secondary: "#2664EB",
         },
       },
     },
