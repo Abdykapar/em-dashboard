@@ -1,0 +1,62 @@
+.em-sidebar {
+  width: 256px;
+  height: 100vh;
+  padding: 30px 16px 30px 24px;
+  display: grid;
+  gap: 54px;
+  align-content: flex-start;
+  grid-template-rows: auto 1fr auto;
+
+  &__logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__logo {
+    font-family: Gilroy;
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 100%;
+  }
+
+  &__menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-grow: 1;
+
+    &-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 16px;
+      cursor: pointer;
+      color: var(--mui-palette-grey-100);
+
+      &.active {
+        background-color: var(--mui-palette-background-default);
+        border-radius: 8px;
+        color: var(--mui-palette-text-primary);
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    &-item {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      cursor: pointer;
+
+      &.active {
+        background-color: var(--mui-palette-background-default);
+        border-radius: 8px;
+      }
+    }
+  }
+}

@@ -12,7 +12,15 @@ const theme = createTheme({
         primary: {
           main: "#FF5733",
         },
-        // ...other tokens
+        background: {
+          default: "#EEEFF2",
+        },
+        grey: {
+          100: "#8C929D",
+        },
+        text: {
+          primary: "#303651",
+        },
       },
     },
     dark: {
@@ -20,7 +28,15 @@ const theme = createTheme({
         primary: {
           main: "#E0C2FF",
         },
-        // ...other tokens
+        background: {
+          default: "#EEEFF2",
+        },
+        grey: {
+          100: "#8C929D",
+        },
+        text: {
+          primary: "#303651",
+        },
       },
     },
   },
