@@ -1,0 +1,36 @@
+.card-layout {
+  background-color: var(--mui-palette-background-paper);
+  padding: 16px;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  background-color: var(--mui-palette-background-default);
+  height: 40px;
+  border-radius: 8px;
+
+  &__column {
+    padding: 0 16px;
+    width: 180px;
+  }
+}
+
+.table-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 40px;
+  margin: 1rem 0;
+
+  &__row {
+    display: flex;
+  }
+
+  &__cell {
+    padding: 0 16px;
+    width: 180px;
+    overflow: hidden;
+    text-wrap-mode: nowrap;
+  }
+}

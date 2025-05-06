@@ -1,7 +1,7 @@
 "use client";
 
 import { IconButton } from "@mui/material";
-import React, { useState } from "react";
+import React from "react";
 import ArrowLeft from "./icons/ArrowLeft";
 import { menuItems } from "@/utils/contstants";
 import LogoutIcon from "./icons/LogoutIcon";
@@ -9,9 +9,12 @@ import SettingsIcon from "./icons/SettingsIcon";
 import ChatIcon from "./icons/ChatIcon";
 import ProfileIcon from "./icons/ProfileIcon";
 import theme from "@/theme";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Sidebar() {
-  const [selected, setSelected] = useState("main");
+  const pathname = usePathname();
+
   return (
     <div className='em-sidebar'>
       <div className='em-sidebar__logo-wrapper'>
@@ -23,24 +26,24 @@ export default function Sidebar() {
 
       <div className='em-sidebar__menu'>
         {menuItems.map(({ name, Icon, key }) => (
-          <div
-            className={
-              selected === key
-                ? "em-sidebar__menu-item active"
-                : "em-sidebar__menu-item"
-            }
-            key={name}
-            onClick={() => setSelected(key)}
-          >
-            <Icon
-              color={
-                selected === key
-                  ? theme.palette.text.secondary
-                  : theme.palette.grey[100]
+          <Link key={name} href={`/${key}`}>
+            <div
+              className={
+                pathname === `/${key}`
+                  ? "em-sidebar__menu-item active"
+                  : "em-sidebar__menu-item"
               }
-            />
-            {name}
-          </div>
+            >
+              <Icon
+                color={
+                  pathname === `/${key}`
+                    ? theme.palette.text.secondary
+                    : theme.palette.grey[100]
+                }
+              />
+              {name}
+            </div>
+          </Link>
         ))}
       </div>
 
