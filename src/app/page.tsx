@@ -1,12 +1,10 @@
-import Sidebar from "@/components/Sidebar";
+import MainLayout from "@/components/layouts/MainLayout";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 
 export default function Home() {
   return (
-    <div>
-      <Sidebar />
-
+    <MainLayout>
       <ThemeSwitcher />
-    </div>
+    </MainLayout>
   );
 }

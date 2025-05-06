@@ -1,0 +1,56 @@
+.em-header {
+  grid-area: header;
+  background-color: var(--mui-palette-background-paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+
+  &__company {
+    font-size: 24px;
+  }
+
+  &__menu-item {
+    font-size: 24px;
+    padding: 0 24px;
+    &:not(:first-child) {
+      border-left: 0.5px solid var(--mui-palette-grey-100);
+    }
+  }
+
+  &__menus {
+    display: flex;
+    align-items: center;
+  }
+}
+.em-search {
+  position: relative;
+  min-width: 184px;
+  height: 100%;
+  display: flex;
+  gap: 20px;
+
+  &__input {
+    width: 100%;
+    outline: none;
+    border: none;
+    background-color: inherit;
+  }
+}
+
+.notification {
+  &__button {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--mui-palette-error-main);
+      border-radius: 50%;
+    }
+  }
+}
