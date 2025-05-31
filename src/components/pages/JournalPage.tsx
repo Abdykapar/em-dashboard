@@ -16,12 +16,19 @@ export default function JournalPage() {
   ];
   return (
     <CardLayout>
-      <div>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
         <TableHeader columns={columns} />
-        <Box>
+        <Box sx={{ display: "flex", gap: "16px" }}>
           <PrimaryButton label='Активные' />
+          <PrimaryButton secondary label='Подозрительные' />
         </Box>
-      </div>
+      </Box>
       <TableContent columns={columns} rows={rows} />
     </CardLayout>
   );

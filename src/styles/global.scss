@@ -12,10 +12,19 @@
 
 * {
   box-sizing: border-box;
+  font-family: Gilroy;
+  //   color: var(--mui-palette-text-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+ul,
+li {
   padding: 0;
   margin: 0;
-  font-family: Gilroy;
-  color: var(--mui-palette-text-primary);
 }
 
 a {
@@ -27,17 +36,16 @@ ul {
   list-style: none;
 }
 
-
 .main-layout {
-    display: grid;
-    grid-template-areas: 
-      "sidebar header"
-      "sidebar content";
-      grid-template-rows: 88px 1fr;
-      grid-template-columns: 256px 1fr;
+  display: grid;
+  grid-template-areas:
+    "sidebar header"
+    "sidebar content";
+  grid-template-rows: 88px 1fr;
+  grid-template-columns: 256px 1fr;
 
-    &__content {
-        grid-area: content;
-        padding: 24px;
-    }
+  &__content {
+    grid-area: content;
+    padding: 24px;
+  }
 }
