@@ -14,6 +14,12 @@ const theme = createTheme({
         secondary: {
           main: "#EEEFF2",
         },
+        info: {
+          main: "#2664EB",
+        },
+        success: {
+          main: "#A3F1B7",
+        },
         background: {
           default: "#EEEFF2",
           paper: "#FFFFFF",
@@ -39,6 +45,9 @@ const theme = createTheme({
         },
         secondary: {
           main: "#191E29",
+        },
+        info: {
+          main: "#5081F2",
         },
         background: {
           default: "#060910",

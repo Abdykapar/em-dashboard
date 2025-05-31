@@ -3,7 +3,9 @@ import CardLayout from "../layouts/CardLayout";
 import TableHeader from "../elements/table/TableHeader";
 import TableContent from "../elements/table/TableContent";
 import { Box } from "@mui/material";
-import PrimaryButton from "../elements/buttons/PrimaryButton";
+import PrimaryButton, {
+  SecondaryButton,
+} from "../elements/buttons/PrimaryButton";
 
 export default function JournalPage() {
   const columns = [
@@ -26,7 +28,7 @@ export default function JournalPage() {
         <TableHeader columns={columns} />
         <Box sx={{ display: "flex", gap: "16px" }}>
           <PrimaryButton label='Активные' />
-          <PrimaryButton secondary label='Подозрительные' />
+          <SecondaryButton label='Подозрительные' />
         </Box>
       </Box>
       <TableContent columns={columns} rows={rows} />
