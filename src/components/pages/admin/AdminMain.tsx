@@ -6,9 +6,11 @@ import SettingsIcon from "@/components/icons/SettingsIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import theme from "@/theme";
 import { Chip } from "@mui/material";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 export default function AdminMain() {
+  const router = useRouter();
   const columns = [
     { key: "name", title: "ФИО" },
     { key: "p", title: "Почта" },
@@ -29,10 +31,13 @@ export default function AdminMain() {
       ac: <SettingsIcon color={theme.palette.primary.main} />,
     },
   ];
+  const handleClick = (row: any) => {
+    router.push(`/admin/profile`);
+  };
   return (
     <CardLayout>
       <TableHeader columns={columns} />
-      <TableContent columns={columns} rows={rows} />
+      <TableContent columns={columns} rows={rows} onClick={handleClick} />
     </CardLayout>
   );
 }

@@ -50,38 +50,6 @@ ul {
   }
 }
 
-.info-card {
-  width: 272px;
-  height: 104px;
-  border-radius: 8px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--mui-palette-background-paper);
-  gap: 8px;
-  color: var(--mui-palette-grey-300);
-
-  strong {
-    font-weight: 500;
-    font-size: 32px;
-    line-height: 100%;
-    letter-spacing: 0px;
-    display: block;
-    text-align: center;
-  }
-
-  span {
-    font-size: 16px;
-    line-height: 100%;
-    letter-spacing: 0px;
-  }
-
-  &.active {
-    border: 1px solid var(--mui-palette-info-main);
-    color: var(--mui-palette-info-main);
-  }
-}
-
 .primary-btn {
   height: 40px;
   border-radius: 8px;
