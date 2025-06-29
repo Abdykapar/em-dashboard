@@ -27,7 +27,7 @@ export default function AdminMain() {
       d: "Консультант",
       n: "+996 555 555 555",
       pa: "024568145",
-      s: <Chip label='Активен' color='success' size='small' />,
+      s: <Chip label="Активен" color="success" size="small" />,
       ac: <SettingsIcon color={theme.palette.primary.main} />,
     },
   ];
@@ -37,7 +37,7 @@ export default function AdminMain() {
   return (
     <CardLayout>
       <TableHeader columns={columns} />
-      <TableContent columns={columns} rows={rows} onClick={handleClick} />
+      <TableContent columns={columns} rows={rows} handleClick={handleClick} />
     </CardLayout>
   );
 }
