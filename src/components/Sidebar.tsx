@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, IconButton, Stack } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
 import React, { useMemo } from "react";
 import ArrowLeft from "./icons/ArrowLeft";
 import { menuItems } from "@/utils/contstants";
@@ -11,7 +11,6 @@ import ProfileIcon from "./icons/ProfileIcon";
 import theme from "@/theme";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import BaseText from "./elements/Texts";
 
 function SidebarItem({
   name,
@@ -30,13 +29,15 @@ function SidebarItem({
     return pathname === `/${href}` || pathname.startsWith(`/${href}`);
   }, [href]);
 
+  const hasChilren = useMemo(() => !!children?.length, [children]);
+
   const selected = useMemo(() => {
     return active && !children?.length;
   }, [active, children]);
 
   return (
     <>
-      <Link href={`/${href}`}>
+      <Link href={`/${hasChilren ? children[0].key : href}`}>
         <div
           className={`em-sidebar__menu-item ${active && "active"} ${
             selected && "selected"
@@ -63,15 +64,11 @@ function SidebarItem({
             {!!children?.length && (
               <Box
                 sx={{
-                  transform:
-                    pathname === `/${href}`
-                      ? "rotate(270deg)"
-                      : "rotate(180deg)",
+                  transform: active ? "rotate(270deg)" : "rotate(180deg)",
                   path: {
-                    stroke:
-                      pathname === `/${href}`
-                        ? "var(--mui-palette-text-primary)"
-                        : "var(--mui-palette-grey-100)",
+                    stroke: active
+                      ? "var(--mui-palette-text-primary)"
+                      : "var(--mui-palette-grey-100)",
                   },
                   display: "flex",
                   alignItems: "center",
@@ -84,19 +81,20 @@ function SidebarItem({
         </div>
       </Link>
 
-      {children?.map((child) => (
-        <Link href={`/${child.key}`} key={child?.name + " child"}>
-          <div
-            className={
-              pathname === `/${child.key}`
-                ? "em-sidebar__menu-item primary selected"
-                : "em-sidebar__menu-item"
-            }
-          >
-            {child.name}
-          </div>
-        </Link>
-      ))}
+      {active &&
+        children?.map((child) => (
+          <Link href={`/${child.key}`} key={child?.name + " child"}>
+            <div
+              className={
+                pathname === `/${child.key}`
+                  ? "em-sidebar__menu-item primary selected"
+                  : "em-sidebar__menu-item"
+              }
+            >
+              {child.name}
+            </div>
+          </Link>
+        ))}
     </>
   );
 }

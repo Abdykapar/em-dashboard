@@ -112,3 +112,16 @@
   padding: 0 8px;
   color: var(--mui-palette-grey-100);
 }
+
+.input-form {
+  border-radius: 8px;
+  height: 40px;
+  background-color: var(--mui-palette-secondary-main);
+  outline: none;
+  border: none;
+  padding: 0 1rem;
+}
+
+#react-select-3-listbox {
+  background: var(--mui-palette-secondary-main);
+}

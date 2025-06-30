@@ -6,6 +6,19 @@ import IntegrationIcon from "@/components/icons/IntegrationIcon";
 import JournalIcon from "@/components/icons/JournalIcon";
 import MainIcon from "@/components/icons/MainIcon";
 import StorageIcon from "@/components/icons/StorageIcon";
+import MainRoleIcon from "@/components/icons/MainRoleIcon";
+import Accounting from "@/components/icons/Accounting";
+import AnalyticsIcon from "@/components/icons/AnalyticsIcon";
+import ObjectsIcon from "@/components/icons/ObjectsIcon";
+import NoteIcon from "@/components/icons/NoteIcon";
+import EmployeeIcon from "@/components/icons/EmployeeIcon";
+import FolderOpenIcon from "@/components/icons/FolderOpenIcon";
+import PeopleIcon from "@/components/icons/PeopleIcon";
+import MessagesIcon from "@/components/icons/MessagesIcon";
+import ArchiveBookIcon from "@/components/icons/ArchiveBookIcon";
+import FilterIcon from "@/components/icons/FilterIcon";
+import EditIcon from "@/components/icons/EditIcon";
+import RatingIcon from "@/components/icons/RatingIcon";
 
 export const menuItems = [
   {
@@ -19,13 +32,17 @@ export const menuItems = [
     Icon: JournalIcon,
   },
   {
-    key: "admin/general",
+    key: "admin",
     name: "Админ",
     Icon: AdminIcon,
     children: [
       {
         key: "admin/general",
         name: "Общие",
+      },
+      {
+        key: "admin/employee",
+        name: "Новый Сотрудник",
       },
     ],
   },
@@ -53,5 +70,78 @@ export const menuItems = [
     key: "integration",
     name: "Интеграция с 1С",
     Icon: IntegrationIcon,
+  },
+];
+
+export const roles = [
+  {
+    title: "Главная",
+    icon: MainRoleIcon,
+    key: "main",
+  },
+  {
+    title: "Задачи",
+    icon: DashboardIcon,
+    key: "tasks",
+  },
+  {
+    title: "Бухгалтерия",
+    icon: Accounting,
+    key: "accounting",
+  },
+  {
+    title: "Аналитика",
+    icon: AnalyticsIcon,
+    key: "analytics",
+  },
+  {
+    title: "Объекты",
+    icon: ObjectsIcon,
+    key: "objects",
+  },
+  {
+    title: "Заявки",
+    icon: NoteIcon,
+    key: "applications",
+  },
+  {
+    title: "Сотрудники",
+    icon: EmployeeIcon,
+    key: "employee",
+  },
+  {
+    title: "Документы",
+    icon: FolderOpenIcon,
+    key: "documents",
+  },
+  {
+    title: "Клиенты",
+    icon: PeopleIcon,
+    key: "clients",
+  },
+  {
+    title: "Чат",
+    icon: MessagesIcon,
+    key: "chat",
+  },
+  {
+    title: "Блокнот",
+    icon: ArchiveBookIcon,
+    key: "notebook",
+  },
+  {
+    title: "Воронка",
+    icon: FilterIcon,
+    key: "funnel",
+  },
+  {
+    title: "На подпись",
+    icon: EditIcon,
+    key: "for_signature",
+  },
+  {
+    title: "Рейтинг",
+    icon: RatingIcon,
+    key: "rating",
   },
 ];

@@ -20,6 +20,9 @@ const theme = createTheme({
         success: {
           main: "#A3F1B7",
         },
+        warning: {
+          main: "#2BA81D",
+        },
         background: {
           default: "#EEEFF2",
           paper: "#FFFFFF",
@@ -49,6 +52,9 @@ const theme = createTheme({
         },
         info: {
           main: "#5081F2",
+        },
+        warning: {
+          main: "#2BA81D",
         },
         background: {
           default: "#060910",
