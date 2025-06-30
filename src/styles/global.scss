@@ -64,6 +64,17 @@ ul {
     background-color: var(--mui-palette-info-dark);
   }
 }
+.text-btn {
+  height: 40px;
+  border-radius: 8px;
+  background-color: inherit;
+  color: var(--mui-palette-text-primary);
+  font-size: 16px;
+  padding: 0 20px;
+  line-height: 100%;
+  font-weight: 400;
+  text-transform: none;
+}
 .secondary-btn {
   height: 40px;
   border-radius: 8px;

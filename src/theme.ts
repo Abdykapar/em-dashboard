@@ -28,6 +28,7 @@ const theme = createTheme({
           100: "#8C929D",
           200: "#EEEFF2",
           300: "#303651",
+          400: "#303651",
         },
         text: {
           primary: "#303651",
@@ -57,6 +58,7 @@ const theme = createTheme({
           100: "#8C929D",
           200: "#191E29",
           300: "#8C929D",
+          400: "#191E29",
         },
         text: {
           primary: "#FFFFFF",

@@ -12,6 +12,22 @@ export default function BaseText({ children }: { children?: React.ReactNode }) {
   );
 }
 
+export function BaseTitle({ children }: { children?: React.ReactNode }) {
+  return (
+    <Typography
+      sx={{
+        fontSize: "16px",
+        lineHeight: "100%",
+        letterSpacing: "0px",
+        fontWeight: 500,
+      }}
+      variant='body1'
+    >
+      {children}
+    </Typography>
+  );
+}
+
 export function BaseText2({ children }: { children?: React.ReactNode }) {
   return (
     <Typography

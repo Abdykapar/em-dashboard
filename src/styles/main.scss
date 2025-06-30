@@ -82,3 +82,32 @@
     object-fit: cover;
   }
 }
+
+.board-wrapper {
+  background-color: var(--mui-palette-background-paper);
+  border-radius: 8px;
+  width: 272px;
+  color: var(--mui-palette-text-primary);
+}
+
+.board {
+  padding: 16px 8px;
+}
+
+.board-card {
+  border-radius: 8px;
+  background-color: var(--mui-palette-grey-200);
+  max-height: 100px;
+  padding: 8px;
+}
+
+.board-summary {
+  background-color: var(--mui-palette-grey-400);
+  height: 22px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--mui-palette-grey-100);
+}

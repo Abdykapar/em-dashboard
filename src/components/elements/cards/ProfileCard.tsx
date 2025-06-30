@@ -1,7 +1,7 @@
 import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
-import BaseText, { BaseText2 } from "../BaseText";
-import PrimaryButton, { SecondaryButton } from "../buttons/PrimaryButton";
+import BaseText, { BaseText2 } from "../Texts";
+import PrimaryButton, { SecondaryButton } from "../buttons/Buttons";
 import FilterIcon from "@/components/icons/FilterIcon";
 import PeopleIcon from "@/components/icons/PeopleIcon";
 

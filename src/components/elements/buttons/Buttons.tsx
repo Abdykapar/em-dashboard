@@ -10,6 +10,13 @@ export default function PrimaryButton({ label, ...props }: any) {
     </Button>
   );
 }
+export function TextButton({ label, ...props }: any) {
+  return (
+    <Button {...props} className='text-btn' variant='text'>
+      {label}
+    </Button>
+  );
+}
 export function SecondaryButton({ label, ...props }: any) {
   return (
     <Button {...props} className='secondary-btn'>
