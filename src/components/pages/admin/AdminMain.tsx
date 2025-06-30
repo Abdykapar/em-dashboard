@@ -27,11 +27,11 @@ export default function AdminMain() {
       d: "Консультант",
       n: "+996 555 555 555",
       pa: "024568145",
-      s: <Chip label="Активен" color="success" size="small" />,
+      s: <Chip label='Активен' color='success' size='small' />,
       ac: <SettingsIcon color={theme.palette.primary.main} />,
     },
   ];
-  const handleClick = (row: any) => {
+  const handleClick = () => {
     router.push(`/admin/profile`);
   };
   return (

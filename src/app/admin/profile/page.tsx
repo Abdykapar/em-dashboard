@@ -1,14 +1,20 @@
 import BackButton from "@/components/elements/buttons/BackButton";
 import ProfileCard from "@/components/elements/cards/ProfileCard";
 import MainLayout from "@/components/layouts/MainLayout";
+import ProfileTable from "@/components/pages/profile/ProfileTable";
+import { Stack } from "@mui/material";
 import React from "react";
 
 export default function page() {
   return (
     <MainLayout>
-      <BackButton />
+      <Stack gap='1rem'>
+        <BackButton />
 
-      <ProfileCard />
+        <ProfileCard />
+
+        <ProfileTable />
+      </Stack>
     </MainLayout>
   );
 }
