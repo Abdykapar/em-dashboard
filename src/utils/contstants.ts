@@ -19,9 +19,15 @@ export const menuItems = [
     Icon: JournalIcon,
   },
   {
-    key: "admin",
+    key: "admin/general",
     name: "Админ",
     Icon: AdminIcon,
+    children: [
+      {
+        key: "admin/general",
+        name: "Общие",
+      },
+    ],
   },
   {
     key: "dashboard",

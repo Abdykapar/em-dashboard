@@ -37,9 +37,16 @@
       color: var(--mui-palette-grey-100);
 
       &.active {
-        background-color: var(--mui-palette-grey-200);
-        border-radius: 8px;
         color: var(--mui-palette-text-primary);
+      }
+
+      &.selected {
+        border-radius: 8px;
+        background-color: var(--mui-palette-grey-200);
+      }
+
+      &.primary {
+        color: var(--mui-palette-primary-main);
       }
     }
   }
