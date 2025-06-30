@@ -13,9 +13,9 @@ export default function page() {
       >
         <Stack spacing={2}>
           <UserForm />
+          <RoleForm />
           <EmailForm />
         </Stack>
-        <RoleForm />
       </Box>
     </MainLayout>
   );

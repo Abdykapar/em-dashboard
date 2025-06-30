@@ -45,11 +45,11 @@ export default function RoleForm() {
     <CardLayout>
       <Stack spacing={2}>
         <SelectForm label='Роль' />
-        <Stack spacing={1}>
+        {/* <Stack spacing={1}>
           {roles.map((r) => (
             <RoleItem key={r.key} label={r.title} name={r.key} Icon={r.icon} />
           ))}
-        </Stack>
+        </Stack> */}
       </Stack>
     </CardLayout>
   );

@@ -1,4 +1,3 @@
-import { GreenButton } from "@/components/elements/buttons/Buttons";
 import InputForm from "@/components/elements/forms/InputForm";
 import BaseText from "@/components/elements/Texts";
 import GalleryEdit from "@/components/icons/GalleryEdit";
@@ -36,7 +35,6 @@ export default function UserForm() {
             <InputForm label='Имя:' />
             <InputForm label='Фамилия:' />
             <InputForm label='Номер телефон:' />
-            <GreenButton sx={{ width: "150px" }} label='Сохранить' />
           </Stack>
         </form>
       </Stack>
