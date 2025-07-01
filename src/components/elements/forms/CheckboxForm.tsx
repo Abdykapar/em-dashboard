@@ -1,3 +1,5 @@
+"use client";
+
 import CheckBoxOutline from "@/components/icons/CheckBoxOutline";
 import CheckBoxSelectedIcon from "@/components/icons/CheckBoxSelectedIcon";
 import { Checkbox, FormControlLabel, Stack } from "@mui/material";

@@ -44,6 +44,10 @@ export const menuItems = [
         key: "admin/employee",
         name: "Новый Сотрудник",
       },
+      {
+        key: "admin/role",
+        name: "Роли",
+      },
     ],
   },
   {
