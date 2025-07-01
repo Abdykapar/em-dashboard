@@ -40,6 +40,9 @@ const theme = createTheme({
         textSecondary: {
           main: "#303651",
         },
+        backgroundSecondary: {
+          main: "#ffffff",
+        },
         error: {
           main: "#C52525",
         },
@@ -75,6 +78,9 @@ const theme = createTheme({
         },
         textSecondary: {
           main: "#060910",
+        },
+        backgroundSecondary: {
+          main: "#191E29",
         },
         error: {
           main: "#C52525",

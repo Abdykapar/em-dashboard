@@ -1,5 +1,7 @@
+"use client";
+
 import { Box, Chip, Stack } from "@mui/material";
-import React from "react";
+import React, { useCallback } from "react";
 import PrimaryButton, {
   TextButton,
 } from "@/components/elements/buttons/Buttons";
@@ -7,6 +9,7 @@ import Table from "@/components/elements/table/Table";
 import CardLayout from "@/components/layouts/CardLayout";
 import InputForm from "@/components/elements/forms/InputForm";
 import SearchIcon from "@/components/icons/SearchIcon";
+import { useRouter } from "next/navigation";
 
 const columns = [
   { key: "name", title: "ФИО" },
@@ -26,6 +29,10 @@ const rows = [
 ];
 
 export default function ClientListForm() {
+  const router = useRouter();
+  const handleClick = useCallback(() => {
+    router.push(`/clients/main/info`);
+  }, [router]);
   return (
     <CardLayout>
       <Stack spacing={4}>
@@ -46,7 +53,7 @@ export default function ClientListForm() {
           <InputForm placeholder='Кого ищите?' Icon={SearchIcon} />
         </Box>
 
-        <Table columns={columns} rows={rows} />
+        <Table columns={columns} rows={rows} handleClick={handleClick} />
       </Stack>
     </CardLayout>
   );

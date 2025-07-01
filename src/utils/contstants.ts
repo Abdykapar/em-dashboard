@@ -69,6 +69,10 @@ export const menuItems = [
         key: "clients/main",
         name: "Клиенты 1С",
       },
+      {
+        key: "clients/base",
+        name: "База клиентов",
+      },
     ],
   },
   {

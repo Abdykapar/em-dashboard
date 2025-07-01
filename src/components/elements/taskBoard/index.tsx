@@ -34,7 +34,7 @@ function BoardHeader({ title = "Новые клиенты" }) {
   );
 }
 
-function BoardCard() {
+export function BoardCard() {
   return (
     <Stack className='board-card' spacing={1}>
       <BaseText>Анна Сергеевна</BaseText>

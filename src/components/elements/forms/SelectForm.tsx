@@ -8,9 +8,11 @@ import Select from "react-select";
 export default function SelectForm({
   label,
   fullWidth,
+  backgroundSecondary = false,
 }: {
-  label: string;
+  label?: string;
   fullWidth?: boolean;
+  backgroundSecondary?: boolean;
 }) {
   const options = [
     { value: "chocolate", label: "Chocolate" },
@@ -26,14 +28,16 @@ export default function SelectForm({
         zIndex: 100,
       }}
     >
-      <BaseText>{label}</BaseText>
+      {label && <BaseText>{label}</BaseText>}
       <Select
         styles={{
           control: (baseStyles) => ({
             ...baseStyles,
             border: "none",
             outline: "none",
-            background: "var(--mui-palette-secondary-main)",
+            background: backgroundSecondary
+              ? "var(--mui-palette-backgroundSecondary-main)"
+              : "var(--mui-palette-secondary-main)",
             color: "var(--mui-palette-text-primary)",
           }),
           option: (base, { isFocused }) => ({

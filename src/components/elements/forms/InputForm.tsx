@@ -20,7 +20,12 @@ export default function InputForm({
   handleSuffixClick?: () => void;
 }) {
   return (
-    <Stack spacing={1} sx={{ width: fullWidth ? "100%" : "auto" }}>
+    <Stack
+      spacing={1}
+      sx={{
+        width: fullWidth ? "100%" : "auto",
+      }}
+    >
       {label && <BaseText>{label}</BaseText>}
       <Box sx={{ position: "relative" }}>
         {Icon && (
@@ -57,13 +62,15 @@ export default function InputForm({
           </Box>
         )}
         <input
-          style={{
-            paddingLeft: Icon ? "3rem" : "1rem",
-            paddingRight: SuffixIcon ? "3rem" : "1rem",
-          }}
           className='input-form'
           placeholder={placeholder}
           {...inputProps}
+          style={{
+            ...inputProps?.style,
+            paddingLeft: Icon ? "3rem" : "1rem",
+            paddingRight: SuffixIcon ? "3rem" : "1rem",
+            width: fullWidth ? "100%" : "auto",
+          }}
         />
       </Box>
     </Stack>
