@@ -64,6 +64,12 @@ export const menuItems = [
     key: "clients",
     name: "Клиенты",
     Icon: ClientIcon,
+    children: [
+      {
+        key: "clients/main",
+        name: "Клиенты 1С",
+      },
+    ],
   },
   {
     key: "storage",

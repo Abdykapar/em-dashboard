@@ -1,8 +1,6 @@
 "use client";
 
 import Table from "@/components/elements/table/Table";
-import TableContent from "@/components/elements/table/TableContent";
-import TableHeader from "@/components/elements/table/TableHeader";
 import BaseText from "@/components/elements/Texts";
 import DollarSignIcon from "@/components/icons/DollarSignIcon";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";

@@ -125,3 +125,47 @@
 #react-select-3-listbox {
   background: var(--mui-palette-secondary-main);
 }
+
+.payment-schedule-table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: separate; // Change from collapse to separate
+  border-spacing: 0 8px; // horizontal: 0, vertical: 8px
+
+  tr {
+    height: 40px;
+
+    &.red {
+      td {
+        background-color: #f56764;
+      }
+    }
+  }
+
+  th {
+    background-color: var(--mui-palette-grey-400);
+    font-size: 16px;
+    color: #fff;
+    font-weight: 400;
+  }
+
+  td {
+    text-align: center;
+    font-size: 12px;
+    color: var(--mui-palette-textSecondary-main);
+    background-color: #a3f1b7;
+  }
+
+  td,
+  th {
+    &:first-child {
+      border-bottom-left-radius: 8px;
+      border-top-left-radius: 8px;
+    }
+
+    &:last-child {
+      border-bottom-right-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+  }
+}

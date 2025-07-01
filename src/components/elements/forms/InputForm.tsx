@@ -1,18 +1,71 @@
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import React from "react";
 import BaseText from "../Texts";
 
 export default function InputForm({
   label,
   fullWidth,
+  Icon,
+  SuffixIcon,
+  placeholder,
+  inputProps,
+  handleSuffixClick,
 }: {
   label?: string;
   fullWidth?: boolean;
+  Icon?: React.ElementType | null;
+  SuffixIcon?: React.ElementType | null;
+  placeholder?: string;
+  inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  handleSuffixClick?: () => void;
 }) {
   return (
     <Stack spacing={1} sx={{ width: fullWidth ? "100%" : "auto" }}>
       {label && <BaseText>{label}</BaseText>}
-      <input className='input-form' />
+      <Box sx={{ position: "relative" }}>
+        {Icon && (
+          <Box
+            sx={{
+              position: "absolute",
+              top: "50%",
+              left: "10px",
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon />
+          </Box>
+        )}
+        {SuffixIcon && (
+          <Box
+            sx={{
+              position: "absolute",
+              top: "50%",
+              right: "10px",
+              transform: "translateY(-50%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+            onClick={handleSuffixClick}
+          >
+            <SuffixIcon />
+          </Box>
+        )}
+        <input
+          style={{
+            paddingLeft: Icon ? "3rem" : "1rem",
+            paddingRight: SuffixIcon ? "3rem" : "1rem",
+          }}
+          className='input-form'
+          placeholder={placeholder}
+          {...inputProps}
+        />
+      </Box>
     </Stack>
   );
 }

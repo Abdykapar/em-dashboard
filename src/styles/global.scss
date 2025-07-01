@@ -78,6 +78,20 @@ ul {
     background-color: var(--mui-palette-warning-dark);
   }
 }
+.red-btn {
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--mui-palette-error-main);
+  color: #fff;
+  font-size: 16px;
+  padding: 0 20px;
+  line-height: 100%;
+  font-weight: 400;
+  text-transform: none;
+  &:hover {
+    background-color: var(--mui-palette-error-dark);
+  }
+}
 .text-btn {
   height: 40px;
   border-radius: 8px;
