@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, IconButton } from "@mui/material";
-import React, { useMemo } from "react";
+import React, { ElementType, useMemo } from "react";
 import ArrowLeft from "./icons/ArrowLeft";
 import { menuItems } from "@/utils/contstants";
 import LogoutIcon from "./icons/LogoutIcon";
@@ -16,28 +16,32 @@ function SidebarItem({
   name,
   Icon,
   href,
-  children,
+  childItems,
 }: {
   name: string;
-  Icon: any;
+  Icon: ElementType;
   href: string;
-  children: Array<{ key: string; name: string }>;
+  childItems: Array<{ key: string; name: string }>;
 }) {
   const pathname = usePathname();
 
   const active = useMemo(() => {
-    return pathname === `/${href}` || pathname.startsWith(`/${href}`);
+    return (
+      pathname === href ||
+      pathname === `/${href}` ||
+      pathname.startsWith(`/${href}`)
+    );
   }, [href]);
 
-  const hasChilren = useMemo(() => !!children?.length, [children]);
+  const hasChilren = useMemo(() => !!childItems?.length, [childItems]);
 
   const selected = useMemo(() => {
-    return active && !children?.length;
-  }, [active, children]);
+    return active && !childItems?.length;
+  }, [active, childItems]);
 
   return (
     <>
-      <Link href={`/${hasChilren ? children[0].key : href}`}>
+      <Link href={`/${hasChilren ? childItems[0].key : href}`}>
         <div
           className={`em-sidebar__menu-item ${active && "active"} ${
             selected && "selected"
@@ -61,7 +65,7 @@ function SidebarItem({
               {name}
             </Box>
 
-            {!!children?.length && (
+            {!!childItems?.length && (
               <Box
                 sx={{
                   transform: active ? "rotate(270deg)" : "rotate(180deg)",
@@ -82,7 +86,7 @@ function SidebarItem({
       </Link>
 
       {active &&
-        children?.map((child) => (
+        childItems?.map((child) => (
           <Link href={`/${child.key}`} key={child?.name + " child"}>
             <div
               className={
@@ -116,7 +120,7 @@ export default function Sidebar() {
             name={name}
             href={key}
             Icon={Icon}
-            children={children}
+            childItems={children ?? []}
           />
         ))}
       </div>

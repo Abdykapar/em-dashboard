@@ -6,12 +6,12 @@ export default function InputForm({
   label,
   fullWidth,
 }: {
-  label: string;
+  label?: string;
   fullWidth?: boolean;
 }) {
   return (
     <Stack spacing={1} sx={{ width: fullWidth ? "100%" : "auto" }}>
-      <BaseText>{label}</BaseText>
+      {label && <BaseText>{label}</BaseText>}
       <input className='input-form' />
     </Stack>
   );

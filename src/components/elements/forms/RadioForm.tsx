@@ -6,15 +6,22 @@ import React from "react";
 export default function RadioForm({
   options,
   Wrapper,
+  name,
+  handleChange,
+  value,
 }: {
   options: { key: string; title: string }[];
   Wrapper?: React.ElementType;
+  name?: string;
+  handleChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  value?: string;
 }) {
   return (
     <RadioGroup
       aria-labelledby='demo-radio-buttons-group-label'
-      defaultValue='female'
-      name='radio-buttons-group'
+      defaultValue={value}
+      name={name}
+      onChange={handleChange}
     >
       {options.map((option, index) =>
         Wrapper ? (
