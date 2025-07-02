@@ -76,15 +76,15 @@ export const menuItems = [
     ],
   },
   {
-    key: "storage",
-    name: "Память",
-    Icon: StorageIcon,
+    key: "documents",
+    name: "Документы",
+    Icon: FolderOpenIcon,
   },
-  {
-    key: "integration",
-    name: "Интеграция с 1С",
-    Icon: IntegrationIcon,
-  },
+  //   {
+  //     key: "integration",
+  //     name: "Интеграция с 1С",
+  //     Icon: IntegrationIcon,
+  //   },
 ];
 
 export const roles = [

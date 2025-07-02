@@ -170,3 +170,22 @@
     }
   }
 }
+
+.upload-file-form {
+  border: 2px dashed #2664eb;
+  background-color: var(--mui-palette-background-paper);
+  border-radius: 8px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 132px;
+  cursor: pointer;
+}
+
+.documents-list-table {
+  width: 100%;
+  background-color: inherit;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
