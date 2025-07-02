@@ -4,11 +4,13 @@ declare module "@mui/material/styles" {
   interface Palette {
     textSecondary: Palette["primary"];
     backgroundSecondary: Palette["primary"];
+    text3: Palette["primary"];
   }
 
   interface PaletteOptions {
     textSecondary?: PaletteOptions["primary"];
     backgroundSecondary?: PaletteOptions["primary"];
+    text3?: PaletteOptions["primary"];
   }
 }
 
@@ -17,5 +19,6 @@ declare module "@mui/material/styles/createPalette" {
   interface CommonColors {
     textSecondary: string;
     backgroundSecondary: string;
+    text3: string;
   }
 }

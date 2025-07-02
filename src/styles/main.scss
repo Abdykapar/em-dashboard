@@ -206,3 +206,70 @@
   justify-content: center;
   align-items: center;
 }
+
+.chat-form {
+  &-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 8px 24px;
+    background-color: var(--mui-palette-grey-400);
+    border-radius: 8px 8px 0 0;
+    color: var(--mui-palette-text3-main);
+  }
+
+  &-body {
+    background-color: var(--mui-palette-background-paper);
+    padding: 0 0 24px 24px;
+    height: 75vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+
+.chat-submit-form {
+  background-color: var(--mui-palette-grey-200);
+  height: 48px;
+  border-radius: 4px;
+  position: relative;
+  width: calc(100% - 24px);
+
+  input {
+    height: 48px;
+    border-radius: 4px;
+    background-color: inherit;
+    outline: none;
+    border: none;
+    padding: 0 50px 0 100px;
+    font-size: 16px;
+  }
+}
+
+.chat-submit-icons-before,
+.chat-submit-icons-after {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  position: absolute;
+
+  svg {
+    cursor: pointer;
+  }
+}
+
+.chat-submit-icons-before {
+  left: 10px;
+}
+.chat-submit-icons-after {
+  right: 12px;
+}
+
+.chat-message-body {
+  border-radius: 8px;
+  background-color: var(--mui-palette-grey-200);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

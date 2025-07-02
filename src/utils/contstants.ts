@@ -85,6 +85,11 @@ export const menuItems = [
     name: "Объекты",
     Icon: ObjectsIcon,
   },
+  {
+    key: "chat",
+    name: "Чат",
+    Icon: MessagesIcon,
+  },
   //   {
   //     key: "integration",
   //     name: "Интеграция с 1С",
