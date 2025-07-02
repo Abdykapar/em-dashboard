@@ -80,6 +80,11 @@ export const menuItems = [
     name: "Документы",
     Icon: FolderOpenIcon,
   },
+  {
+    key: "objects",
+    name: "Объекты",
+    Icon: ObjectsIcon,
+  },
   //   {
   //     key: "integration",
   //     name: "Интеграция с 1С",

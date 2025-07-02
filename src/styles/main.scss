@@ -189,3 +189,20 @@
   border-collapse: separate;
   border-spacing: 0 8px;
 }
+
+.objects-list-table {
+  width: 100%;
+  background-color: inherit;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.upload-img-form {
+  border-radius: 4px;
+  background-color: var(--mui-palette-grey-200);
+  width: 148px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

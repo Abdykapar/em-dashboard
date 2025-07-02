@@ -1,9 +1,8 @@
 "use client";
 
-import PrimaryButton, {
-  TextButton,
-} from "@/components/elements/buttons/Buttons";
+import PrimaryButton from "@/components/elements/buttons/Buttons";
 import InputForm from "@/components/elements/forms/InputForm";
+import Tabs from "@/components/elements/Tabs";
 import { BaseTitle } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
@@ -12,8 +11,16 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
 
+const tabs = [
+  { name: "Док Компании", value: "all" },
+  { name: "Для клиентов", value: "objects" },
+  { name: "Алинур 3", value: "documents" },
+  { name: "Эверест", value: "folders" },
+];
+
 export default function DocumentMenu() {
   const [openModal, setOpenModal] = React.useState(false);
+  const [selectedTab, setSelectedTab] = React.useState(tabs[0]);
   const handleAddDocument = () => {
     setOpenModal(true);
   };
@@ -29,10 +36,11 @@ export default function DocumentMenu() {
         <IconButton onClick={handleAddDocument}>
           <AddSquareIcon />
         </IconButton>
-        <PrimaryButton label='Док Компании' />
-        <TextButton label='Для клиентов' />
-        <TextButton label='Алинур 3' />
-        <TextButton label='Эверест' />
+        <Tabs
+          tabs={tabs}
+          selectedTab={selectedTab}
+          onTabChange={(tab) => setSelectedTab(tab)}
+        />
       </Box>
       <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
         <CardLayout>

@@ -9,9 +9,13 @@ export default function SelectForm({
   label,
   fullWidth,
   backgroundSecondary = false,
+  width,
+  inlineLabel = false,
 }: {
   label?: string;
   fullWidth?: boolean;
+  inlineLabel?: boolean;
+  width?: string;
   backgroundSecondary?: boolean;
 }) {
   const options = [
@@ -21,16 +25,23 @@ export default function SelectForm({
   ];
   return (
     <Stack
-      spacing={1}
       sx={{
         width: fullWidth ? "100%" : "auto",
         position: "relative",
         zIndex: 100,
+        flexDirection: inlineLabel ? "row" : "column",
+        alignItems: inlineLabel ? "center" : "flex-start",
+        gap: inlineLabel ? "1rem" : "8px",
       }}
     >
       {label && <BaseText>{label}</BaseText>}
       <Select
+        classNamePrefix='react-select'
         styles={{
+          container: (baseStyles) => ({
+            ...baseStyles,
+            width: "100%",
+          }),
           control: (baseStyles) => ({
             ...baseStyles,
             border: "none",
@@ -39,6 +50,7 @@ export default function SelectForm({
               ? "var(--mui-palette-backgroundSecondary-main)"
               : "var(--mui-palette-secondary-main)",
             color: "var(--mui-palette-text-primary)",
+            width: width ? width : "100%",
           }),
           option: (base, { isFocused }) => ({
             ...base,
@@ -54,6 +66,7 @@ export default function SelectForm({
           input: (baseStyles) => ({
             ...baseStyles,
             color: "var(--mui-palette-text-primary)",
+            height: "32px",
           }),
         }}
         options={options}
