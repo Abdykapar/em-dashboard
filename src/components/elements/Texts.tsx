@@ -4,13 +4,20 @@ import React from "react";
 export default function BaseText({
   children,
   cssClass,
+  sxStyle,
 }: {
   children?: React.ReactNode;
   cssClass?: string;
+  sxStyle?: object;
 }) {
   return (
     <Typography
-      sx={{ fontSize: "16px", lineHeight: "100%", letterSpacing: "0px" }}
+      sx={{
+        fontSize: "16px",
+        lineHeight: "100%",
+        letterSpacing: "0px",
+        ...sxStyle,
+      }}
       variant='body1'
       className={cssClass}
     >
