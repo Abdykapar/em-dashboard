@@ -273,3 +273,45 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.application-item {
+  padding: 4px 8px;
+  border-radius: 8px;
+  &__title {
+    color: var(--mui-palette-info-main);
+  }
+
+  &.grey {
+    background-color: var(--mui-palette-grey-200);
+  }
+}
+
+.default-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0 8px;
+
+  th {
+    background-color: var(--mui-palette-grey-200);
+    font-weight: 400;
+    padding: 8px 16px;
+  }
+
+  th,
+  td {
+    text-align: left;
+    height: 32px;
+  }
+
+  td {
+    padding: 8px 16px;
+  }
+
+  tbody tr {
+    &:first-child {
+      td {
+        padding: 16px 16px 8px 16px;
+      }
+    }
+  }
+}

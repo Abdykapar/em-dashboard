@@ -22,6 +22,11 @@ import RatingIcon from "@/components/icons/RatingIcon";
 
 export const menuItems = [
   {
+    key: "main",
+    name: "Главная",
+    Icon: MainRoleIcon,
+  },
+  {
     key: "/",
     name: "Общие",
     Icon: MainIcon,

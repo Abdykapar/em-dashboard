@@ -1,21 +1,39 @@
 import { Typography } from "@mui/material";
 import React from "react";
 
-export default function BaseText({ children }: { children?: React.ReactNode }) {
+export default function BaseText({
+  children,
+  cssClass,
+}: {
+  children?: React.ReactNode;
+  cssClass?: string;
+}) {
   return (
     <Typography
       sx={{ fontSize: "16px", lineHeight: "100%", letterSpacing: "0px" }}
       variant='body1'
+      className={cssClass}
     >
       {children}
     </Typography>
   );
 }
 
-export function BigText({ children }: { children?: React.ReactNode }) {
+export function BigText({
+  color,
+  children,
+}: {
+  color: string;
+  children?: React.ReactNode;
+}) {
   return (
     <Typography
-      sx={{ fontSize: "24px", lineHeight: "100%", letterSpacing: "0px" }}
+      sx={{
+        fontSize: "24px",
+        lineHeight: "100%",
+        letterSpacing: "0px",
+        color,
+      }}
       variant='body1'
     >
       {children}
@@ -43,6 +61,16 @@ export function BaseText2({ children }: { children?: React.ReactNode }) {
   return (
     <Typography
       sx={{ fontSize: "12px", lineHeight: "100%", letterSpacing: "0px" }}
+      variant='body2'
+    >
+      {children}
+    </Typography>
+  );
+}
+export function BaseTextSmall({ children }: { children?: React.ReactNode }) {
+  return (
+    <Typography
+      sx={{ fontSize: "10px", lineHeight: "100%", letterSpacing: "0px" }}
       variant='body2'
     >
       {children}

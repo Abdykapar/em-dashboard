@@ -1,6 +1,9 @@
 "use client";
 
-import Table from "@/components/elements/table/Table";
+import DefaultTable, {
+  DefaultTableColumnType,
+  DefaultTableRowType,
+} from "@/components/elements/table/DefaultTable";
 import BaseText from "@/components/elements/Texts";
 import DollarSignIcon from "@/components/icons/DollarSignIcon";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
@@ -9,15 +12,31 @@ import { Box, Chip, Stack } from "@mui/material";
 import React from "react";
 
 export default function AdminUsersList() {
-  const columns = [
+  const columns: DefaultTableColumnType[] = [
     { key: "name", title: "ФИО" },
     { key: "p", title: "Дата" },
     { key: "d", title: "Номер" },
     { key: "n", title: "Оплата" },
     { key: "s", title: "Статус" },
-    { key: "ac", title: "", width: "60px" },
+    { key: "ac", title: "" },
   ];
-  const rows = [
+  const rows: DefaultTableRowType[] = [
+    {
+      name: "Иманалиева А",
+      p: "12.02.2025",
+      d: "+996 777 555 555",
+      n: "68 000 сом",
+      s: <Chip label='Просрочено +4' color='error' size='small' />,
+      ac: <NotificationIconV2 />,
+    },
+    {
+      name: "Иманалиева А",
+      p: "12.02.2025",
+      d: "+996 777 555 555",
+      n: "68 000 сом",
+      s: <Chip label='Просрочено +4' color='error' size='small' />,
+      ac: <NotificationIconV2 />,
+    },
     {
       name: "Иманалиева А",
       p: "12.02.2025",
@@ -35,7 +54,7 @@ export default function AdminUsersList() {
           <BaseText>Оплата Клиентов</BaseText>
         </Box>
 
-        <Table columns={columns} rows={rows} />
+        <DefaultTable rows={rows} columns={columns} />
       </Stack>
     </CardLayout>
   );
