@@ -10,10 +10,12 @@ export default function Tabs({
   tabs,
   onTabChange,
   selectedTab,
+  secondary,
 }: {
   tabs: Tab[];
   onTabChange?: (tab: Tab) => void;
   selectedTab?: Tab;
+  secondary?: boolean;
 }) {
   return (
     <Box sx={{ display: "flex", gap: "1rem" }}>
@@ -22,7 +24,11 @@ export default function Tabs({
           key={tab.value}
           onClick={() => onTabChange?.(tab)}
           className={
-            tab.name === selectedTab?.name ? "primary-btn" : "text-btn"
+            tab.name === selectedTab?.name
+              ? secondary
+                ? "outline-btn"
+                : "primary-btn"
+              : "text-btn"
           }
         >
           {tab.name}

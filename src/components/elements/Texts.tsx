@@ -30,7 +30,7 @@ export function BigText({
   color,
   children,
 }: {
-  color: string;
+  color?: string;
   children?: React.ReactNode;
 }) {
   return (

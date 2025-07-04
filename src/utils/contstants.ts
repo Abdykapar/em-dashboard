@@ -19,12 +19,18 @@ import ArchiveBookIcon from "@/components/icons/ArchiveBookIcon";
 import FilterIcon from "@/components/icons/FilterIcon";
 import EditIcon from "@/components/icons/EditIcon";
 import RatingIcon from "@/components/icons/RatingIcon";
+import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
 
 export const menuItems = [
   {
     key: "main",
     name: "Главная",
     Icon: MainRoleIcon,
+  },
+  {
+    key: "tasks",
+    name: "Задачи",
+    Icon: TaskSquareIcon,
   },
   {
     key: "/",
@@ -172,5 +178,56 @@ export const roles = [
     title: "Рейтинг",
     icon: RatingIcon,
     key: "rating",
+  },
+];
+
+export const month = [
+  {
+    key: 1,
+    name: "Январь",
+  },
+  {
+    key: 2,
+    name: "Февраль",
+  },
+  {
+    key: 3,
+    name: "Март",
+  },
+  {
+    key: 4,
+    name: "Апрель",
+  },
+  {
+    key: 5,
+    name: "Май",
+  },
+  {
+    key: 6,
+    name: "Июнь",
+  },
+  {
+    key: 7,
+    name: "Июль",
+  },
+  {
+    key: 8,
+    name: "Август",
+  },
+  {
+    key: 9,
+    name: "Сентябрь",
+  },
+  {
+    key: 10,
+    name: "Октябрь",
+  },
+  {
+    key: 11,
+    name: "Ноябрь",
+  },
+  {
+    key: 12,
+    name: "Декабрь",
   },
 ];

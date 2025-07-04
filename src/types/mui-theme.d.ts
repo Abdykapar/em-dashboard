@@ -6,6 +6,7 @@ declare module "@mui/material/styles" {
     backgroundSecondary: Palette["primary"];
     text3: Palette["primary"];
     text4: Palette["primary"];
+    text5: Palette["primary"];
   }
 
   interface PaletteOptions {
@@ -13,6 +14,7 @@ declare module "@mui/material/styles" {
     backgroundSecondary?: PaletteOptions["primary"];
     text3?: PaletteOptions["primary"];
     text4?: PaletteOptions["primary"];
+    text5?: PaletteOptions["primary"];
   }
 }
 
@@ -23,5 +25,6 @@ declare module "@mui/material/styles/createPalette" {
     backgroundSecondary: string;
     text3: string;
     text4: string;
+    text5: string;
   }
 }

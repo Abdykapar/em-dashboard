@@ -327,3 +327,69 @@
   overflow: auto;
   bottom: 1rem;
 }
+
+.schedule-calendar {
+  display: "flex";
+}
+
+.schedule-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+
+  &:first-child {
+    .schedule-item {
+      &:first-child {
+        border-top-left-radius: 8px;
+      }
+      &:last-child {
+        border-top-right-radius: 8px;
+      }
+    }
+  }
+
+  &:last-child {
+    .schedule-item {
+      &:last-child {
+        border-bottom-right-radius: 8px;
+      }
+      &:first-child {
+        border-bottom-left-radius: 8px;
+      }
+    }
+  }
+
+  &:not(:last-child) {
+    .schedule-item {
+      border-bottom: unset;
+    }
+  }
+}
+
+.schedule-item {
+  border: 0.5px solid var(--mui-palette-grey-300);
+  height: 144px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  &:not(:last-child) {
+    border-right: unset;
+  }
+
+  &.grey {
+    background-color: var(--mui-palette-grey-200);
+
+    .schedule-cell-item {
+        background-color: #A3F1B7;
+        color: var(--mui-palette-textSecondary-main);
+    }
+  }
+}
+
+.schedule-cell-item {
+    border-radius: 4px;
+    background-color: var(--mui-palette-grey-300);
+    padding: 4px;
+    color: var(--mui-palette-text5-main);
+}

@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import theme from "../theme";
 import { CssBaseline } from "@mui/material";
+import StoreProvider from "@/store/StroreProvider";
 
 export const metadata: Metadata = {
   title: "EM dahboard",
@@ -21,7 +22,7 @@ export default function RootLayout({
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <ThemeProvider theme={theme}>
             <CssBaseline enableColorScheme />
-            {children}
+            <StoreProvider>{children}</StoreProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>
