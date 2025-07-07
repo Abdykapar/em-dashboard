@@ -12,9 +12,11 @@ export interface DefaultTableRowType {
 export default function DefaultTable({
   columns,
   rows,
+  handleClick,
 }: {
   columns: DefaultTableColumnType[];
   rows: DefaultTableRowType[];
+  handleClick?: (event: React.MouseEvent<HTMLTableRowElement>) => void;
 }) {
   return (
     <table className='default-table'>
@@ -27,7 +29,7 @@ export default function DefaultTable({
       </thead>
       <tbody>
         {rows.map((r, index) => (
-          <tr key={index}>
+          <tr key={index} onClick={handleClick}>
             {columns.map((c) => (
               <td key={r.name + " cells " + r[c.key]}>{r[c.key]}</td>
             ))}

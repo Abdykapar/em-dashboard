@@ -17,6 +17,13 @@ export function GreenButton({ label, ...props }: any) {
     </Button>
   );
 }
+export function WhiteButton({ label, ...props }: any) {
+  return (
+    <Button {...props} className='white-btn'>
+      {label}
+    </Button>
+  );
+}
 export function RedButton({ label, ...props }: any) {
   return (
     <Button {...props} className='red-btn'>

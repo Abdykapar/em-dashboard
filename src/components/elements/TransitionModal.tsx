@@ -13,6 +13,7 @@ const style = {
   bgcolor: "background.paper",
   boxShadow: 24,
   borderRadius: "8px",
+  outline: "none",
 };
 
 export default function TransitionModal({

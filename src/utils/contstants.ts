@@ -18,12 +18,18 @@ import FilterIcon from "@/components/icons/FilterIcon";
 import EditIcon from "@/components/icons/EditIcon";
 import RatingIcon from "@/components/icons/RatingIcon";
 import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
+import DollarSquareIcon from "@/components/icons/DollarSquareIcon";
 
 export const menuItems = [
   {
     key: "main",
     name: "Главная",
     Icon: MainRoleIcon,
+  },
+  {
+    key: "accounting",
+    name: "Бухгалтерия",
+    Icon: DollarSquareIcon,
   },
   {
     key: "tasks",

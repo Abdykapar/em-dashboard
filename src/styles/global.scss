@@ -97,6 +97,14 @@ ul {
     background-color: var(--mui-palette-secondary-dark);
   }
 }
+.white-btn {
+  @extend .btn;
+  background-color: var(--mui-palette-backgroundSecondary-main);
+  color: var(--mui-palette-info-main);
+  &:hover {
+    background-color: var(--mui-palette-backgroundSecondary-dark);
+  }
+}
 .outline-btn {
   @extend .btn;
   border: 1px solid #2664eb;

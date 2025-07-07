@@ -3,7 +3,7 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { Box, Stack } from "@mui/material";
 import React from "react";
 
-function PaymentScheduleTable() {
+export function PaymentScheduleTable() {
   return (
     <table className='payment-schedule-table'>
       <thead>

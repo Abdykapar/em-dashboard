@@ -8,7 +8,7 @@ export default function MainLayout({
   contentSx,
 }: {
   children: React.ReactNode;
-  contentSx: object;
+  contentSx?: object;
 }) {
   return (
     <div className='main-layout'>
