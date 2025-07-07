@@ -30,7 +30,7 @@ export default function ObjectMenu() {
           </IconButton>
           <Tabs
             tabs={tabs}
-            selectedTab={selectedTab}
+            selectedTab={selectedTab.value}
             onTabChange={(tab) => setSelectedTab(tab)}
           />
         </Box>

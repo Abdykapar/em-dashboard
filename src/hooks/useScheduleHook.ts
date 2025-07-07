@@ -1,10 +1,15 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setScheduleDate } from "@/store/slices/scheduleSlice";
 import { DaysType } from "@/types/schedule";
+import { CalendarType } from "@/utils/contstants";
 import { useCallback, useMemo } from "react";
 
 export default function useScheduleHook() {
   const today = useAppSelector((state) => state.schedule.scheduleDate);
+
+  console.log("today", today);
+
+  const calendarType = useAppSelector((state) => state.schedule.calendarType);
   const dispatch = useAppDispatch();
   const year = useMemo(() => today.getFullYear(), [today]);
   const month = useMemo(() => today.getMonth(), [today]);
@@ -13,16 +18,23 @@ export default function useScheduleHook() {
   // Last day of the month
   const lastDay = useMemo(() => new Date(year, month + 1, 0), [today]);
 
-  // Get day of week for first day (0 = Sunday, 1 = Monday, etc.)
-  const firstDayOfWeek = useMemo(() => firstDay.getDay(), [firstDay]);
   // Get total days in month
   const daysInMonth = useMemo(() => lastDay.getDate(), [lastDay]);
 
-  // Calculate weeks
-  const totalWeeks = useMemo(
-    () => Math.ceil((firstDayOfWeek + daysInMonth) / 7),
-    [firstDayOfWeek, daysInMonth]
-  );
+  const totalWeeks = useMemo(() => {
+    // Get first day of week (0-6)
+    const firstDayOfWeek = firstDay.getDay();
+
+    // Get last day of month
+    const daysInMonth = lastDay.getDate();
+
+    // Calculate total calendar cells needed
+    const totalCells =
+      (firstDayOfWeek === 0 ? 7 : firstDayOfWeek) + daysInMonth;
+
+    // Return number of complete weeks needed
+    return Math.ceil(totalCells / 7);
+  }, [firstDay, lastDay]);
 
   const days: DaysType[] = useMemo(() => {
     const ds = [];
@@ -38,13 +50,41 @@ export default function useScheduleHook() {
     return ds;
   }, [year, month, daysInMonth]);
 
-  const nextMonth = useCallback(() => {
-    return dispatch(setScheduleDate(new Date(year, month + 1)));
-  }, [setScheduleDate, dispatch, year, month]);
+  const thisWeek = useMemo(() => {
+    const days: DaysType[] = [];
 
-  const prevMonth = useCallback(() => {
-    return dispatch(setScheduleDate(new Date(year, month - 1)));
-  }, [setScheduleDate, dispatch, year, month]);
+    // Get the start of the week (Sunday)
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - today.getDay() + 1);
+
+    // Generate 7 days starting from Sunday
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(startOfWeek);
+      day.setDate(startOfWeek.getDate() + i);
+      days.push({
+        date: day,
+        day: day.getDay(),
+        dayNumber: day.getDate(),
+        isWeekend: day.getDay() === 0,
+      });
+    }
+
+    return days;
+  }, [today]);
+
+  const next = useCallback(() => {
+    if (calendarType === CalendarType.MONTHLY)
+      return dispatch(setScheduleDate(new Date(year, month + 1)));
+    const newDate = new Date(today.setDate(today.getDate() + 7));
+    return dispatch(setScheduleDate(newDate));
+  }, [setScheduleDate, dispatch, year, month, calendarType, today]);
+
+  const prev = useCallback(() => {
+    if (calendarType === CalendarType.MONTHLY)
+      return dispatch(setScheduleDate(new Date(year, month - 1)));
+    const newDate = new Date(today.setDate(today.getDate() - 7));
+    return dispatch(setScheduleDate(newDate));
+  }, [setScheduleDate, dispatch, year, month, calendarType, today]);
 
   return {
     today,
@@ -52,7 +92,8 @@ export default function useScheduleHook() {
     year,
     days,
     totalWeeks,
-    goNextMonth: nextMonth,
-    goPrevMonth: prevMonth,
+    goNext: next,
+    goPrev: prev,
+    thisWeek,
   };
 }

@@ -2,10 +2,8 @@ import AdminIcon from "@/components/icons/AdminIcon";
 import ClientIcon from "@/components/icons/ClientIcon";
 import ContentIcon from "@/components/icons/ContentIcon";
 import DashboardIcon from "@/components/icons/DashboardIcon";
-import IntegrationIcon from "@/components/icons/IntegrationIcon";
 import JournalIcon from "@/components/icons/JournalIcon";
 import MainIcon from "@/components/icons/MainIcon";
-import StorageIcon from "@/components/icons/StorageIcon";
 import MainRoleIcon from "@/components/icons/MainRoleIcon";
 import Accounting from "@/components/icons/Accounting";
 import AnalyticsIcon from "@/components/icons/AnalyticsIcon";
@@ -231,3 +229,8 @@ export const month = [
     name: "Декабрь",
   },
 ];
+
+export const CalendarType = {
+  MONTHLY: "month",
+  WEEKLY: "week",
+};

@@ -385,6 +385,18 @@
         color: var(--mui-palette-textSecondary-main);
     }
   }
+
+  &.full-height {
+    height: 60vh;
+
+    &:first-child {
+        border-top-left-radius: 8px;
+    }
+
+    &:last-child {
+        border-top-right-radius: 8px;
+    }
+  }
 }
 
 .schedule-cell-item {

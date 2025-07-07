@@ -52,7 +52,7 @@ function DaysBlock() {
 }
 
 export default function SimpleSchedule() {
-  const { goNextMonth, goPrevMonth } = useScheduleHook();
+  const { goNext, goPrev } = useScheduleHook();
   const scheduleDate = useAppSelector((state) => state.schedule.scheduleDate);
 
   const scheduleTitle = useMemo(() => {
@@ -72,10 +72,10 @@ export default function SimpleSchedule() {
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           <Box sx={{ display: "flex" }}>
-            <IconButton onClick={goPrevMonth}>
+            <IconButton onClick={goPrev}>
               <ArrowLeft />
             </IconButton>
-            <IconButton onClick={goNextMonth}>
+            <IconButton onClick={goNext}>
               <ArrowRight />
             </IconButton>
           </Box>

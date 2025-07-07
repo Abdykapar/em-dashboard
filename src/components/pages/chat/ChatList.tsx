@@ -77,7 +77,7 @@ export default function ChatList() {
           </IconButton>
         </Box>
 
-        <Tabs selectedTab={tabs[0]} tabs={tabs} />
+        <Tabs selectedTab={tabs[0].value} tabs={tabs} />
 
         <Stack spacing={1}>
           <ChatListItem />

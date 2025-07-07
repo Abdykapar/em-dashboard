@@ -1,7 +1,7 @@
 import { Box, Button } from "@mui/material";
 import React from "react";
 
-interface Tab {
+export interface Tab {
   name: string;
   value: string;
 }
@@ -14,7 +14,7 @@ export default function Tabs({
 }: {
   tabs: Tab[];
   onTabChange?: (tab: Tab) => void;
-  selectedTab?: Tab;
+  selectedTab?: string;
   secondary?: boolean;
 }) {
   return (
@@ -24,7 +24,7 @@ export default function Tabs({
           key={tab.value}
           onClick={() => onTabChange?.(tab)}
           className={
-            tab.name === selectedTab?.name
+            tab.value === selectedTab
               ? secondary
                 ? "outline-btn"
                 : "primary-btn"

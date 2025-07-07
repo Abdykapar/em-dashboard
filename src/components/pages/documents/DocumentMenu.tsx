@@ -38,7 +38,7 @@ export default function DocumentMenu() {
         </IconButton>
         <Tabs
           tabs={tabs}
-          selectedTab={selectedTab}
+          selectedTab={selectedTab.value}
           onTabChange={(tab) => setSelectedTab(tab)}
         />
       </Box>
