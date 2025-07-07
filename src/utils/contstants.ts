@@ -19,6 +19,7 @@ import EditIcon from "@/components/icons/EditIcon";
 import RatingIcon from "@/components/icons/RatingIcon";
 import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
 import DollarSquareIcon from "@/components/icons/DollarSquareIcon";
+import PresentationIcon from "@/components/icons/PresentationIcon";
 
 export const menuItems = [
   {
@@ -30,6 +31,11 @@ export const menuItems = [
     key: "accounting",
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
+  },
+  {
+    key: "analytics",
+    name: "Аналитика",
+    Icon: PresentationIcon,
   },
   {
     key: "tasks",
