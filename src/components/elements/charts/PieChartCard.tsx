@@ -5,12 +5,12 @@ import ContainerTitle from "../ContainerTitle";
 import TrendDownIcon from "@/components/icons/TrendDownIcon";
 import SimpelPieChart from "./SimpelPieChart";
 
-export default function PieChartCard() {
+export default function PieChartCard({ chartTitle }: { chartTitle: string }) {
   return (
     <CardLayout>
       <Stack spacing={1}>
         <ContainerTitle title='Распределение' Icon={<TrendDownIcon />} />
-        <SimpelPieChart />
+        <SimpelPieChart title={chartTitle} />
       </Stack>
     </CardLayout>
   );
