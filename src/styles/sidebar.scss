@@ -4,7 +4,6 @@
   min-height: 100vh;
   padding: 30px 16px 30px 24px;
   display: grid;
-  gap: 54px;
   align-content: flex-start;
   grid-template-rows: auto 1fr auto;
   background-color: var(--mui-palette-background-paper);
@@ -14,6 +13,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-bottom: 54px;
   }
 
   &__logo {
@@ -28,6 +28,8 @@
     flex-direction: column;
     gap: 8px;
     flex-grow: 1;
+    height: calc(100vh - 200px);
+    overflow: auto;
 
     &-item {
       display: flex;
@@ -56,6 +58,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-top: 1.5rem;
 
     &-item {
       display: flex;
