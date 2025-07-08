@@ -38,6 +38,11 @@ export const menuItems = [
     Icon: PresentationIcon,
   },
   {
+    key: "applications",
+    name: "Заявки",
+    Icon: NoteIcon,
+  },
+  {
     key: "tasks",
     name: "Задачи",
     Icon: TaskSquareIcon,

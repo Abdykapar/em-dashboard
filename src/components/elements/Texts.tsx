@@ -48,7 +48,13 @@ export function BigText({
   );
 }
 
-export function BaseTitle({ children }: { children?: React.ReactNode }) {
+export function BaseTitle({
+  children,
+  sxStyle,
+}: {
+  children?: React.ReactNode;
+  sxStyle?: object;
+}) {
   return (
     <Typography
       sx={{
@@ -56,6 +62,7 @@ export function BaseTitle({ children }: { children?: React.ReactNode }) {
         lineHeight: "100%",
         letterSpacing: "0px",
         fontWeight: 500,
+        ...sxStyle,
       }}
       variant='body1'
     >
