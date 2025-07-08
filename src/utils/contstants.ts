@@ -20,6 +20,7 @@ import RatingIcon from "@/components/icons/RatingIcon";
 import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
 import DollarSquareIcon from "@/components/icons/DollarSquareIcon";
 import PresentationIcon from "@/components/icons/PresentationIcon";
+import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 
 export const menuItems = [
   {
@@ -41,6 +42,11 @@ export const menuItems = [
     key: "applications",
     name: "Заявки",
     Icon: NoteIcon,
+  },
+  {
+    key: "employee",
+    name: "Сотрудники",
+    Icon: Profile2UserIcon,
   },
   {
     key: "tasks",
