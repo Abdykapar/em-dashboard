@@ -71,10 +71,21 @@ export function BaseTitle({
   );
 }
 
-export function BaseText2({ children }: { children?: React.ReactNode }) {
+export function BaseText2({
+  children,
+  sxStyle,
+}: {
+  children?: React.ReactNode;
+  sxStyle?: object;
+}) {
   return (
     <Typography
-      sx={{ fontSize: "12px", lineHeight: "100%", letterSpacing: "0px" }}
+      sx={{
+        fontSize: "12px",
+        lineHeight: "100%",
+        letterSpacing: "0px",
+        ...sxStyle,
+      }}
       variant='body2'
     >
       {children}

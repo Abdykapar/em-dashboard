@@ -1,5 +1,6 @@
-import { Slider } from "@mui/material";
+import { Box, Slider, Stack } from "@mui/material";
 import React from "react";
+import { BaseText2 } from "../Texts";
 
 const styles = {
   ".MuiSlider-markLabel": {
@@ -22,25 +23,59 @@ const styles = {
   height: "8px",
 };
 
-const marks = [
-  {
-    value: 0,
-    label: "0",
-  },
-  {
-    value: 100,
-    label: "100",
-  },
-];
+function valuetext(value: number) {
+  return `${value}%`;
+}
 
-export default function SimpleSlider() {
+export default function SimpleSlider({
+  min = 0,
+  max = 100,
+  firstMark,
+  lastMark,
+  midTrack,
+  disabled,
+  handleClick,
+}: {
+  min?: number;
+  max?: number;
+  firstMark?: string | number;
+  lastMark?: string | number;
+  midTrack?: { label: string; position: string };
+  disabled?: boolean;
+  handleClick?: () => void;
+}) {
   return (
-    <Slider
-      defaultValue={50}
-      aria-label='Default'
-      valueLabelDisplay='auto'
-      marks={marks}
-      sx={styles}
-    />
+    <Stack onClick={handleClick}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          position: "relative",
+        }}
+      >
+        <BaseText2>{firstMark}</BaseText2>
+        <BaseText2
+          sxStyle={{
+            left: midTrack?.position,
+            position: "absolute",
+            transform: "translateX(-50%)",
+          }}
+        >
+          {midTrack?.label}
+        </BaseText2>
+        <BaseText2>{lastMark}</BaseText2>
+      </Box>
+      <Slider
+        min={min}
+        max={max}
+        defaultValue={40}
+        aria-label='Default'
+        getAriaValueText={valuetext}
+        valueLabelDisplay='auto'
+        sx={styles}
+        disabled={disabled}
+      />
+    </Stack>
   );
 }

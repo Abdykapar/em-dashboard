@@ -10,6 +10,20 @@ export default function PrimaryButton({ label, ...props }: any) {
     </Button>
   );
 }
+export function PrimaryIconButton({ children, ...props }: any) {
+  return (
+    <Button className='primary-icon-btn' {...props}>
+      {children}
+    </Button>
+  );
+}
+export function WhiteIconButton({ children, ...props }: any) {
+  return (
+    <Button className='white-icon-btn' {...props}>
+      {children}
+    </Button>
+  );
+}
 export function GreenButton({ label, ...props }: any) {
   return (
     <Button {...props} className='green-btn'>

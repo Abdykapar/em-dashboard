@@ -18,7 +18,7 @@ function GeneralInfoCard() {
           <BaseText sxStyle={{ paddingBottom: "0.5rem" }}>
             Количество квартир:
           </BaseText>
-          <SimpleSlider />
+          <SimpleSlider firstMark={0} lastMark={100} />
           <BaseText>Продажа квартир:</BaseText>
           <SimpleBarChart />
         </Stack>

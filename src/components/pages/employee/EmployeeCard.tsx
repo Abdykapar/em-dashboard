@@ -5,7 +5,6 @@ import DefaultTable, {
   DefaultTableColumnType,
   DefaultTableRowType,
 } from "@/components/elements/table/DefaultTable";
-import BaseText, { BaseText2, BigText } from "@/components/elements/Texts";
 import { UserAvatarMedium } from "@/components/elements/UserAvatar";
 import UserRating from "@/components/elements/UserRating";
 import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
@@ -15,8 +14,9 @@ import SendArrowIcon from "@/components/icons/SendArrowIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { ReactNode, useState } from "react";
+import React, { useState } from "react";
 import EmployeeInfoModal from "./EmployeeInfoModal";
+import GeneralInfoCard from "@/components/elements/cards/GeneralInfoCard";
 
 const columns: DefaultTableColumnType[] = [
   { key: "name", title: "ФИО" },
@@ -49,49 +49,6 @@ const rows: DefaultTableRowType[] = [
   },
 ];
 
-function EmployeeInfoItem({
-  Icon,
-  title,
-  mainText,
-  extra,
-  date,
-}: {
-  Icon: ReactNode;
-  title: string;
-  mainText: string;
-  extra?: string;
-  date: string;
-}) {
-  return (
-    <Box sx={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        {Icon}
-        <BaseText>{title}</BaseText>
-      </Box>
-
-      <Stack spacing={1}>
-        <Box sx={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <BigText color='var(--mui-palette-text4-main)'>{mainText}</BigText>
-          {extra && (
-            <Box
-              sx={{
-                backgroundColor: "var(--mui-palette-grey-200)",
-                padding: "4px 8px",
-                color: "var(--mui-palette-warning-main)",
-                borderRadius: "8px",
-              }}
-            >
-              {extra}
-            </Box>
-          )}
-        </Box>
-
-        <BaseText2>{date}</BaseText2>
-      </Stack>
-    </Box>
-  );
-}
-
 export default function EmployeeCard() {
   const [show, setShow] = useState(false);
   return (
@@ -105,14 +62,14 @@ export default function EmployeeCard() {
               justifyContent: "space-between",
             }}
           >
-            <EmployeeInfoItem
+            <GeneralInfoCard
               Icon={<WalletIcon />}
               title='Зарплата'
               mainText='4 000 000 сом'
               extra='32%'
               date='Обновлен: 14:45 10.02.2025'
             />
-            <EmployeeInfoItem
+            <GeneralInfoCard
               Icon={
                 <Profile2UserIcon color='var(--mui-palette-text-secondary)' />
               }

@@ -1,7 +1,7 @@
 "use client";
 
 import { GreenButton } from "@/components/elements/buttons/Buttons";
-import Tabs from "@/components/elements/Tabs";
+import Tabs, { Tab } from "@/components/elements/Tabs";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import { Box, IconButton } from "@mui/material";
 import React from "react";
@@ -14,7 +14,7 @@ const tabs = [
 
 export default function ObjectMenu() {
   const [openModal, setOpenModal] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState(tabs[0]);
+  const [selectedTab, setSelectedTab] = React.useState<Tab>(tabs[0]);
   const handleAddDocument = () => {
     setOpenModal(true);
   };

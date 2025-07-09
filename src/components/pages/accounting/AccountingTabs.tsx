@@ -2,7 +2,7 @@
 
 import { WhiteButton } from "@/components/elements/buttons/Buttons";
 import SelectForm from "@/components/elements/forms/SelectForm";
-import Tabs from "@/components/elements/Tabs";
+import Tabs, { Tab } from "@/components/elements/Tabs";
 import { Box } from "@mui/material";
 import React, { useState } from "react";
 
@@ -14,7 +14,7 @@ const tabs = [
 ];
 
 export default function AccountingTabs() {
-  const [selectedTab, setSelectedTab] = useState(tabs[0]);
+  const [selectedTab, setSelectedTab] = useState<Tab>(tabs[0]);
   return (
     <Box sx={{ display: "flex", gap: "1rem", justifyContent: "space-between" }}>
       <Tabs

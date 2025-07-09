@@ -1,18 +1,14 @@
 "use client";
 
 import RowInfo from "@/components/elements/RowInfo";
-import BaseText, {
-  BaseText2,
-  BaseTitle,
-  BigText,
-} from "@/components/elements/Texts";
+import BaseText, { BigText } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CardLayout from "@/components/layouts/CardLayout";
-import { Box, Stack } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
-import PaymentScheduleCard, {
-  PaymentScheduleTable,
-} from "../client/PaymentScheduleCard";
+import { PaymentScheduleTable } from "../pages/client/PaymentScheduleCard";
+import PrimaryButton from "./buttons/Buttons";
+import MessagesIcon from "../icons/MessagesIcon";
 
 const data = [
   { value1: "ФИО", value2: "Иманалиева A" },
@@ -26,7 +22,7 @@ const data = [
   { value1: "Завершение:", value2: "02.08.2025" },
 ];
 
-export default function AccountingInfoModal({
+export default function UserInfoModal({
   openModal,
   setOpenModal,
 }: {
@@ -44,10 +40,24 @@ export default function AccountingInfoModal({
             width: "60vw",
           }}
         >
-          <Stack spacing={2}>
-            <BigText>Информация</BigText>
-            <RowInfo data={data} />
-          </Stack>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+            }}
+          >
+            <Stack spacing={2}>
+              <BigText>Информация</BigText>
+              <RowInfo data={data} />
+            </Stack>
+            <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <PrimaryButton label='Напоминание' />
+              <IconButton>
+                <MessagesIcon />
+              </IconButton>
+            </Box>
+          </Box>
           <Stack spacing={2}>
             <Box
               sx={{

@@ -39,6 +39,24 @@ export function PaymentScheduleTable() {
           <td>45000</td>
           <td>Оплачен</td>
         </tr>
+        <tr>
+          <td>0</td>
+          <td>02.01.2025</td>
+          <td>45000</td>
+          <td>Оплачен</td>
+        </tr>
+        <tr>
+          <td>0</td>
+          <td>02.01.2025</td>
+          <td>45000</td>
+          <td>Оплачен</td>
+        </tr>
+        <tr>
+          <td>0</td>
+          <td>02.01.2025</td>
+          <td>45000</td>
+          <td>Оплачен</td>
+        </tr>
       </tbody>
     </table>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import Tabs from "@/components/elements/Tabs";
+import Tabs, { Tab } from "@/components/elements/Tabs";
 import React from "react";
 
 const tabs = [
@@ -11,7 +11,7 @@ const tabs = [
 ];
 
 export default function DocumentTabs() {
-  const [selectedTab, setSelectedTab] = React.useState(tabs[0]);
+  const [selectedTab, setSelectedTab] = React.useState<Tab>(tabs[0]);
   return (
     <Tabs
       tabs={tabs}

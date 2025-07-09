@@ -108,6 +108,11 @@ export const menuItems = [
     ],
   },
   {
+    key: "users",
+    name: "Клиенты",
+    Icon: ClientIcon,
+  },
+  {
     key: "documents",
     name: "Документы",
     Icon: FolderOpenIcon,

@@ -2,7 +2,7 @@
 
 import UsersList from "@/components/elements/UsersList";
 import React, { useCallback, useState } from "react";
-import AccountingInfoModal from "./AccountingInfoModal";
+import UserInfoModal from "@/components/elements/UserInfoModal";
 
 export default function AccountingUsersList() {
   const [open, setOpen] = useState(false);
@@ -13,7 +13,7 @@ export default function AccountingUsersList() {
   return (
     <>
       <UsersList handleClick={handleClick} />
-      <AccountingInfoModal openModal={open} setOpenModal={setOpen} />
+      <UserInfoModal openModal={open} setOpenModal={setOpen} />
     </>
   );
 }

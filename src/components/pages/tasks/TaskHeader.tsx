@@ -21,7 +21,7 @@ const calendarTabs = [
 
 export default function TaskHeader() {
   const dispatch = useAppDispatch();
-  const [selectedTab, setSelectedTab] = React.useState(tabs[0]);
+  const [selectedTab, setSelectedTab] = React.useState<Tab>(tabs[0]);
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
 
   const handleAddDocument = () => {};
@@ -55,7 +55,7 @@ export default function TaskHeader() {
         onTabChange={handleTab}
         tabs={calendarTabs}
         selectedTab={calendarType}
-        secondary
+        type='secondary'
       />
     </Box>
   );

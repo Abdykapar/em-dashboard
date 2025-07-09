@@ -1,10 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import scheduleSlice from "./slices/scheduleSlice";
+import pagesSlice from "./slices/pagesSlice";
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
       schedule: scheduleSlice,
+      pages: pagesSlice,
     },
   });
 };

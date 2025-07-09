@@ -1,8 +1,8 @@
 import { Box, Button } from "@mui/material";
-import React from "react";
+import React, { ReactNode, useCallback } from "react";
 
 export interface Tab {
-  name: string;
+  name: string | ReactNode;
   value: string;
 }
 
@@ -10,26 +10,42 @@ export default function Tabs({
   tabs,
   onTabChange,
   selectedTab,
-  secondary,
+  type = "default",
 }: {
   tabs: Tab[];
   onTabChange?: (tab: Tab) => void;
   selectedTab?: string;
-  secondary?: boolean;
+  type?: "default" | "secondary" | "icon";
 }) {
+  const getClassName = useCallback(
+    (tab: Tab) => {
+      if (tab.value === selectedTab) {
+        switch (type) {
+          case "icon":
+            return "primary-icon-btn";
+          case "secondary":
+            return "outline-btn";
+          default:
+            return "primary-btn";
+        }
+      } else {
+        switch (type) {
+          case "icon":
+            return "white-icon-btn";
+          default:
+            return "text-btn";
+        }
+      }
+    },
+    [selectedTab, type]
+  );
   return (
     <Box sx={{ display: "flex", gap: "1rem" }}>
       {tabs.map((tab) => (
         <Button
           key={tab.value}
           onClick={() => onTabChange?.(tab)}
-          className={
-            tab.value === selectedTab
-              ? secondary
-                ? "outline-btn"
-                : "primary-btn"
-              : "text-btn"
-          }
+          className={getClassName(tab)}
         >
           {tab.name}
         </Button>
