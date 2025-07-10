@@ -1,17 +1,22 @@
-import PrimaryButton from "@/components/elements/buttons/Buttons";
+"use client";
+
 import CheckboxForm from "@/components/elements/forms/CheckboxForm";
 import InputForm from "@/components/elements/forms/InputForm";
 import SelectForm from "@/components/elements/forms/SelectForm";
+import Tabs from "@/components/elements/Tabs";
 import BaseText, { BigText } from "@/components/elements/Texts";
 import FilterSearchIcon from "@/components/icons/FilterSearchIcon";
-import HomeHashTasg from "@/components/icons/HomeHashTasg";
-import MenuIcon from "@/components/icons/MenuIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { Box, IconButton, Stack } from "@mui/material";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setObjectsPage } from "@/store/slices/pagesSlice";
+import { objectsPageListTabs } from "@/utils/pages";
+import { Box, Stack } from "@mui/material";
 import React from "react";
 
 export default function ObjectFilterCard() {
+  const dispatch = useAppDispatch();
+  const { listType } = useAppSelector((s) => s.pages.objectsPage);
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -38,11 +43,14 @@ export default function ObjectFilterCard() {
           }}
         >
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-            <PrimaryButton label={<MenuIcon />} />
-
-            <IconButton>
-              <HomeHashTasg />
-            </IconButton>
+            <Tabs
+              tabs={objectsPageListTabs}
+              type='icon'
+              selectedTab={listType}
+              onTabChange={(t) =>
+                dispatch(setObjectsPage({ listType: t.value }))
+              }
+            />
 
             <BigText>15/450</BigText>
           </Box>

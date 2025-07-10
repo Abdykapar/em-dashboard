@@ -1,20 +1,31 @@
 "use client";
 
 import { GreenButton } from "@/components/elements/buttons/Buttons";
-import Tabs, { Tab } from "@/components/elements/Tabs";
+import Tabs from "@/components/elements/Tabs";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import { Box, IconButton } from "@mui/material";
 import React from "react";
 import ObjectCreateModal from "./ObjectCreateModal";
+import { objectsPageTabs } from "@/utils/pages";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setObjectsPage } from "@/store/slices/pagesSlice";
 
-const tabs = [
-  { name: "Алинур 3", value: "all" },
-  { name: "Эверест", value: "folders" },
-];
+export function ObjectsTabs() {
+  const { tab, ...rest } = useAppSelector((s) => s.pages.objectsPage);
+  const dispatch = useAppDispatch();
+  return (
+    <Tabs
+      tabs={objectsPageTabs}
+      selectedTab={tab}
+      onTabChange={(tab) =>
+        dispatch(setObjectsPage({ ...rest, tab: tab.value }))
+      }
+    />
+  );
+}
 
 export default function ObjectMenu() {
   const [openModal, setOpenModal] = React.useState(false);
-  const [selectedTab, setSelectedTab] = React.useState<Tab>(tabs[0]);
   const handleAddDocument = () => {
     setOpenModal(true);
   };
@@ -28,11 +39,7 @@ export default function ObjectMenu() {
           <IconButton onClick={handleAddDocument}>
             <AddSquareIcon />
           </IconButton>
-          <Tabs
-            tabs={tabs}
-            selectedTab={selectedTab.value}
-            onTabChange={(tab) => setSelectedTab(tab)}
-          />
+          <ObjectsTabs />
         </Box>
         <GreenButton label='Добавить новую квартиру' />
       </Box>

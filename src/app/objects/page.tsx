@@ -1,18 +1,11 @@
 import MainLayout from "@/components/layouts/MainLayout";
-import ObjectFilterCard from "@/components/pages/objects/ObjectFilterCard";
-import ObjectMenu from "@/components/pages/objects/ObjectMenu";
-import ObjectListCard from "@/components/pages/objects/ObjectsListCard";
-import { Stack } from "@mui/material";
+import ObjectsCrud from "@/components/pages/objects/ObjectsCrud";
+import ObjectsView from "@/components/pages/objects/ObjectsView";
 import React from "react";
 
 export default function page() {
-  return (
-    <MainLayout>
-      <Stack spacing={2}>
-        <ObjectMenu />
-        <ObjectFilterCard />
-        <ObjectListCard />
-      </Stack>
-    </MainLayout>
-  );
+    const isEdit = false;
+    return (
+      <MainLayout>{isEdit ? <ObjectsCrud /> : <ObjectsView />}</MainLayout>
+    );
 }

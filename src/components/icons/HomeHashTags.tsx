@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function HomeHashTasg() {
+export default function HomeHashTags() {
   return (
     <svg
       width={24}
