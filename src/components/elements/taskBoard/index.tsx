@@ -1,8 +1,12 @@
+"use client";
+
 import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
 import BaseText, { BaseText2, BaseTitle } from "../Texts";
 import DotsIcon from "@/components/icons/DotsIcon";
 import Avatar from "../UserAvatar";
+import useModalHook from "@/hooks/useModalHook";
+import FunnelFormModal from "@/components/pages/funnel/FunnelFormModal";
 
 function BoardSummary() {
   return (
@@ -34,9 +38,17 @@ function BoardHeader({ title = "Новые клиенты" }) {
   );
 }
 
-export function BoardCard() {
+interface BoardCardProps {
+  handleClick?: () => void;
+}
+
+export function BoardCard({ handleClick }: BoardCardProps) {
   return (
-    <Stack className='board-card' spacing={1}>
+    <Stack
+      className={`board-card ${handleClick ? "clickable" : ""}`}
+      spacing={1}
+      onClick={handleClick}
+    >
       <BaseText>Анна Сергеевна</BaseText>
       <BaseText2>+996 555 555 555</BaseText2>
       <Avatar title='Мирлан Русланов' />
@@ -55,15 +67,21 @@ export function BoardCard() {
   );
 }
 
-function Board({ title }: { title: string }) {
+function Board({
+  title,
+  handleClick,
+}: {
+  title: string;
+  handleClick?: () => void;
+}) {
   return (
     <>
       <Stack className='board-wrapper' spacing={2}>
         <Stack className='board'>
           <BoardHeader title={title} />
           <Stack spacing={1}>
-            <BoardCard />
-            <BoardCard />
+            <BoardCard handleClick={handleClick} />
+            <BoardCard handleClick={handleClick} />
           </Stack>
         </Stack>
         <BoardSummary />
@@ -73,11 +91,16 @@ function Board({ title }: { title: string }) {
 }
 
 export default function TaskBoard() {
+  const { Modal, setOpen } = useModalHook(FunnelFormModal);
   return (
-    <Box sx={{ display: "flex", gap: "1rem" }}>
-      <Board title='Новые клиенты' />
-      <Board title='В обработке' />
-      <Board title='Подготовка документов' />
-    </Box>
+    <>
+      <Box sx={{ display: "flex", gap: "1rem" }}>
+        <Board title='Новые клиенты' handleClick={() => setOpen(true)} />
+        <Board title='В обработке' />
+        <Board title='Подготовка документов' />
+      </Box>
+
+      <Modal />
+    </>
   );
 }

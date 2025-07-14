@@ -101,6 +101,10 @@
   max-height: 100px;
   padding: 8px;
   min-width: 248px;
+
+  &.clickable {
+    cursor: pointer;
+  }
 }
 
 .board-summary {

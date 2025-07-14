@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
 import BaseText, { BaseText2 } from "../Texts";
@@ -6,6 +8,7 @@ import FilterIcon from "@/components/icons/FilterIcon";
 import PeopleIcon from "@/components/icons/PeopleIcon";
 import CloseSquare from "@/components/icons/CloseSquare";
 import UserRating from "../UserRating";
+import { useRouter } from "next/navigation";
 
 function UserInfo({ rating }: { rating?: boolean }) {
   return (
@@ -61,14 +64,15 @@ function UserInfo({ rating }: { rating?: boolean }) {
 }
 
 export default function ProfileCard() {
+  const router = useRouter();
   return (
     <div className='profile-card'>
       <UserInfo />
 
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "flex-end" }}>
-          <IconButton>
-            <FilterIcon />
+          <IconButton onClick={() => router.push("/admin/funnel")}>
+            <FilterIcon color='var(--mui-palette-info-main)' />
           </IconButton>
           <IconButton>
             <PeopleIcon />
@@ -102,7 +106,7 @@ export function ProfileModalCard({ close }: { close: () => void }) {
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "flex-end" }}>
           <IconButton>
-            <FilterIcon />
+            <FilterIcon color='var(--mui-palette-info-main)' />
           </IconButton>
           <IconButton>
             <PeopleIcon />

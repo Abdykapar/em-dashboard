@@ -38,6 +38,13 @@ export function WhiteButton({ label, ...props }: any) {
     </Button>
   );
 }
+export function GreyOutlineButton({ label, ...props }: any) {
+  return (
+    <Button {...props} className='grey-outline-btn'>
+      {label}
+    </Button>
+  );
+}
 export function RedButton({ label, ...props }: any) {
   return (
     <Button {...props} className='red-btn'>

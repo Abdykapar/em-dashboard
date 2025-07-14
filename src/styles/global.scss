@@ -129,3 +129,9 @@ padding: 0 10px;
   border: 1px solid #2664eb;
   color: #2664eb;
 }
+
+.grey-outline-btn {
+  @extend .btn;
+  border: 1px solid var(--mui-palette-grey-300);
+  color: var(--mui-palette-grey-300);
+}
