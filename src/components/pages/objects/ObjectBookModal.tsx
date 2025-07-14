@@ -5,7 +5,7 @@ import { BaseTitle } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CloseSquare from "@/components/icons/CloseSquare";
 import CardLayout from "@/components/layouts/CardLayout";
-import { Box, Fab, IconButton, Stack } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
 
 export default function ObjectBookModal({

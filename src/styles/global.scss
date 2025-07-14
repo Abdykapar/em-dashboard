@@ -115,9 +115,6 @@ padding: 0 10px;
   @extend .btn;
   background-color: var(--mui-palette-secondary-main);
   color: var(--mui-palette-grey-300);
-  &:hover {
-    background-color: var(--mui-palette-secondary-dark);
-  }
 }
 .white-btn {
   @extend .btn;

@@ -20,10 +20,12 @@ export default function TransitionModal({
   open,
   onClose,
   children,
+  customStyle,
 }: {
   open?: boolean;
   onClose?: () => void;
   children?: React.ReactNode;
+  customStyle?: object;
 }) {
   return (
     <Modal
@@ -40,7 +42,7 @@ export default function TransitionModal({
       }}
     >
       <Fade in={open}>
-        <Box sx={style}>{children}</Box>
+        <Box sx={{ ...style, ...customStyle }}>{children}</Box>
       </Fade>
     </Modal>
   );

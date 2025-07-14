@@ -5,10 +5,12 @@ export default function BaseText({
   children,
   cssClass,
   sxStyle,
+  props,
 }: {
   children?: React.ReactNode;
   cssClass?: string;
   sxStyle?: object;
+  props?: React.HTMLProps<HTMLParagraphElement>;
 }) {
   return (
     <Typography
@@ -20,6 +22,7 @@ export default function BaseText({
       }}
       variant='body1'
       className={cssClass}
+      {...props}
     >
       {children}
     </Typography>

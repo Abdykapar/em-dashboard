@@ -123,6 +123,11 @@ export const menuItems = [
     Icon: ObjectsIcon,
   },
   {
+    key: "notebook",
+    name: "Блокнот",
+    Icon: ArchiveBookIcon,
+  },
+  {
     key: "chat",
     name: "Чат",
     Icon: MessagesIcon,
