@@ -58,6 +58,9 @@ const theme = createTheme({
         backgroundSecondary: {
           main: "#ffffff",
         },
+        whiteGrey: {
+          main: "#EEEFF2",
+        },
         error: {
           main: "#C52525",
         },
@@ -111,6 +114,9 @@ const theme = createTheme({
         },
         backgroundSecondary: {
           main: "#191E29",
+        },
+        whiteGrey: {
+          main: "#8C929D",
         },
         error: {
           main: "#C52525",

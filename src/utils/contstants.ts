@@ -137,6 +137,11 @@ export const menuItems = [
     name: "Воронка",
     Icon: FilterIcon,
   },
+  {
+    key: "signature",
+    name: "На подпись",
+    Icon: EditIcon,
+  },
 ];
 
 export const roles = [

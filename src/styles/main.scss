@@ -128,8 +128,8 @@
 }
 
 .textarea-form {
-    border-radius: 8px;
-    background-color: var(--mui-palette-secondary-main);
+  border-radius: 8px;
+  background-color: var(--mui-palette-secondary-main);
   outline: none;
   border: none;
   padding: 0.5rem;
@@ -210,17 +210,17 @@
 
   tr {
     background-color: var(--mui-palette-background-paper);
-    
+
     td {
-        padding: 8px 12px;
-        &:first-child {
-            border-top-left-radius: 8px;
-            border-bottom-left-radius: 8px;
-        }
-        &:last-child {
-            border-top-right-radius: 8px;
-            border-bottom-right-radius: 8px;
-        }
+      padding: 8px 12px;
+      &:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+      }
+      &:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
     }
   }
 }
@@ -325,12 +325,12 @@
     padding: 8px 16px;
 
     &:first-child {
-        border-top-left-radius: 8px;
-        border-bottom-left-radius: 8px;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
     }
     &:last-child {
-        border-top-right-radius: 8px;
-        border-bottom-right-radius: 8px;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
     }
   }
 
@@ -418,8 +418,8 @@
     background-color: var(--mui-palette-grey-200);
 
     .schedule-cell-item {
-        background-color: #A3F1B7;
-        color: var(--mui-palette-textSecondary-main);
+      background-color: #a3f1b7;
+      color: var(--mui-palette-textSecondary-main);
     }
   }
 
@@ -427,18 +427,58 @@
     height: 60vh;
 
     &:first-child {
-        border-top-left-radius: 8px;
+      border-top-left-radius: 8px;
     }
 
     &:last-child {
-        border-top-right-radius: 8px;
+      border-top-right-radius: 8px;
     }
   }
 }
 
 .schedule-cell-item {
-    border-radius: 4px;
-    background-color: var(--mui-palette-grey-300);
-    padding: 4px;
-    color: var(--mui-palette-text5-main);
+  border-radius: 4px;
+  background-color: var(--mui-palette-grey-300);
+  padding: 4px;
+  color: var(--mui-palette-text5-main);
+}
+
+.signature-container:hover {
+  border-color: #3b82f6;
+}
+
+.signature-container:hover .drag-hint {
+  opacity: 1 !important;
+}
+
+.signature-container:hover .delete-button {
+  opacity: 1 !important;
+}
+
+.signature-container:hover .resize-handle {
+  opacity: 1 !important;
+}
+
+/* Custom scrollbar styling */
+div::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+div::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 6px;
+}
+
+div::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 6px;
+}
+
+div::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+div::-webkit-scrollbar-corner {
+  background: #f1f1f1;
 }
