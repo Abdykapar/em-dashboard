@@ -10,6 +10,7 @@ declare module "@mui/material/styles" {
     red: Palette["primary"];
     green: Palette["primary"];
     whiteGrey: Palette["primary"];
+    blackBlue: Palette["primary"];
   }
 
   interface PaletteOptions {
@@ -21,6 +22,7 @@ declare module "@mui/material/styles" {
     red?: PaletteOptions["primary"];
     green?: PaletteOptions["primary"];
     whiteGrey?: PaletteOptions["primary"];
+    blackBlue?: PaletteOptions["primary"];
   }
 }
 
@@ -35,5 +37,6 @@ declare module "@mui/material/styles/createPalette" {
     red: string;
     green: string;
     whiteGrey: string;
+    blackBlue: string;
   }
 }

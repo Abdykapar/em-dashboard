@@ -66,3 +66,10 @@ export function SecondaryButton({ label, ...props }: any) {
     </Button>
   );
 }
+export function BlackButton({ label, ...props }: any) {
+  return (
+    <Button {...props} className='black-btn'>
+      {label}
+    </Button>
+  );
+}

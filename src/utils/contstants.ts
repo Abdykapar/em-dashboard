@@ -21,6 +21,7 @@ import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
 import DollarSquareIcon from "@/components/icons/DollarSquareIcon";
 import PresentationIcon from "@/components/icons/PresentationIcon";
 import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
+import MedalIcon from "@/components/icons/MedalIcon";
 
 export const menuItems = [
   {
@@ -141,6 +142,11 @@ export const menuItems = [
     key: "signature",
     name: "На подпись",
     Icon: EditIcon,
+  },
+  {
+    key: "rating",
+    name: "Рейтинг",
+    Icon: MedalIcon,
   },
 ];
 

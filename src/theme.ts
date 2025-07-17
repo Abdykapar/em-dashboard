@@ -61,6 +61,9 @@ const theme = createTheme({
         whiteGrey: {
           main: "#EEEFF2",
         },
+        blackBlue: {
+          main: "#303651",
+        },
         error: {
           main: "#C52525",
         },
@@ -117,6 +120,9 @@ const theme = createTheme({
         },
         whiteGrey: {
           main: "#8C929D",
+        },
+        blackBlue: {
+          main: "#5081F2",
         },
         error: {
           main: "#C52525",

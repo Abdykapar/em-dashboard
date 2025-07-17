@@ -64,12 +64,9 @@ ul {
   @extend .btn;
   background-color: var(--mui-palette-info-main);
   color: #fff;
-  &:hover {
-    background-color: var(--mui-palette-info-dark);
-  }
 }
 .icon-btn {
-padding: 0 10px;
+  padding: 0 10px;
   min-width: auto;
 }
 .primary-icon-btn {
@@ -78,7 +75,7 @@ padding: 0 10px;
   background-color: var(--mui-palette-info-main);
 
   path {
-    stroke: #ffffff
+    stroke: #ffffff;
   }
 }
 .white-icon-btn {
@@ -87,24 +84,18 @@ padding: 0 10px;
   background-color: var(--mui-palette-background-paper);
 
   path {
-    stroke: var(--mui-palette-grey-300)
+    stroke: var(--mui-palette-grey-300);
   }
 }
 .green-btn {
   @extend .btn;
   background-color: var(--mui-palette-warning-main);
   color: #fff;
-  &:hover {
-    background-color: var(--mui-palette-warning-dark);
-  }
 }
 .red-btn {
   @extend .btn;
   background-color: var(--mui-palette-error-main);
   color: #fff;
-  &:hover {
-    background-color: var(--mui-palette-error-dark);
-  }
 }
 .text-btn {
   @extend .btn;
@@ -120,9 +111,11 @@ padding: 0 10px;
   @extend .btn;
   background-color: var(--mui-palette-backgroundSecondary-main);
   color: var(--mui-palette-info-main);
-  &:hover {
-    background-color: var(--mui-palette-backgroundSecondary-dark);
-  }
+}
+.black-btn {
+  @extend .btn;
+  background-color: var(--mui-palette-blackBlue-main);
+  color: #fff;
 }
 .outline-btn {
   @extend .btn;

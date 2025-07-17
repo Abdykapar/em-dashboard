@@ -11,6 +11,7 @@ import ProfileIcon from "./icons/ProfileIcon";
 import theme from "@/theme";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import usePathHook from "@/hooks/usePathHook";
 
 function SidebarItem({
   name,
@@ -24,16 +25,11 @@ function SidebarItem({
   childItems: Array<{ key: string; name: string }>;
 }) {
   const pathname = usePathname();
-
-  const active = useMemo(() => {
-    return (
-      pathname === href ||
-      pathname === `/${href}` ||
-      pathname.startsWith(`/${href}`)
-    );
-  }, [href]);
+  const { isActive } = usePathHook();
 
   const hasChilren = useMemo(() => !!childItems?.length, [childItems]);
+
+  const active = useMemo(() => isActive(href), [href]);
 
   const selected = useMemo(() => {
     return active && !childItems?.length;
@@ -104,6 +100,7 @@ function SidebarItem({
 }
 
 export default function Sidebar() {
+  const { isActive } = usePathHook();
   return (
     <div className='em-sidebar'>
       <div className='em-sidebar__logo-wrapper'>
@@ -127,10 +124,20 @@ export default function Sidebar() {
 
       <div className='em-sidebar__footer'>
         <div className='em-sidebar__footer-item'>
-          <LogoutIcon />
+          <Link href='/logout'>
+            <LogoutIcon />
+          </Link>
         </div>
         <div className='em-sidebar__footer-item'>
-          <SettingsIcon />
+          <Link href='/settings'>
+            <SettingsIcon
+              color={
+                isActive("settings")
+                  ? theme.palette.text.secondary
+                  : theme.palette.grey[100]
+              }
+            />
+          </Link>
         </div>
         <div className='em-sidebar__footer-item'>
           <ChatIcon />
