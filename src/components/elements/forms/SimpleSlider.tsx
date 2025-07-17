@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, Slider, Stack } from "@mui/material";
 import React from "react";
 import { BaseText2 } from "../Texts";
