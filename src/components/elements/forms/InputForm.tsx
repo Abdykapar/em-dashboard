@@ -23,22 +23,22 @@ export default function InputForm({
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? "100%" : "auto",
+        width: fullWidth ? '100%' : 'max-content',
       }}
     >
       {label && <BaseText>{label}</BaseText>}
-      <Box sx={{ position: "relative" }}>
+      <Box sx={{ position: 'relative' }}>
         {Icon && (
           <Box
             sx={{
-              position: "absolute",
-              top: "50%",
-              left: "10px",
-              transform: "translateY(-50%)",
-              pointerEvents: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              position: 'absolute',
+              top: '50%',
+              left: '10px',
+              transform: 'translateY(-50%)',
+              pointerEvents: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <Icon />
@@ -47,14 +47,14 @@ export default function InputForm({
         {SuffixIcon && (
           <Box
             sx={{
-              position: "absolute",
-              top: "50%",
-              right: "10px",
-              transform: "translateY(-50%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
+              position: 'absolute',
+              top: '50%',
+              right: '10px',
+              transform: 'translateY(-50%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
             }}
             onClick={handleSuffixClick}
           >
@@ -67,9 +67,9 @@ export default function InputForm({
           {...inputProps}
           style={{
             ...inputProps?.style,
-            paddingLeft: Icon ? "3rem" : "1rem",
-            paddingRight: SuffixIcon ? "3rem" : "1rem",
-            width: fullWidth ? "100%" : "auto",
+            paddingLeft: Icon ? '3rem' : '1rem',
+            paddingRight: SuffixIcon ? '3rem' : '1rem',
+            width: fullWidth ? '100%' : 'auto',
           }}
         />
       </Box>
