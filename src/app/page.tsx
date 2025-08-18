@@ -5,7 +5,7 @@ import LanguageSelectForm from "@/components/pages/general/LanguageSelectForm";
 import PrintForm from "@/components/pages/general/PrintForm";
 import SignatureForm from "@/components/pages/general/SignatureForm";
 import ThemeSelectForm from "@/components/pages/general/ThemeSelectForm";
-import { Box, Stack } from "@mui/material";
+import { Box } from '@mui/material';
 
 export default function Home() {
   return (

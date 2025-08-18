@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function NoteIcon({ color = "#303651" }: { color: string }) {
+export default function NoteIcon({ color = '#303651' }: { color?: string }) {
   return (
     <svg
       width={24}

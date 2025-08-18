@@ -1,9 +1,7 @@
 import RowInfo from "@/components/elements/RowInfo";
-import BaseText, { BaseText2 } from "@/components/elements/Texts";
-import DotsIcon from "@/components/icons/DotsIcon";
-import ExportIcon from "@/components/icons/ExportIcon";
+import BaseText, { BaseText2 } from '@/components/elements/Texts';
 import CardLayout from "@/components/layouts/CardLayout";
-import { Box, IconButton, Stack } from "@mui/material";
+import { Box, Stack } from '@mui/material';
 import React from "react";
 
 const data = [

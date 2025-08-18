@@ -16,7 +16,7 @@ import React from "react";
 
 export default function ObjectFilterCard() {
   const dispatch = useAppDispatch();
-  const { listType } = useAppSelector((s) => s.pages.objectsPage);
+  const { listType, tab } = useAppSelector((s) => s.pages.objectsPage);
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -48,7 +48,7 @@ export default function ObjectFilterCard() {
               type='icon'
               selectedTab={listType}
               onTabChange={(t) =>
-                dispatch(setObjectsPage({ listType: t.value }))
+                dispatch(setObjectsPage({ listType: t.value, tab }))
               }
             />
 

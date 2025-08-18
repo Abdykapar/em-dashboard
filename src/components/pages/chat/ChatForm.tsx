@@ -35,35 +35,35 @@ function ChatMessage({ align = "left" }: { align?: string }) {
   return (
     <Box
       sx={{
-        display: "flex",
-        width: "100%",
-        justifyContent: align === "left" ? "flex-start" : "flex-end",
+        display: 'flex',
+        width: '100%',
+        justifyContent: align === 'left' ? 'flex-start' : 'flex-end',
       }}
     >
       <Box
         sx={{
-          display: "flex",
-          gap: "1rem",
-          alignItems: "flex-end",
-          maxWidth: "330px",
-          flexDirection: align === "left" ? "row" : "row-reverse",
+          display: 'flex',
+          gap: '1rem',
+          alignItems: 'flex-end',
+          maxWidth: '330px',
+          flexDirection: align === 'left' ? 'row' : 'row-reverse',
         }}
       >
         <Avatar
           sx={{ width: 40, height: 40 }}
           src={
-            "https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-174669.jpg?semt=ais_hybrid&w=740"
+            'https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-174669.jpg?semt=ais_hybrid&w=740'
           }
         />
 
         <Box className='chat-message-body'>
           <BaseText>Фамилия имя</BaseText>
           <BaseText2>
-            Lorem Ipsum has been the industry's standard dummy text ever since
-            the 1500s, 
+            Lorem Ipsum has been the industry&apos;s standard dummy text ever
+            since the 1500s, 
           </BaseText2>
 
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
             <BaseText2>12:53</BaseText2>
             <ChatDoubleCheck />
           </Box>

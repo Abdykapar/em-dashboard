@@ -1,6 +1,7 @@
-import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React from 'react';
 
-export default function DollarSignIcon(props) {
+export default function DollarSignIcon(props: any) {
   return (
     <svg
       width={24}

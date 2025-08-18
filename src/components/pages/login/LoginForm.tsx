@@ -23,6 +23,7 @@ const schema = yup.object({
 });
 
 export default function LoginForm() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSubmit = (values: any) => {
     console.log('Form submitted:', values);
     login(values.email, values.password)

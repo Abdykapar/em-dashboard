@@ -1,5 +1,6 @@
-import { Box } from "@mui/material";
-import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Box } from '@mui/material';
+import React from 'react';
 
 type Column<K extends string> = { key: K; title: string; width?: string };
 
@@ -26,7 +27,7 @@ export default function TableContent<K extends string>({
             <Box
               key={key}
               className='table-content__cell'
-              sx={{ width: width ? width + " !important" : "100%" }}
+              sx={{ width: width ? width + ' !important' : '100%' }}
             >
               {row[key]}
             </Box>

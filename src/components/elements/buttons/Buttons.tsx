@@ -1,7 +1,8 @@
-"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client';
 
-import { Button } from "@mui/material";
-import React from "react";
+import { Button } from '@mui/material';
+import React from 'react';
 
 export default function PrimaryButton({ label, ...props }: any) {
   return (

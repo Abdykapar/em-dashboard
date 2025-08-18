@@ -19,7 +19,7 @@ export default function DateTimePickerForm({
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? "100%" : "auto",
+        width: fullWidth ? '100%' : 'auto',
       }}
     >
       {label && <BaseText>{label}</BaseText>}
@@ -34,19 +34,19 @@ export default function DateTimePickerForm({
           }}
           slotProps={{
             textField: {
-              variant: "filled",
-              size: "small",
+              variant: 'filled',
+              size: 'small',
               hiddenLabel: true,
               InputProps: {
                 sx: {
                   backgroundColor: `var(--mui-palette-secondary-main) !important`,
-                  borderRadius: "8px",
-                  "&:before, &:after, &:hover:before": {
-                    display: "none !important",
+                  borderRadius: '8px',
+                  '&:before, &:after, &:hover:before': {
+                    display: 'none !important',
                   },
                 },
                 startAdornment: (
-                  <InputAdornment>
+                  <InputAdornment position='start'>
                     <IconButton onClick={() => setOpen(true)} edge='start'>
                       <CalendarIcon />
                     </IconButton>

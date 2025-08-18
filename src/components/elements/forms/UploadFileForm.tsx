@@ -7,7 +7,7 @@ import BaseText from "../Texts";
 import { useDropzone } from "react-dropzone";
 
 export default function UploadFileForm() {
-  const { acceptedFiles, getRootProps, getInputProps } = useDropzone();
+  const { /*acceptedFiles*/ getRootProps, getInputProps } = useDropzone();
 
   //   const files = acceptedFiles.map((file) => (
   //     <li key={file.path}>

@@ -6,7 +6,7 @@ import { useDropzone } from "react-dropzone";
 import { ObjectsIconV2 } from "@/components/icons/ObjectsIcon";
 
 export default function UploadImageForm() {
-  const { acceptedFiles, getRootProps, getInputProps } = useDropzone();
+  const { getRootProps, getInputProps } = useDropzone();
 
   //   const files = acceptedFiles.map((file) => (
   //     <li key={file.path}>

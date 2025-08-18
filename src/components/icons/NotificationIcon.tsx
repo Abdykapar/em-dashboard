@@ -1,6 +1,7 @@
-import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React from 'react';
 
-export default function NotificationIcon(props) {
+export default function NotificationIcon(props: any) {
   return (
     <svg
       width='24'
@@ -36,7 +37,7 @@ export default function NotificationIcon(props) {
   );
 }
 
-export function NotificationIconV2(props) {
+export function NotificationIconV2(props: any) {
   return (
     <svg
       width={24}

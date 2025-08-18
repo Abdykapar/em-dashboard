@@ -17,7 +17,7 @@ const style = {
 };
 
 export default function TransitionModal({
-  open,
+  open = false,
   onClose,
   children,
   customStyle,

@@ -1,18 +1,19 @@
-"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import CardLayout from "../../layouts/CardLayout";
-import { Box, IconButton, Stack, styled } from "@mui/material";
-import DocumentText from "../../icons/DocumentText";
-import BaseText, { BaseText2 } from "../Texts";
-import FrameIcon from "../../icons/FrameIcon";
-import PrintIcon from "../../icons/PrintIcon";
-import ExportIcon from "../../icons/ExportIcon";
-import ArrowLeft from "../../icons/ArrowLeft";
-import ArrowRight from "../../icons/ArrowRight";
-import ZoomInIcon from "../../icons/ZoomInIcon";
-import ZoomOutIcon from "../../icons/ZoomOutIcon";
-import PrimaryButton, { GreenButton } from "../buttons/Buttons";
+import React, { useEffect, useRef, useState } from 'react';
+import CardLayout from '../../layouts/CardLayout';
+import { Box, IconButton, Stack, styled } from '@mui/material';
+import DocumentText from '../../icons/DocumentText';
+import BaseText, { BaseText2 } from '../Texts';
+import FrameIcon from '../../icons/FrameIcon';
+import PrintIcon from '../../icons/PrintIcon';
+import ExportIcon from '../../icons/ExportIcon';
+import ArrowLeft from '../../icons/ArrowLeft';
+import ArrowRight from '../../icons/ArrowRight';
+import ZoomInIcon from '../../icons/ZoomInIcon';
+import ZoomOutIcon from '../../icons/ZoomOutIcon';
+import PrimaryButton, { GreenButton } from '../buttons/Buttons';
 
 // Extend Window interface to include external libraries
 declare global {
@@ -70,15 +71,15 @@ interface SignaturePosition {
   page: number;
 }
 
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
+const VisuallyHiddenInput = styled('input')({
+  clip: 'rect(0 0 0 0)',
+  clipPath: 'inset(50%)',
   height: 1,
-  overflow: "hidden",
-  position: "absolute",
+  overflow: 'hidden',
+  position: 'absolute',
   bottom: 0,
   left: 0,
-  whiteSpace: "nowrap",
+  whiteSpace: 'nowrap',
   width: 1,
 });
 
@@ -94,21 +95,21 @@ function ViewerHeader({
   return (
     <Box
       sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        backgroundColor: "grey.400",
-        padding: "8px 1rem",
-        borderRadius: "8px 8px 0 0",
-        color: "text3.main",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: 'grey.400',
+        padding: '8px 1rem',
+        borderRadius: '8px 8px 0 0',
+        color: 'text3.main',
       }}
     >
-      <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+      <Box sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
         <DocumentText color='var(--mui-palette-whiteGrey-main)' />
-        <BaseText>{name || "No file selected"}</BaseText>
+        <BaseText>{name || 'No file selected'}</BaseText>
       </Box>
 
-      <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+      <Box sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
         <IconButton onClick={downloadSignedPDF}>
           <FrameIcon width='24px' height='24px' />
         </IconButton>
@@ -142,7 +143,6 @@ interface PdfViewProps {
 
 function PdfView({
   signatures,
-  pdfFile,
   currentPage,
   pageImages,
   isSignatureMode,
@@ -156,7 +156,7 @@ function PdfView({
   const [resizingSignature, setResizingSignature] = useState<number | null>(
     null
   );
-  const [resizeHandle, setResizeHandle] = useState<string>("");
+  const [resizeHandle, setResizeHandle] = useState<string>('');
   const [resizeStartData, setResizeStartData] = useState<{
     x: number;
     y: number;
@@ -264,21 +264,21 @@ function PdfView({
       const minHeight = 25;
 
       switch (resizeHandle) {
-        case "se": // Southeast corner
+        case 'se': // Southeast corner
           newWidth = Math.max(minWidth, resizeStartData.width + deltaX);
           newHeight = Math.max(minHeight, resizeStartData.height + deltaY);
           break;
-        case "sw": // Southwest corner
+        case 'sw': // Southwest corner
           newWidth = Math.max(minWidth, resizeStartData.width - deltaX);
           newHeight = Math.max(minHeight, resizeStartData.height + deltaY);
           newX = resizeStartData.x + (resizeStartData.width - newWidth);
           break;
-        case "ne": // Northeast corner
+        case 'ne': // Northeast corner
           newWidth = Math.max(minWidth, resizeStartData.width + deltaX);
           newHeight = Math.max(minHeight, resizeStartData.height - deltaY);
           newY = resizeStartData.y + (resizeStartData.height - newHeight);
           break;
-        case "nw": // Northwest corner
+        case 'nw': // Northwest corner
           newWidth = Math.max(minWidth, resizeStartData.width - deltaX);
           newHeight = Math.max(minHeight, resizeStartData.height - deltaY);
           newX = resizeStartData.x + (resizeStartData.width - newWidth);
@@ -322,7 +322,7 @@ function PdfView({
       );
 
       setResizingSignature(null);
-      setResizeHandle("");
+      setResizeHandle('');
       setResizeStartData(null);
     }
   };
@@ -340,7 +340,7 @@ function PdfView({
 
   if (!currentPageImage) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
         <BaseText>Выберите документ для чтение</BaseText>
       </Box>
     );
@@ -349,34 +349,34 @@ function PdfView({
   return (
     <div
       style={{
-        display: "flex",
-        justifyContent: "center",
-        width: "100%",
-        height: "60vh", // Fixed height for the viewer
-        overflow: "auto", // Enable scrolling
-        border: "1px solid #e5e7eb",
-        borderRadius: "8px",
-        backgroundColor: "#f9fafb",
+        display: 'flex',
+        justifyContent: 'center',
+        width: '100%',
+        height: '60vh', // Fixed height for the viewer
+        overflow: 'auto', // Enable scrolling
+        border: '1px solid #e5e7eb',
+        borderRadius: '8px',
+        backgroundColor: '#f9fafb',
       }}
     >
       <div
         style={{
-          padding: "20px",
-          minWidth: "fit-content",
-          minHeight: "fit-content",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
+          padding: '20px',
+          minWidth: 'fit-content',
+          minHeight: 'fit-content',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-start',
         }}
       >
         <div
           style={{
-            position: "relative",
-            border: "2px solid #d1d5db",
-            display: "inline-block",
-            backgroundColor: "white",
-            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-            cursor: isSignatureMode ? "crosshair" : "default",
+            position: 'relative',
+            border: '2px solid #d1d5db',
+            display: 'inline-block',
+            backgroundColor: 'white',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+            cursor: isSignatureMode ? 'crosshair' : 'default',
           }}
           onClick={handlePageClick}
           onMouseMove={handleMouseMove}
@@ -387,7 +387,7 @@ function PdfView({
             src={currentPageImage.dataUrl}
             alt={`Page ${currentPage}`}
             style={{
-              display: "block",
+              display: 'block',
               width: (currentPageImage.width / 2) * zoom,
               height: (currentPageImage.height / 2) * zoom,
             }}
@@ -396,12 +396,12 @@ function PdfView({
           {/* Signature Overlay */}
           <div
             style={{
-              position: "absolute",
+              position: 'absolute',
               top: 0,
               left: 0,
               right: 0,
               bottom: 0,
-              pointerEvents: "none",
+              pointerEvents: 'none',
             }}
           >
             {currentPageSignatures.map((signature) => (
@@ -409,56 +409,56 @@ function PdfView({
                 key={signature.id}
                 className='signature-container'
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   left: signature.x * zoom,
                   top: signature.y * zoom,
                   width: signature.width * zoom,
                   height: signature.height * zoom,
-                  pointerEvents: "auto",
+                  pointerEvents: 'auto',
                   cursor: signature.isDragging
-                    ? "grabbing"
+                    ? 'grabbing'
                     : signature.isResizing
-                    ? "default"
-                    : "grab",
+                    ? 'default'
+                    : 'grab',
                   zIndex:
                     signature.isDragging || signature.isResizing ? 1000 : 1,
                   opacity:
                     signature.isDragging || signature.isResizing ? 0.8 : 1,
                   transform:
                     signature.isDragging || signature.isResizing
-                      ? "scale(1.02)"
-                      : "scale(1)",
+                      ? 'scale(1.02)'
+                      : 'scale(1)',
                   transition:
                     signature.isDragging || signature.isResizing
-                      ? "none"
-                      : "transform 0.2s ease",
+                      ? 'none'
+                      : 'transform 0.2s ease',
                 }}
                 onMouseDown={(e) => handleSignatureMouseDown(e, signature.id)}
                 onMouseEnter={(e) => {
                   if (!signature.isDragging && !signature.isResizing) {
                     const button =
-                      e.currentTarget.querySelector(".delete-button");
-                    const hint = e.currentTarget.querySelector(".drag-hint");
+                      e.currentTarget.querySelector('.delete-button');
+                    const hint = e.currentTarget.querySelector('.drag-hint');
                     const handles =
-                      e.currentTarget.querySelectorAll(".resize-handle");
-                    if (button) (button as HTMLElement).style.opacity = "1";
-                    if (hint) (hint as HTMLElement).style.opacity = "1";
+                      e.currentTarget.querySelectorAll('.resize-handle');
+                    if (button) (button as HTMLElement).style.opacity = '1';
+                    if (hint) (hint as HTMLElement).style.opacity = '1';
                     handles.forEach(
-                      (handle) => ((handle as HTMLElement).style.opacity = "1")
+                      (handle) => ((handle as HTMLElement).style.opacity = '1')
                     );
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!signature.isDragging && !signature.isResizing) {
                     const button =
-                      e.currentTarget.querySelector(".delete-button");
-                    const hint = e.currentTarget.querySelector(".drag-hint");
+                      e.currentTarget.querySelector('.delete-button');
+                    const hint = e.currentTarget.querySelector('.drag-hint');
                     const handles =
-                      e.currentTarget.querySelectorAll(".resize-handle");
-                    if (button) (button as HTMLElement).style.opacity = "0";
-                    if (hint) (hint as HTMLElement).style.opacity = "0";
+                      e.currentTarget.querySelectorAll('.resize-handle');
+                    if (button) (button as HTMLElement).style.opacity = '0';
+                    if (hint) (hint as HTMLElement).style.opacity = '0';
                     handles.forEach(
-                      (handle) => ((handle as HTMLElement).style.opacity = "0")
+                      (handle) => ((handle as HTMLElement).style.opacity = '0')
                     );
                   }
                 }}
@@ -467,11 +467,11 @@ function PdfView({
                   src={signature.dataURL}
                   alt='Signature'
                   style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
-                    pointerEvents: "none",
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))',
+                    pointerEvents: 'none',
                   }}
                   draggable={false}
                 />
@@ -485,22 +485,22 @@ function PdfView({
                       removeSignature(signature.id);
                     }}
                     style={{
-                      position: "absolute",
+                      position: 'absolute',
                       top: `${-8 / zoom}px`,
                       right: `${-8 / zoom}px`,
-                      backgroundColor: "#ef4444",
-                      color: "white",
-                      borderRadius: "50%",
+                      backgroundColor: '#ef4444',
+                      color: 'white',
+                      borderRadius: '50%',
                       width: `${24 / zoom}px`,
                       height: `${24 / zoom}px`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      opacity: "0",
-                      transition: "opacity 0.2s",
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: '0',
+                      transition: 'opacity 0.2s',
                       fontSize: `${12 / zoom}px`,
-                      border: "none",
-                      cursor: "pointer",
+                      border: 'none',
+                      cursor: 'pointer',
                     }}
                   >
                     ✕
@@ -514,20 +514,20 @@ function PdfView({
                     <div
                       className='resize-handle'
                       style={{
-                        position: "absolute",
+                        position: 'absolute',
                         bottom: `${-4 / zoom}px`,
                         right: `${-4 / zoom}px`,
                         width: `${12 / zoom}px`,
                         height: `${12 / zoom}px`,
-                        backgroundColor: "#2563eb",
+                        backgroundColor: '#2563eb',
                         border: `${2 / zoom}px solid white`,
-                        borderRadius: "50%",
-                        cursor: "se-resize",
-                        opacity: "0",
-                        transition: "opacity 0.2s",
+                        borderRadius: '50%',
+                        cursor: 'se-resize',
+                        opacity: '0',
+                        transition: 'opacity 0.2s',
                       }}
                       onMouseDown={(e) =>
-                        handleResizeMouseDown(e, signature.id, "se")
+                        handleResizeMouseDown(e, signature.id, 'se')
                       }
                     />
 
@@ -535,20 +535,20 @@ function PdfView({
                     <div
                       className='resize-handle'
                       style={{
-                        position: "absolute",
+                        position: 'absolute',
                         bottom: `${-4 / zoom}px`,
                         left: `${-4 / zoom}px`,
                         width: `${12 / zoom}px`,
                         height: `${12 / zoom}px`,
-                        backgroundColor: "#2563eb",
+                        backgroundColor: '#2563eb',
                         border: `${2 / zoom}px solid white`,
-                        borderRadius: "50%",
-                        cursor: "sw-resize",
-                        opacity: "0",
-                        transition: "opacity 0.2s",
+                        borderRadius: '50%',
+                        cursor: 'sw-resize',
+                        opacity: '0',
+                        transition: 'opacity 0.2s',
                       }}
                       onMouseDown={(e) =>
-                        handleResizeMouseDown(e, signature.id, "sw")
+                        handleResizeMouseDown(e, signature.id, 'sw')
                       }
                     />
 
@@ -556,20 +556,20 @@ function PdfView({
                     <div
                       className='resize-handle'
                       style={{
-                        position: "absolute",
+                        position: 'absolute',
                         top: `${-4 / zoom}px`,
                         right: `${-4 / zoom}px`,
                         width: `${12 / zoom}px`,
                         height: `${12 / zoom}px`,
-                        backgroundColor: "#2563eb",
+                        backgroundColor: '#2563eb',
                         border: `${2 / zoom}px solid white`,
-                        borderRadius: "50%",
-                        cursor: "ne-resize",
-                        opacity: "0",
-                        transition: "opacity 0.2s",
+                        borderRadius: '50%',
+                        cursor: 'ne-resize',
+                        opacity: '0',
+                        transition: 'opacity 0.2s',
                       }}
                       onMouseDown={(e) =>
-                        handleResizeMouseDown(e, signature.id, "ne")
+                        handleResizeMouseDown(e, signature.id, 'ne')
                       }
                     />
 
@@ -577,20 +577,20 @@ function PdfView({
                     <div
                       className='resize-handle'
                       style={{
-                        position: "absolute",
+                        position: 'absolute',
                         top: `${-4 / zoom}px`,
                         left: `${-4 / zoom}px`,
                         width: `${12 / zoom}px`,
                         height: `${12 / zoom}px`,
-                        backgroundColor: "#2563eb",
+                        backgroundColor: '#2563eb',
                         border: `${2 / zoom}px solid white`,
-                        borderRadius: "50%",
-                        cursor: "nw-resize",
-                        opacity: "0",
-                        transition: "opacity 0.2s",
+                        borderRadius: '50%',
+                        cursor: 'nw-resize',
+                        opacity: '0',
+                        transition: 'opacity 0.2s',
                       }}
                       onMouseDown={(e) =>
-                        handleResizeMouseDown(e, signature.id, "nw")
+                        handleResizeMouseDown(e, signature.id, 'nw')
                       }
                     />
                   </>
@@ -601,19 +601,19 @@ function PdfView({
                   <div
                     className='drag-hint'
                     style={{
-                      position: "absolute",
+                      position: 'absolute',
                       bottom: `${-24 / zoom}px`,
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      backgroundColor: "#2563eb",
-                      color: "white",
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      backgroundColor: '#2563eb',
+                      color: 'white',
                       borderRadius: `${4 / zoom}px`,
                       padding: `${2 / zoom}px ${6 / zoom}px`,
                       fontSize: `${10 / zoom}px`,
-                      opacity: "0",
-                      transition: "opacity 0.2s",
-                      pointerEvents: "none",
-                      whiteSpace: "nowrap",
+                      opacity: '0',
+                      transition: 'opacity 0.2s',
+                      pointerEvents: 'none',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     Drag to move • Resize corners
@@ -627,27 +627,27 @@ function PdfView({
           {isSignatureMode && !draggedSignature && !resizingSignature && (
             <div
               style={{
-                position: "absolute",
+                position: 'absolute',
                 top: 0,
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: "rgba(59, 130, 246, 0.05)",
-                border: "2px dashed #60a5fa",
-                pointerEvents: "none",
+                backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                border: '2px dashed #60a5fa',
+                pointerEvents: 'none',
               }}
             >
               <div
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   top: `${16 / zoom}px`,
                   left: `${16 / zoom}px`,
-                  backgroundColor: "#2563eb",
-                  color: "white",
+                  backgroundColor: '#2563eb',
+                  color: 'white',
                   padding: `${8 / zoom}px ${16 / zoom}px`,
                   borderRadius: `${8 / zoom}px`,
                   fontSize: `${14 / zoom}px`,
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                 }}
               >
                 ✏️ Click anywhere to add signature
@@ -659,16 +659,16 @@ function PdfView({
           {draggedSignature && (
             <div
               style={{
-                position: "absolute",
+                position: 'absolute',
                 top: `${16 / zoom}px`,
                 right: `${16 / zoom}px`,
-                backgroundColor: "#16a34a",
-                color: "white",
+                backgroundColor: '#16a34a',
+                color: 'white',
                 padding: `${8 / zoom}px ${16 / zoom}px`,
                 borderRadius: `${8 / zoom}px`,
                 fontSize: `${14 / zoom}px`,
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                pointerEvents: "none",
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                pointerEvents: 'none',
               }}
             >
               🖱️ Moving signature...
@@ -678,16 +678,16 @@ function PdfView({
           {resizingSignature && (
             <div
               style={{
-                position: "absolute",
+                position: 'absolute',
                 top: `${16 / zoom}px`,
                 right: `${16 / zoom}px`,
-                backgroundColor: "#7c3aed",
-                color: "white",
+                backgroundColor: '#7c3aed',
+                color: 'white',
                 padding: `${8 / zoom}px ${16 / zoom}px`,
                 borderRadius: `${8 / zoom}px`,
                 fontSize: `${14 / zoom}px`,
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                pointerEvents: "none",
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                pointerEvents: 'none',
               }}
             >
               🔧 Resizing signature...
@@ -751,14 +751,14 @@ function ViewerFooter({
     <Stack spacing={2}>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}
       >
         <BaseText2>02.02.2025 14:45</BaseText2>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <IconButton onClick={handlePrevious} disabled={currentPage <= 1}>
             <ArrowLeft />
           </IconButton>
@@ -770,7 +770,7 @@ function ViewerFooter({
           </IconButton>
         </Box>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <IconButton onClick={handleZoomIn}>
             <ZoomInIcon />
           </IconButton>
@@ -782,17 +782,17 @@ function ViewerFooter({
       </Box>
       <Box
         sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1rem",
-          backgroundColor: "background.default",
-          borderRadius: "8px",
-          padding: "12px",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '1rem',
+          backgroundColor: 'background.default',
+          borderRadius: '8px',
+          padding: '12px',
         }}
       >
         <PrimaryButton
-          label={isSignatureMode ? "Выйти из режима подписи" : "Подпись"}
+          label={isSignatureMode ? 'Выйти из режима подписи' : 'Подпись'}
           onClick={() => setIsSignatureMode(!isSignatureMode)}
         />
         <PrimaryButton label='Печать' onClick={() => window.print()} />
@@ -811,7 +811,7 @@ function SignatureModal({
   signatures,
   signaturePosition,
 }: {
-  setCurrentSignature: (data: SignaturePoint[]) => void;
+  setCurrentSignature: React.Dispatch<React.SetStateAction<SignaturePoint[]>>;
   setShowSignaturePad: (show: boolean) => void;
   setIsSignatureMode: (mode: boolean) => void;
   currentSignature: SignaturePoint[];
@@ -826,12 +826,12 @@ function SignatureModal({
   useEffect(() => {
     if (signatureCanvasRef.current) {
       const canvas = signatureCanvasRef.current;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
       if (ctx) {
-        ctx.strokeStyle = "#000";
+        ctx.strokeStyle = '#000';
         ctx.lineWidth = 2;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
       }
     }
   }, []);
@@ -847,7 +847,7 @@ function SignatureModal({
     setIsDrawing(true);
     setCurrentSignature([{ x, y }]);
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -860,7 +860,7 @@ function SignatureModal({
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const rect = canvas.getBoundingClientRect();
@@ -870,14 +870,14 @@ function SignatureModal({
     ctx.lineTo(x, y);
     ctx.stroke();
 
-    setCurrentSignature((prev) => [...prev, { x, y }]);
+    setCurrentSignature((prev: SignaturePoint[]) => [...prev, { x, y }]);
   };
 
   const clearSignature = () => {
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
@@ -889,7 +889,7 @@ function SignatureModal({
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.beginPath();
     }
@@ -899,7 +899,7 @@ function SignatureModal({
     const canvas = signatureCanvasRef.current;
     if (!canvas || currentSignature.length === 0) return;
 
-    const signatureDataURL = canvas.toDataURL("image/png");
+    const signatureDataURL = canvas.toDataURL('image/png');
     const newSignature: SignatureType = {
       id: Date.now(),
       dataURL: signatureDataURL,
@@ -925,38 +925,38 @@ function SignatureModal({
   return (
     <div
       style={{
-        position: "fixed",
+        position: 'fixed',
         top: 0,
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         zIndex: 1300,
       }}
     >
       <div
         style={{
-          backgroundColor: "white",
-          borderRadius: "8px",
-          padding: "24px",
-          maxWidth: "512px",
-          width: "100%",
-          margin: "16px",
+          backgroundColor: 'white',
+          borderRadius: '8px',
+          padding: '24px',
+          maxWidth: '512px',
+          width: '100%',
+          margin: '16px',
           boxShadow:
-            "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+            '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
         }}
       >
         <h3
           style={{
-            fontSize: "20px",
-            fontWeight: "bold",
-            marginBottom: "16px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
+            fontSize: '20px',
+            fontWeight: 'bold',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
           ✏️ Создать подпись
@@ -964,10 +964,10 @@ function SignatureModal({
 
         <div
           style={{
-            border: "2px solid #d1d5db",
-            borderRadius: "8px",
-            marginBottom: "16px",
-            backgroundColor: "white",
+            border: '2px solid #d1d5db',
+            borderRadius: '8px',
+            marginBottom: '16px',
+            backgroundColor: 'white',
           }}
         >
           <canvas
@@ -975,10 +975,10 @@ function SignatureModal({
             width={450}
             height={200}
             style={{
-              width: "100%",
-              height: "100%",
-              cursor: "crosshair",
-              borderRadius: "8px",
+              width: '100%',
+              height: '100%',
+              cursor: 'crosshair',
+              borderRadius: '8px',
             }}
             onMouseDown={startDrawing}
             onMouseMove={draw}
@@ -989,13 +989,13 @@ function SignatureModal({
 
         <div
           style={{
-            fontSize: "14px",
-            color: "#6b7280",
-            marginBottom: "16px",
-            backgroundColor: "#eff6ff",
-            padding: "12px",
-            borderRadius: "4px",
-            borderLeft: "4px solid #60a5fa",
+            fontSize: '14px',
+            color: '#6b7280',
+            marginBottom: '16px',
+            backgroundColor: '#eff6ff',
+            padding: '12px',
+            borderRadius: '4px',
+            borderLeft: '4px solid #60a5fa',
           }}
         >
           <strong>💡 Совет:</strong> Нарисуйте подпись четко с помощью мыши или
@@ -1004,29 +1004,29 @@ function SignatureModal({
 
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
+            display: 'flex',
+            justifyContent: 'space-between',
           }}
         >
           <button
             onClick={clearSignature}
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 16px",
-              backgroundColor: "#6b7280",
-              color: "white",
-              borderRadius: "8px",
-              border: "none",
-              cursor: "pointer",
-              transition: "background-color 0.2s",
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '8px 16px',
+              backgroundColor: '#6b7280',
+              color: 'white',
+              borderRadius: '8px',
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'background-color 0.2s',
             }}
             onMouseOver={(e) =>
-              ((e.target as HTMLElement).style.backgroundColor = "#4b5563")
+              ((e.target as HTMLElement).style.backgroundColor = '#4b5563')
             }
             onMouseOut={(e) =>
-              ((e.target as HTMLElement).style.backgroundColor = "#6b7280")
+              ((e.target as HTMLElement).style.backgroundColor = '#6b7280')
             }
           >
             🗑️ Очистить
@@ -1034,26 +1034,26 @@ function SignatureModal({
 
           <div
             style={{
-              display: "flex",
-              gap: "12px",
+              display: 'flex',
+              gap: '12px',
             }}
           >
             <button
               onClick={handleCancel}
               style={{
-                padding: "8px 16px",
-                backgroundColor: "#d1d5db",
-                color: "#374151",
-                borderRadius: "8px",
-                border: "none",
-                cursor: "pointer",
-                transition: "background-color 0.2s",
+                padding: '8px 16px',
+                backgroundColor: '#d1d5db',
+                color: '#374151',
+                borderRadius: '8px',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s',
               }}
               onMouseOver={(e) =>
-                ((e.target as HTMLElement).style.backgroundColor = "#9ca3af")
+                ((e.target as HTMLElement).style.backgroundColor = '#9ca3af')
               }
               onMouseOut={(e) =>
-                ((e.target as HTMLElement).style.backgroundColor = "#d1d5db")
+                ((e.target as HTMLElement).style.backgroundColor = '#d1d5db')
               }
             >
               Отмена
@@ -1062,27 +1062,27 @@ function SignatureModal({
               onClick={saveSignature}
               disabled={currentSignature.length === 0}
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "8px 16px",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 16px',
                 backgroundColor:
-                  currentSignature.length === 0 ? "#9ca3af" : "#16a34a",
-                color: "white",
-                borderRadius: "8px",
-                border: "none",
+                  currentSignature.length === 0 ? '#9ca3af' : '#16a34a',
+                color: 'white',
+                borderRadius: '8px',
+                border: 'none',
                 cursor:
-                  currentSignature.length === 0 ? "not-allowed" : "pointer",
-                transition: "background-color 0.2s",
+                  currentSignature.length === 0 ? 'not-allowed' : 'pointer',
+                transition: 'background-color 0.2s',
               }}
               onMouseOver={(e) => {
                 if (currentSignature.length > 0) {
-                  (e.target as HTMLElement).style.backgroundColor = "#15803d";
+                  (e.target as HTMLElement).style.backgroundColor = '#15803d';
                 }
               }}
               onMouseOut={(e) => {
                 if (currentSignature.length > 0) {
-                  (e.target as HTMLElement).style.backgroundColor = "#16a34a";
+                  (e.target as HTMLElement).style.backgroundColor = '#16a34a';
                 }
               }}
             >
@@ -1097,7 +1097,6 @@ function SignatureModal({
 
 export default function SimplePDFViewer() {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [pdfDoc, setPdfDoc] = useState<PDFDocument | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [pageImages, setPageImages] = useState<PageImage[]>([]);
@@ -1117,12 +1116,12 @@ export default function SimplePDFViewer() {
   useEffect(() => {
     const loadPdfJs = async () => {
       if (!window.pdfjsLib) {
-        const script = document.createElement("script");
+        const script = document.createElement('script');
         script.src =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
         script.onload = () => {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         };
         document.head.appendChild(script);
       }
@@ -1135,8 +1134,8 @@ export default function SimplePDFViewer() {
   ) => {
     const input = event.target;
     const file = input?.files?.[0];
-    if (!file || file.type !== "application/pdf") {
-      alert("Please select a valid PDF file");
+    if (!file || file.type !== 'application/pdf') {
+      alert('Please select a valid PDF file');
       return;
     }
 
@@ -1151,7 +1150,7 @@ export default function SimplePDFViewer() {
         const pdf: PDFDocument = await window.pdfjsLib.getDocument({
           data: arrayBuffer,
         }).promise;
-        setPdfDoc(pdf);
+        // setPdfDoc(pdf);
         setTotalPages(pdf.numPages);
         setCurrentPage(1);
         await renderAllPages(pdf);
@@ -1159,8 +1158,8 @@ export default function SimplePDFViewer() {
 
       setSignatures([]);
     } catch (error) {
-      console.error("Error loading PDF:", error);
-      alert("Error loading PDF file");
+      console.error('Error loading PDF:', error);
+      alert('Error loading PDF file');
     } finally {
       setLoading(false);
     }
@@ -1169,9 +1168,9 @@ export default function SimplePDFViewer() {
   // Load pdf-lib for PDF manipulation
   const loadPdfLib = async () => {
     if (!window.PDFLib) {
-      const script = document.createElement("script");
+      const script = document.createElement('script');
       script.src =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
       document.head.appendChild(script);
 
       return new Promise<void>((resolve) => {
@@ -1182,7 +1181,7 @@ export default function SimplePDFViewer() {
 
   const downloadSignedPDF = async () => {
     if (!pdfFile || signatures.length === 0) {
-      alert("No signatures to save");
+      alert('No signatures to save');
       return;
     }
 
@@ -1196,8 +1195,8 @@ export default function SimplePDFViewer() {
 
       // Load the original PDF
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer);
-      const pages = pdfDoc.getPages();
+      const signedPdfDoc = await PDFDocument.load(arrayBuffer);
+      const pages = signedPdfDoc.getPages();
 
       // Group signatures by page
       const signaturesByPage: { [key: string]: SignatureType[] } = {};
@@ -1238,7 +1237,9 @@ export default function SimplePDFViewer() {
             const signatureImageBytes = await fetch(signature.dataURL).then(
               (res) => res.arrayBuffer()
             );
-            const signatureImage = await pdfDoc.embedPng(signatureImageBytes);
+            const signatureImage = await signedPdfDoc.embedPng(
+              signatureImageBytes
+            );
 
             // Convert display coordinates to PDF coordinates
             // Note: signature coordinates are stored in original display coordinates (before any scaling)
@@ -1255,26 +1256,26 @@ export default function SimplePDFViewer() {
               height: pdfSigHeight,
             });
           } catch (error) {
-            console.error("Error adding signature to page:", error);
+            console.error('Error adding signature to page:', error);
           }
         }
       }
 
       // Save the PDF
-      const pdfBytes = await pdfDoc.save();
+      const pdfBytes = await signedPdfDoc.save();
 
       // Create download link
-      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = url;
-      link.download = "signed-document.pdf";
+      link.download = 'signed-document.pdf';
       link.click();
 
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Error creating signed PDF:", error);
-      alert("Error creating signed PDF. Please try again.");
+      console.error('Error creating signed PDF:', error);
+      alert('Error creating signed PDF. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -1286,8 +1287,8 @@ export default function SimplePDFViewer() {
       const page: PDFPage = await pdf.getPage(pageNum);
       const viewport: PDFViewport = page.getViewport({ scale: 2 });
 
-      const canvas: HTMLCanvasElement = document.createElement("canvas");
-      const context: CanvasRenderingContext2D | null = canvas.getContext("2d");
+      const canvas: HTMLCanvasElement = document.createElement('canvas');
+      const context: CanvasRenderingContext2D | null = canvas.getContext('2d');
       canvas.height = viewport.height;
       canvas.width = viewport.width;
 
@@ -1311,10 +1312,10 @@ export default function SimplePDFViewer() {
       <CardLayout>
         <Box
           sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            height: "400px",
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: '400px',
           }}
         >
           <BaseText>Loading PDF...</BaseText>
@@ -1327,10 +1328,10 @@ export default function SimplePDFViewer() {
     <CardLayout>
       <Box
         sx={{
-          display: "grid",
-          gridTemplateRows: "auto 1fr auto", // Header, PdfView (flexible), Footer
-          height: "80vh", // Fixed height for the entire viewer
-          gap: "1rem",
+          display: 'grid',
+          gridTemplateRows: 'auto 1fr auto', // Header, PdfView (flexible), Footer
+          height: '80vh', // Fixed height for the entire viewer
+          gap: '1rem',
         }}
       >
         <ViewerHeader
@@ -1341,7 +1342,7 @@ export default function SimplePDFViewer() {
 
         <Box
           sx={{
-            overflow: "hidden", // Prevent this container from scrolling
+            overflow: 'hidden', // Prevent this container from scrolling
             minHeight: 0, // Important for grid items to shrink
           }}
         >
