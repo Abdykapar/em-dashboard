@@ -10,6 +10,9 @@ export default function InputForm({
   placeholder,
   inputProps,
   handleSuffixClick,
+  value,
+  handleChange,
+  name,
 }: {
   label?: string;
   fullWidth?: boolean;
@@ -18,6 +21,9 @@ export default function InputForm({
   placeholder?: string;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   handleSuffixClick?: () => void;
+  value?: string | number;
+  handleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  name?: string;
 }) {
   return (
     <Stack
@@ -71,6 +77,9 @@ export default function InputForm({
             paddingRight: SuffixIcon ? '3rem' : '1rem',
             width: fullWidth ? '100%' : 'auto',
           }}
+          value={value}
+          onChange={handleChange}
+          name={name}
         />
       </Box>
     </Stack>

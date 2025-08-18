@@ -14,7 +14,7 @@ export async function login(
   email: string,
   password: string
 ): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>('/auth/login', {
+  return apiFetch<LoginResponse>('accounts/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });

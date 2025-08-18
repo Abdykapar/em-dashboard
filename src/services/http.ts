@@ -1,14 +1,14 @@
 // app/services/http.ts
-import { cookies } from 'next/headers';
 import { ApiError } from './errors';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/`;
 
 type Init = RequestInit & {
   auth?: { token?: string } | false; // false = explicitly no auth header
 };
 
 export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
+  const token = localStorage.getItem('authToken') || '';
   const url = path.startsWith('http') ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);
@@ -16,8 +16,8 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
 
   // auth handling (server)
   if (init.auth !== false) {
-    const cookieStore = await cookies();
-    const token = init.auth?.token ?? cookieStore.get('auth_token')?.value;
+    // get auth token from local storage
+
     if (token) headers.set('Authorization', `Bearer ${token}`);
   }
 
