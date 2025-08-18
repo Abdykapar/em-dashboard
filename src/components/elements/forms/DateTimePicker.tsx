@@ -46,7 +46,7 @@ export default function DateTimePickerForm({
                   },
                 },
                 startAdornment: (
-                  <InputAdornment position='start'>
+                  <InputAdornment position='end'>
                     <IconButton onClick={() => setOpen(true)} edge='start'>
                       <CalendarIcon />
                     </IconButton>
