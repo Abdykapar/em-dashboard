@@ -8,7 +8,14 @@ type Init = RequestInit & {
 };
 
 export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
-  const token = localStorage.getItem('authToken') || '';
+  const authString = localStorage.getItem('auth') || '';
+  let token = '';
+  try {
+    const auth = JSON.parse(authString);
+    token = auth?.token || '';
+  } catch {
+    // ignore invalid JSON
+  }
   const url = path.startsWith('http') ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);

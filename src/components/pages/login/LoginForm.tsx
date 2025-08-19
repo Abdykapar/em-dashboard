@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import PrimaryButton from '@/components/elements/buttons/Buttons';
@@ -5,35 +6,47 @@ import InputForm from '@/components/elements/forms/InputForm';
 import { BaseText2 } from '@/components/elements/Texts';
 import EyeSlashIcon from '@/components/icons/EyeSlashIcon';
 import SmsIcon from '@/components/icons/SmsIcon';
-import { login } from '@/services/auth.service';
+import { getCurrentUser, login } from '@/services/auth.service';
 import { Box, Stack } from '@mui/material';
 import { Formik } from 'formik';
 import React from 'react';
 import * as yup from 'yup';
+import { useLocalStorage } from 'usehooks-ts';
+import { useRouter } from 'next/navigation';
 
 const schema = yup.object({
   email: yup
     .string()
     .email('Invalid email format')
     .required('Email is required'),
-  password: yup
-    .string()
-    .min(6, 'Password must be at least 6 characters')
-    .required('Password is required'),
+  password: yup.string().required('Password is required'),
 });
 
 export default function LoginForm() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const navigate = useRouter();
+  const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>(
+    'auth',
+    { token: '', refresh: '' }
+  );
+  const [, setUser] = useLocalStorage<{
+    email: string;
+    first_name: string;
+    last_name: string;
+  }>('user', { email: '', first_name: '', last_name: '' });
   const handleSubmit = (values: any) => {
     console.log('Form submitted:', values);
     login(values.email, values.password)
-      .then((response) => {
-        console.log('Login successful:', response);
-        // Handle successful login (e.g., redirect, show success message)
+      .then(async (response) => {
+        setAuth(response);
+        const user = await getCurrentUser();
+        setUser(user);
+
+        if (user.is_owner) {
+          navigate.push('/');
+        }
       })
       .catch((error) => {
         console.error('Login failed:', error);
-        // Handle login failure (e.g., show error message)
       });
   };
   return (
