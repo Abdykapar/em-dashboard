@@ -501,7 +501,7 @@ div::-webkit-scrollbar-corner {
 .login-form {
     width: 352px;
     border: 1px solid #EEEFF2;
-    background: #fff;
+    background: var(--mui-palette-background-paper);
     border-radius: 8px;
     padding: 24px;
 }

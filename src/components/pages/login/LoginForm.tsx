@@ -59,7 +59,7 @@ export default function LoginForm() {
         height: '100vh',
         width: '100%',
         padding: '24px',
-        background: '#fff',
+        background: 'var(--mui-palette-background-default)',
       }}
     >
       <Formik
