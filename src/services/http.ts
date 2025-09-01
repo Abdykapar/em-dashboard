@@ -4,33 +4,51 @@ import { ApiError } from './errors';
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/`;
 
 type Init = RequestInit & {
-  auth?: { token?: string } | false; // false = explicitly no auth header
+  auth?: { token?: string } | false;
 };
 
 export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
-  const authString = localStorage.getItem('auth') || '';
-  let token = '';
-  try {
-    const auth = JSON.parse(authString);
-    token = auth?.token || '';
-  } catch {
-    // ignore invalid JSON
+  let token = "";
+
+  // auth handling
+  if (init.auth !== false) {
+    if (init.auth?.token) {
+      token = init.auth.token;
+    } else {
+      // Check if we're on server or client side
+      if (typeof window === "undefined") {
+        // Server side - use Next.js cookies with dynamic import
+        try {
+          const { cookies } = await import("next/headers");
+          const cookieStore = await cookies();
+          console.log("cookies", cookieStore);
+          token = cookieStore.get("auth_token")?.value ?? "";
+        } catch {
+          // Fallback if next/headers is not available
+          token = "";
+        }
+      } else {
+        // Client side - use localStorage
+        try {
+          const auth = localStorage.getItem("auth");
+          token = auth ? JSON.parse(auth).token : "";
+        } catch {
+          token = "";
+        }
+      }
+    }
   }
-  const url = path.startsWith('http') ? path : `${API_URL}${path}`;
+  const url = path.startsWith("http") ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json');
+  headers.set("Content-Type", "application/json");
 
-  // auth handling (server)
-  if (init.auth !== false) {
-    // get auth token from local storage
-
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-  }
+  if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const res = await fetch(url, {
     ...init,
     headers,
+    credentials: "include",
     // You can pass Next.js caching hints from callers if you want:
     // cache: "no-store", next: { revalidate: 0 }
   });

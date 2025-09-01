@@ -9,17 +9,17 @@ import React from "react";
 export default function NewRoleForm() {
   return (
     <CardLayout>
-      <form>
+      <form style={{ width: "100%" }}>
         <Stack spacing={2}>
           <ContainerTitle
-            title='Новый Роль'
-            Icon={<AdminIcon color='var(--mui-palette-primary-main)' />}
+            title="Новый Роль"
+            Icon={<AdminIcon color="var(--mui-palette-primary-main)" />}
           />
 
-          <InputForm label='Наименование' fullWidth />
+          <InputForm label="Наименование" fullWidth />
 
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <PrimaryButton label='Добавить' sx={{ maxWidth: "150px" }} />
+            <PrimaryButton label="Добавить" sx={{ maxWidth: "150px" }} />
           </Box>
         </Stack>
       </form>

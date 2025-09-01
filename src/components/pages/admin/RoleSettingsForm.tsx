@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import CheckboxForm from "@/components/elements/forms/CheckboxForm";
 import InputForm from "@/components/elements/forms/InputForm";
@@ -6,8 +7,9 @@ import LockIcon from "@/components/icons/LockIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { roles } from "@/utils/contstants";
+import SinglePageContext from "@/utils/SinglePageContext";
 import { Box, Stack } from "@mui/material";
-import React from "react";
+import React, { useContext } from "react";
 
 function RoleItem({
   label,
@@ -41,15 +43,26 @@ function RoleItem({
 }
 
 export default function RoleSettingsForm() {
+  const context = useContext(SinglePageContext);
+  const { value, setValue } = context ?? {};
   return (
     <CardLayout>
       <Stack spacing={2}>
         <ContainerTitle
-          title='Настройка'
-          Icon={<SettingsIcon color='var(--mui-palette-primary-main)' />}
+          title="Настройка"
+          Icon={<SettingsIcon color="var(--mui-palette-primary-main)" />}
         />
 
-        <InputForm label='Наименование' />
+        <InputForm
+          name="role_name"
+          label="Наименование"
+          fullWidth
+          value={value?.role_name}
+          handleChange={(e) =>
+            setValue &&
+            setValue((s: any) => ({ ...s, role_name: e.target.value }))
+          }
+        />
 
         <Stack spacing={1}>
           {roles.map((r) => (
