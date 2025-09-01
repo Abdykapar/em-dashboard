@@ -1,11 +1,14 @@
 import MainLayout from "@/components/layouts/MainLayout";
 import ApplicationsCards from "@/components/pages/applications/ApplicationsCards";
+import Auth from "@/utils/Auth";
 import React from "react";
 
 export default function page() {
   return (
-    <MainLayout>
-      <ApplicationsCards />
-    </MainLayout>
+    <Auth>
+      <MainLayout>
+        <ApplicationsCards />
+      </MainLayout>
+    </Auth>
   );
 }

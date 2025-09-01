@@ -3,23 +3,26 @@ import MainLayout from "@/components/layouts/MainLayout";
 import ClientCredencialsForm from "@/components/pages/client/ClientCredencialsForm";
 import ClientInfoCard from "@/components/pages/client/ClientInfoCard";
 import PaymentScheduleCard from "@/components/pages/client/PaymentScheduleCard";
+import Auth from "@/utils/Auth";
 import { Box, Stack } from "@mui/material";
 import React from "react";
 
 export default function page() {
   return (
-    <MainLayout>
-      <Box
-        sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}
-      >
-        <Stack spacing={2}>
-          <BackButton />
-          <ClientInfoCard />
-          <ClientCredencialsForm />
-        </Stack>
+    <Auth>
+      <MainLayout>
+        <Box
+          sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}
+        >
+          <Stack spacing={2}>
+            <BackButton />
+            <ClientInfoCard />
+            <ClientCredencialsForm />
+          </Stack>
 
-        <PaymentScheduleCard />
-      </Box>
-    </MainLayout>
+          <PaymentScheduleCard />
+        </Box>
+      </MainLayout>
+    </Auth>
   );
 }
