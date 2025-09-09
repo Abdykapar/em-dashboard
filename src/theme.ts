@@ -94,7 +94,7 @@ const theme = createTheme({
           400: "#191E29",
         },
         text: {
-          primary: "#FFFFFF",
+          primary: "#8C929D",
           secondary: "#2664EB",
         },
         textSecondary: {

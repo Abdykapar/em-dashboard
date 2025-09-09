@@ -9,10 +9,14 @@ export default function CheckboxForm({
   label,
   fullWidth,
   name,
+  handleChange,
+  value,
 }: {
   label: ReactNode;
   name: string;
   fullWidth?: boolean;
+  handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  value?: string | number | readonly string[] | undefined;
 }) {
   return (
     <Stack
@@ -26,8 +30,9 @@ export default function CheckboxForm({
           <Checkbox
             icon={<CheckBoxOutline />}
             checkedIcon={<CheckBoxSelectedIcon />}
-            onChange={() => {}}
+            onChange={handleChange}
             name={name}
+            value={value}
           />
         }
         label={label}

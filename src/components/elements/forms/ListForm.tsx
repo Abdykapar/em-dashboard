@@ -5,7 +5,7 @@ import { List, ListItem, ListItemButton } from "@mui/material";
 import React, { useContext } from "react";
 import BaseText from "../Texts";
 import { RoleInterface } from "@/services/role.service";
-import SinglePageContext from "@/utils/SinglePageContext";
+import SinglePageContext from "@/utils/context/SinglePageContext";
 
 export default function ListForm({
   listItems,

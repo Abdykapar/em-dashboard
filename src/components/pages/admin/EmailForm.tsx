@@ -9,22 +9,20 @@ import React from "react";
 export default function EmailForm() {
   return (
     <CardLayout>
-      <form>
-        <Stack spacing={2}>
-          <Box
-            sx={{
-              display: "flex",
-              gap: "1rem",
-              alignItems: "flex-end",
-              width: "100%",
-            }}
-          >
-            <InputForm label='Почта:' fullWidth />
-            <PrimaryButton label='Отправить' />
-          </Box>
-          <GreenButton sx={{ width: "150px" }} label='Сохранить' />
-        </Stack>
-      </form>
+      <Stack spacing={2}>
+        <Box
+          sx={{
+            display: "flex",
+            gap: "1rem",
+            alignItems: "flex-end",
+            width: "100%",
+          }}
+        >
+          <InputForm label="Почта:" fullWidth />
+          <PrimaryButton label="Отправить" />
+        </Box>
+        <GreenButton sx={{ width: "150px" }} label="Сохранить" />
+      </Stack>
     </CardLayout>
   );
 }

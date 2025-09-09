@@ -7,7 +7,7 @@ import LockIcon from "@/components/icons/LockIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { roles } from "@/utils/contstants";
-import SinglePageContext from "@/utils/SinglePageContext";
+import SinglePageContext from "@/utils/context/SinglePageContext";
 import { Box, Stack } from "@mui/material";
 import React, { useContext } from "react";
 
@@ -15,10 +15,14 @@ function RoleItem({
   label,
   Icon,
   name,
+  handleRoleChange,
+  value,
 }: {
   label: string;
   Icon: React.ElementType;
   name: string;
+  handleRoleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  value?: string | number | readonly string[] | undefined;
 }) {
   const RoleLabel = () => (
     <Box
@@ -37,7 +41,12 @@ function RoleItem({
     <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
       <LockIcon />
       {/* <GreenLockIcon /> */}
-      <CheckboxForm label={<RoleLabel />} name={name} />
+      <CheckboxForm
+        label={<RoleLabel />}
+        name={name}
+        handleChange={(e) => handleRoleChange?.(e)}
+        value={value}
+      />
     </Box>
   );
 }
@@ -45,6 +54,23 @@ function RoleItem({
 export default function RoleSettingsForm() {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
+
+  const handleRoleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target;
+    if (setValue) {
+      setValue((s: any) => {
+        const permissions = s.permissions || [];
+        if (checked) {
+          return { ...s, permissions: [...permissions, name] };
+        } else {
+          return {
+            ...s,
+            permissions: permissions.filter((p: string) => p !== name),
+          };
+        }
+      });
+    }
+  };
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -66,7 +92,13 @@ export default function RoleSettingsForm() {
 
         <Stack spacing={1}>
           {roles.map((r) => (
-            <RoleItem key={r.key} label={r.title} name={r.key} Icon={r.icon} />
+            <RoleItem
+              handleRoleChange={handleRoleChange}
+              key={r.key}
+              label={r.title}
+              name={r.key}
+              Icon={r.icon}
+            />
           ))}
         </Stack>
       </Stack>

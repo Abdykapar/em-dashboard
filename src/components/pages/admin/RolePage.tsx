@@ -8,7 +8,11 @@ import RoleList from "./RoleList";
 import RoleSettingsForm from "./RoleSettingsForm";
 import ExtraFunctions from "./ExtraFunctions";
 import { getList, RoleInterface } from "@/services/role.service";
-import SinglePageContext from "@/utils/SinglePageContext";
+import SinglePageContext from "@/utils/context/SinglePageContext";
+import {
+  getPermissions,
+  PermissionInterface,
+} from "@/services/permission.service";
 
 // const schema = yup.object({
 //   role_name: yup.string(),
@@ -18,8 +22,12 @@ import SinglePageContext from "@/utils/SinglePageContext";
 
 function RolePageImpl() {
   const [roles, setRoles] = useState<RoleInterface[]>([]);
+  const [permissions, setPermissions] = useState<PermissionInterface[]>([]);
 
   const fetchRoles = async () => {
+    const perms = await getPermissions();
+    console.log("perms", perms);
+    setPermissions(perms.modules);
     const { results } = await getList();
     setRoles(results);
   };

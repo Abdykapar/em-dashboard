@@ -30,13 +30,11 @@ export default function UserForm() {
           </Stack>
         </Box>
 
-        <form>
-          <Stack spacing={2}>
-            <InputForm label='Имя:' />
-            <InputForm label='Фамилия:' />
-            <InputForm label='Номер телефон:' />
-          </Stack>
-        </form>
+        <Stack spacing={2} sx={{ width: { xs: "100%", md: "60%" } }}>
+          <InputForm fullWidth label="Имя:" />
+          <InputForm fullWidth label="Фамилия:" />
+          <InputForm fullWidth label="Номер телефон:" />
+        </Stack>
       </Stack>
     </CardLayout>
   );

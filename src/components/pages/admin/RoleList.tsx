@@ -7,10 +7,18 @@ import ListForm from "@/components/elements/forms/ListForm";
 import UserIcon from "@/components/icons/UserIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { RoleInterface } from "@/services/role.service";
+import SinglePageContext from "@/utils/context/SinglePageContext";
 import { Box, Stack } from "@mui/material";
-import React from "react";
+import React, { useContext } from "react";
 
 export default function RoleList({ roles }: { roles: RoleInterface[] }) {
+  const context = useContext(SinglePageContext);
+  const value = context?.value;
+
+  const handleSubmit = () => {
+    console.log("submit", value);
+  };
+
   return (
     <CardLayout>
       <Box
@@ -26,7 +34,11 @@ export default function RoleList({ roles }: { roles: RoleInterface[] }) {
 
           <ListForm listItems={roles} />
         </Stack>
-        <GreenButton label="Сохранить" sx={{ width: "150px" }} />
+        <GreenButton
+          label="Сохранить"
+          sx={{ width: "150px" }}
+          onClick={handleSubmit}
+        />
       </Box>
     </CardLayout>
   );

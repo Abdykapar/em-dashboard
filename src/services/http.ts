@@ -1,5 +1,5 @@
 // app/services/http.ts
-import { ApiError } from './errors';
+import { ApiError } from "./errors";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/`;
 
@@ -60,7 +60,14 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
     } catch {
       /* ignore */
     }
-    throw new ApiError(res.status, res.statusText, detail);
+    if (res.status === 401) {
+      // you could also handle a 401 error globally here
+      // e.g. log out the user, redirect to login, etc.
+      console.warn("Unauthorized - perhaps redirect to login?");
+      localStorage.removeItem("auth");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    } else throw new ApiError(res.status, res.statusText, detail);
   }
 
   // empty body?
