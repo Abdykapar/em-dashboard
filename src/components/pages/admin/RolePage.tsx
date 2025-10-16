@@ -51,7 +51,7 @@ function RolePageImpl() {
           <NewRoleForm />
           <RoleList roles={roles} />
         </Box>
-        <RoleSettingsForm />
+        <RoleSettingsForm permissions={permissions} />
         <ExtraFunctions />
       </Box>
     </MainLayout>

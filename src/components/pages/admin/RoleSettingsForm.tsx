@@ -6,7 +6,6 @@ import BaseText from "@/components/elements/Texts";
 import LockIcon from "@/components/icons/LockIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { roles } from "@/utils/contstants";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { Box, Stack } from "@mui/material";
 import React, { useContext } from "react";
@@ -19,7 +18,7 @@ function RoleItem({
   value,
 }: {
   label: string;
-  Icon: React.ElementType;
+  Icon?: React.ElementType;
   name: string;
   handleRoleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   value?: string | number | readonly string[] | undefined;
@@ -33,7 +32,7 @@ function RoleItem({
         marginLeft: "0.5rem",
       }}
     >
-      <Icon />
+      {Icon && <Icon />}
       <BaseText>{label}</BaseText>
     </Box>
   );
@@ -51,7 +50,11 @@ function RoleItem({
   );
 }
 
-export default function RoleSettingsForm() {
+export default function RoleSettingsForm({
+  permissions,
+}: {
+  permissions?: any[];
+}) {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
 
@@ -91,13 +94,12 @@ export default function RoleSettingsForm() {
         />
 
         <Stack spacing={1}>
-          {roles.map((r) => (
+          {permissions?.map((r) => (
             <RoleItem
               handleRoleChange={handleRoleChange}
-              key={r.key}
-              label={r.title}
-              name={r.key}
-              Icon={r.icon}
+              key={r.id}
+              label={r.name}
+              name={r.id}
             />
           ))}
         </Stack>
