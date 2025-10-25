@@ -5,9 +5,11 @@ import NoteBookItem from "./NoteBookItem";
 export default function NoteBookModal({
   openModal,
   setOpenModal,
+  item,
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
+  item?: any;
 }) {
   return (
     <TransitionModal
@@ -15,7 +17,7 @@ export default function NoteBookModal({
       open={openModal}
       onClose={() => setOpenModal(false)}
     >
-      <NoteBookItem view />
+      <NoteBookItem view item={item} />
     </TransitionModal>
   );
 }

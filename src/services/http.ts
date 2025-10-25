@@ -43,6 +43,8 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
 
+  console.log("token", token);
+
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const res = await fetch(url, {

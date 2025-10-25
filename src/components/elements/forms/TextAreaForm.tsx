@@ -7,6 +7,8 @@ export default function TextAreaForm({
   name,
   fullWidth,
   placeholder,
+  value,
+  onChange,
   inputProps,
 }: {
   label?: string;
@@ -14,6 +16,8 @@ export default function TextAreaForm({
   placeholder?: string;
   inputProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
   name?: string;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }) {
   return (
     <Stack
@@ -24,7 +28,7 @@ export default function TextAreaForm({
     >
       {label && <BaseText>{label}</BaseText>}
       <textarea
-        className='textarea-form'
+        className="textarea-form"
         placeholder={placeholder}
         {...inputProps}
         name={name}
@@ -33,6 +37,8 @@ export default function TextAreaForm({
           width: fullWidth ? "100%" : "auto",
         }}
         rows={5}
+        value={value}
+        onChange={onChange}
       ></textarea>
     </Stack>
   );

@@ -1,3 +1,5 @@
+"use client";
+
 import FormikForm from "@/components/elements/forms/FormikForm";
 import MainLayout from "@/components/layouts/MainLayout";
 import EmailForm from "@/components/pages/admin/EmailForm";

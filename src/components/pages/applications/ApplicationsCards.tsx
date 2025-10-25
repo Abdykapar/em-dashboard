@@ -88,7 +88,26 @@ function ApplicationCard({
 
         <Stack
           spacing={2}
-          sx={{ height: search ? "66vh" : "73vh", overflow: "auto" }}
+          sx={{
+            height: search ? "66vh" : "73vh",
+            overflow: "auto",
+            pr: "10px",
+            // Firefox
+            scrollbarWidth: "thin",
+            scrollbarColor: `grey.200 grey.100`,
+            // Webkit (Chrome, Edge, Safari)
+            "&::-webkit-scrollbar": {
+              width: "8px",
+            },
+            "&::-webkit-scrollbar-track": {
+              backgroundColor: 'grey.100',
+              borderRadius: 1,
+            },
+            "&::-webkit-scrollbar-thumb": {
+              backgroundColor: 'grey.200',
+              borderRadius: 1,
+            },
+          }}
         >
           <ApplicationItem />
           <ApplicationItem />

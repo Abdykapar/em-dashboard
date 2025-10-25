@@ -13,6 +13,7 @@ import {
   getPermissions,
   PermissionInterface,
 } from "@/services/permission.service";
+import { GreenButton } from "@/components/elements/buttons/Buttons";
 
 // const schema = yup.object({
 //   role_name: yup.string(),
@@ -52,7 +53,7 @@ function RolePageImpl() {
           <RoleList roles={roles} />
         </Box>
         <RoleSettingsForm permissions={permissions} />
-        <ExtraFunctions />
+        <ExtraFunctions permissions={permissions} />
       </Box>
     </MainLayout>
   );

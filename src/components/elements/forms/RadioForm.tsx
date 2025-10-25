@@ -18,8 +18,8 @@ export default function RadioForm({
 }) {
   return (
     <RadioGroup
-      aria-labelledby='demo-radio-buttons-group-label'
-      defaultValue={value}
+      aria-labelledby="demo-radio-buttons-group-label"
+      value={value}
       name={name}
       onChange={handleChange}
     >

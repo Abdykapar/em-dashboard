@@ -5,6 +5,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import theme from "../theme";
 import { CssBaseline } from "@mui/material";
 import StoreProvider from "@/store/StroreProvider";
+import SnackbarWrapper from "@/components/elements/SnackbarWrapper";
 
 export const metadata: Metadata = {
   title: "EM dahboard",
@@ -22,7 +23,10 @@ export default function RootLayout({
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <ThemeProvider theme={theme}>
             <CssBaseline enableColorScheme />
-            <StoreProvider>{children}</StoreProvider>
+            <SnackbarWrapper />
+            <StoreProvider>
+              {children}
+            </StoreProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>

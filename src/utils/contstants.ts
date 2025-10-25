@@ -277,3 +277,82 @@ export const CalendarType = {
   MONTHLY: "month",
   WEEKLY: "week",
 };
+
+export const PERMISSIONS = {
+  MAIN: "main",
+  ACCOUNTING: "accounting",
+  ANALYTICS: "analytics",
+  STAFF_REQUESTS: "staff_requests",
+  USERS: "users",
+  ISSUES: "issues",
+  DOCUMENTS: "documents",
+  OBJECTS: "objects",
+  NOTEPADS: "notepads",
+  CHAT: "chat",
+  SALES_FUNNELS: "sales_funnels",
+  SIGNATURES: "signatures",
+  RATING: "rating",
+  ROLES: "roles",
+  CLIENTS: "clients",
+  BUILDINGS: "buildings",
+};
+
+export const permissionLabels = {
+  main: "Главная",
+  accounting: "Бухгалтерия",
+  analytics: "Аналитика",
+  staff_requests: "Заявки",
+  users: "Сотрудники",
+  issues: "Задачи",
+  documents: "Документы",
+  objects: "Объекты",
+  notepads: "Блокнот",
+  chat: "Чат",
+  sales_funnels: "Воронка",
+  signatures: "На подпись",
+  rating: "Рейтинг",
+  roles: "Админ",
+  clients: "Клиенты",
+  buildings: "Объекты",
+};
+
+export const extraFunctionPermissions = {
+  [PERMISSIONS.BUILDINGS]: {
+    manage_buildings: "Бронировать & Продажа",
+    share: "Только делиться",
+  },
+  [PERMISSIONS.STAFF_REQUESTS]: {
+    manage_issues: "Управлять вопросами",
+    view_only: "Только просмотр",
+  },
+  [PERMISSIONS.USERS]: {
+    manage_users: "Управлять пользователями",
+    view_only: "Только просмотр",
+  },
+  [PERMISSIONS.DOCUMENTS]: {
+    manage_documents: "Управлять документами",
+    view_only: "Только просмотр",
+  },
+  [PERMISSIONS.CLIENTS]: {
+    manage_clients: "Управлять клиентами",
+    view_only: "Только просмотр",
+  },
+  [PERMISSIONS.CHAT]: {
+    full_access: "Полный доступ",
+    view_only: "Только просмотр",
+  },
+  [PERMISSIONS.SALES_FUNNELS]: {
+    manage_funnels: "Управлять воронками",
+    view_only: "Только просмотр",
+  },
+};
+
+export const extraFunctionsList = [
+  PERMISSIONS.BUILDINGS,
+  PERMISSIONS.STAFF_REQUESTS,
+  PERMISSIONS.USERS,
+  PERMISSIONS.DOCUMENTS,
+  PERMISSIONS.CLIENTS,
+  PERMISSIONS.CHAT,
+  PERMISSIONS.SALES_FUNNELS,
+];
