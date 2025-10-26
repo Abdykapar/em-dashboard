@@ -21,7 +21,7 @@ export default function EmailForm() {
           <InputForm label="Почта:" fullWidth />
           <PrimaryButton label="Отправить" />
         </Box>
-        <GreenButton sx={{ width: "150px" }} label="Сохранить" />
+        <GreenButton type="submit" sx={{ width: "150px" }} label="Сохранить" />
       </Stack>
     </CardLayout>
   );

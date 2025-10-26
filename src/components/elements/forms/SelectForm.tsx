@@ -11,18 +11,15 @@ export default function SelectForm({
   backgroundSecondary = false,
   width,
   inlineLabel = false,
+  options,
 }: {
   label?: string;
   fullWidth?: boolean;
   inlineLabel?: boolean;
   width?: string;
   backgroundSecondary?: boolean;
+  options?: { value: string; label: string }[];
 }) {
-  const options = [
-    { value: "chocolate", label: "Chocolate" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "vanilla", label: "Vanilla" },
-  ];
   return (
     <Stack
       sx={{
@@ -36,7 +33,7 @@ export default function SelectForm({
     >
       {label && <BaseText>{label}</BaseText>}
       <Select
-        classNamePrefix='react-select'
+        classNamePrefix="react-select"
         styles={{
           container: (baseStyles) => ({
             ...baseStyles,
@@ -69,6 +66,7 @@ export default function SelectForm({
             height: "32px",
           }),
         }}
+        name="role"
         options={options}
       />
     </Stack>

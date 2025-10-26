@@ -11,8 +11,8 @@ import React from "react";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
-  firstName: yup.string().required("Обязательное поле"),
-  lastName: yup.string().required("Обязательное поле"),
+  first_name: yup.string().required("Обязательное поле"),
+  last_name: yup.string().required("Обязательное поле"),
   phone: yup.string().required("Обязательное поле"),
   email: yup
     .string()
@@ -28,7 +28,13 @@ export default function page() {
         <Box
           sx={{ display: "grid", gap: "1rem", gridTemplateColumns: "1fr 1fr" }}
         >
-          <FormikForm schema={schema} init={{}} handleSubmit={() => {}}>
+          <FormikForm
+            schema={schema}
+            init={{}}
+            handleSubmit={(data) => {
+              console.log("submit", data);
+            }}
+          >
             <Stack spacing={2}>
               <UserForm />
               <RoleForm />
