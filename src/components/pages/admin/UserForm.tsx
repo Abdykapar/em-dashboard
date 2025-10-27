@@ -31,7 +31,7 @@ export default function UserForm() {
         </Box>
 
         <Stack spacing={2} sx={{ width: { xs: "100%", md: "60%" } }}>
-          <InputForm fullWidth label="Имя:" name="fisrt_name" />
+          <InputForm fullWidth label="Имя:" name="first_name" />
           <InputForm fullWidth label="Фамилия:" name="last_name" />
           <InputForm fullWidth label="Номер телефон:" name="phone" />
         </Stack>

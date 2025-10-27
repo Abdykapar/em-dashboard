@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, Stack } from "@mui/material";
 import React from "react";
 import BaseText from "../Texts";
+import { useFormikContext } from "formik";
 
 export default function InputForm({
   label,
@@ -10,7 +12,6 @@ export default function InputForm({
   placeholder,
   inputProps,
   handleSuffixClick,
-  value,
   handleChange,
   name,
 }: {
@@ -21,30 +22,31 @@ export default function InputForm({
   placeholder?: string;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   handleSuffixClick?: () => void;
-  value?: string | number;
   handleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   name?: string;
 }) {
+  const { setFieldValue, values } = useFormikContext<Record<string, any>>();
+
   return (
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? '100%' : 'max-content',
+        width: fullWidth ? "100%" : "max-content",
       }}
     >
       {label && <BaseText>{label}</BaseText>}
-      <Box sx={{ position: 'relative' }}>
+      <Box sx={{ position: "relative" }}>
         {Icon && (
           <Box
             sx={{
-              position: 'absolute',
-              top: '50%',
-              left: '10px',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              position: "absolute",
+              top: "50%",
+              left: "10px",
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             <Icon />
@@ -53,14 +55,14 @@ export default function InputForm({
         {SuffixIcon && (
           <Box
             sx={{
-              position: 'absolute',
-              top: '50%',
-              right: '10px',
-              transform: 'translateY(-50%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
+              position: "absolute",
+              top: "50%",
+              right: "10px",
+              transform: "translateY(-50%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
             }}
             onClick={handleSuffixClick}
           >
@@ -68,17 +70,24 @@ export default function InputForm({
           </Box>
         )}
         <input
-          className='input-form'
+          className="input-form"
           placeholder={placeholder}
           {...inputProps}
           style={{
             ...inputProps?.style,
-            paddingLeft: Icon ? '3rem' : '1rem',
-            paddingRight: SuffixIcon ? '3rem' : '1rem',
-            width: fullWidth ? '100%' : 'auto',
+            paddingLeft: Icon ? "3rem" : "1rem",
+            paddingRight: SuffixIcon ? "3rem" : "1rem",
+            width: fullWidth ? "100%" : "auto",
           }}
-          value={value}
-          onChange={handleChange}
+          value={name ? values?.[name] : ""}
+          onChange={(event) => {
+            const val = (event.target as HTMLInputElement).value;
+            if (name) {
+              setFieldValue(name, val);
+            } else if (handleChange) {
+              handleChange(event as React.ChangeEvent<HTMLInputElement>);
+            }
+          }}
           name={name}
         />
       </Box>

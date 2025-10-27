@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Stack } from "@mui/material";
 import React from "react";
 import BaseText from "../Texts";
 import Select from "react-select";
+import { useFormikContext } from "formik";
 
 export default function SelectForm({
   label,
@@ -20,6 +22,8 @@ export default function SelectForm({
   backgroundSecondary?: boolean;
   options?: { value: string; label: string }[];
 }) {
+  const { setFieldValue } = useFormikContext<Record<string, any>>();
+
   return (
     <Stack
       sx={{
@@ -68,6 +72,9 @@ export default function SelectForm({
         }}
         name="role"
         options={options}
+        onChange={(selectedOption) => {
+          setFieldValue("role", selectedOption?.value);
+        }}
       />
     </Stack>
   );

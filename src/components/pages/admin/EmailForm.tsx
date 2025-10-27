@@ -18,7 +18,7 @@ export default function EmailForm() {
             width: "100%",
           }}
         >
-          <InputForm label="Почта:" fullWidth />
+          <InputForm label="Почта:" fullWidth name="email" />
           <PrimaryButton label="Отправить" />
         </Box>
         <GreenButton type="submit" sx={{ width: "150px" }} label="Сохранить" />

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import FormikForm from "@/components/elements/forms/FormikForm";
@@ -5,9 +6,10 @@ import MainLayout from "@/components/layouts/MainLayout";
 import EmailForm from "@/components/pages/admin/EmailForm";
 import RoleForm from "@/components/pages/admin/RoleForm";
 import UserForm from "@/components/pages/admin/UserForm";
+import { create } from "@/services/auth.service";
 import Auth from "@/utils/Auth";
 import { Box, Stack } from "@mui/material";
-import React from "react";
+import React, { useCallback } from "react";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
@@ -22,6 +24,12 @@ const schema = yup.object().shape({
 });
 
 export default function page() {
+  function handleSubmit(data: any) {
+    create(data).then((res) => {
+      console.log("User created", res);
+    });
+  }
+
   return (
     <Auth>
       <MainLayout>
@@ -32,7 +40,7 @@ export default function page() {
             schema={schema}
             init={{}}
             handleSubmit={(data) => {
-              console.log("submit", data);
+              handleSubmit(data);
             }}
           >
             <Stack spacing={2}>
