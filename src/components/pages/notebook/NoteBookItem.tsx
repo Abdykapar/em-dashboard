@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import ConfirmModal from "@/components/elements/ConfirmModal";
 import BaseText from "@/components/elements/Texts";
 import TrashIcon from "@/components/icons/TrashIcon";

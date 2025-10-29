@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import TransitionModal from "@/components/elements/TransitionModal";
 import React from "react";
 import NoteBookItem from "./NoteBookItem";
