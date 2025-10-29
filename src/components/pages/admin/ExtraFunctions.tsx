@@ -6,7 +6,8 @@ import RadioForm from "@/components/elements/forms/RadioForm";
 import LayerIcon from "@/components/icons/LayerIcon";
 import LockIcon, { GreenLockIcon } from "@/components/icons/LockIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { extraFunctionsList } from "@/utils/contstants";
+import { Permission } from "@/services/permission.service";
+import { extraFunctionsList, PERMISSIONS_LABEL } from "@/utils/contstants";
 import { Box, Stack } from "@mui/material";
 import { useFormikContext } from "formik";
 import React, { useEffect, useMemo } from "react";
@@ -32,16 +33,34 @@ export default function ExtraFunctions({
 
   const extraFunctions = useMemo(
     () =>
-      currentPermission?.permissions?.map((p: any) => ({
+      currentPermission?.permissions?.map((p: Permission) => ({
         title: p.codename,
         key: p.id,
       })) || [],
     [currentPermission]
   );
 
+  const filteredOptions = useMemo(
+    () =>
+      extraFunctions
+        .filter((p: { title: string; key: string }) => {
+          return !!PERMISSIONS_LABEL[p?.title];
+        })
+        .map((p: { title: string; key: string }) => ({
+          ...p,
+          title: PERMISSIONS_LABEL[p.title],
+        })),
+    [extraFunctions]
+  );
+
   const defaultExtraFunctionKey = useMemo(
     () => extraFunctions[0]?.key ?? null,
     [extraFunctions]
+  );
+
+  const defaultFilteredExtraFunctionKey = useMemo(
+    () => filteredOptions[0]?.key ?? null,
+    [filteredOptions]
   );
 
   useEffect(() => {
@@ -69,12 +88,13 @@ export default function ExtraFunctions({
     // Formik's setFieldValue expects a value — pass the new object directly.
     setFieldValue("extra_functions", {
       ...(currentExtra || {}),
-      [code]: defaultExtraFunctionKey,
+      [code]: defaultFilteredExtraFunctionKey || defaultExtraFunctionKey,
     });
   }, [
     currentPermission?.code_name,
     currentPermission?.id,
     defaultExtraFunctionKey,
+    defaultFilteredExtraFunctionKey,
     setFieldValue,
     values?.extra_functions,
     values?.permissions,
@@ -103,7 +123,7 @@ export default function ExtraFunctions({
         {extraFunctionsList.includes(currentPermission?.code_name) ? (
           <RadioForm
             name={`[extra_functions.${currentPermission?.code_name}]`}
-            options={extraFunctions}
+            options={filteredOptions}
             Wrapper={Wrapper}
           />
         ) : null}

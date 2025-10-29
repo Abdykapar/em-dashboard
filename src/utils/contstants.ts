@@ -356,3 +356,21 @@ export const extraFunctionsList = [
   PERMISSIONS.CHAT,
   PERMISSIONS.SALES_FUNNELS,
 ];
+
+export const PERMISSIONS_LABEL: { [key: string]: string } = {
+  full_buildings_access: "Бронировать & Продажа",
+  share_buildings: "Только делиться",
+  archive_staff_requests: "Бухгалтер",
+  manage_staff_requests: "Остальные",
+  manager: "Менеджер",
+  manage_own_clients_only: "Только свои клиенты",
+  download_documents: "Возможность скачать документы",
+  view_documents: "Только просмотр",
+  download_excel_clients: "Возможность скачать по Excel",
+  view_clients: "Только просмотр",
+  send_mailings: "Отправлять рассылки",
+  view_chat: "Только чат",
+  view_others_clients: "Видеть других клиентов",
+  view_sales_funnels: "Только свои",
+  manage_signatures: "Бухгалтер",
+};
