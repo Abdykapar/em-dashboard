@@ -7,27 +7,37 @@ import LockIcon, { GreenLockIcon } from "@/components/icons/LockIcon";
 import SettingsIcon from "@/components/icons/SettingsIcon";
 import TwotoneLayer from "@/components/icons/TwotoneLayer";
 import CardLayout from "@/components/layouts/CardLayout";
-import SinglePageContext from "@/utils/context/SinglePageContext";
 import { extraFunctionsList, permissionLabels } from "@/utils/contstants";
 import { Box, Stack } from "@mui/material";
-import React, { useContext } from "react";
+import { useFormikContext } from "formik";
+import React, { useEffect } from "react";
 
 function RoleItem({
-  label,
+  id,
   Icon,
   name,
   handleRoleChange,
-  value,
 }: {
-  label: keyof typeof permissionLabels;
+  id: string;
   Icon?: React.ElementType;
-  name: string;
-  handleRoleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  value?: string | number | readonly string[] | undefined;
+  name: keyof typeof permissionLabels;
+  handleRoleChange?: (
+    e: React.ChangeEvent<HTMLInputElement>,
+    code: string
+  ) => void;
 }) {
-  const context = useContext(SinglePageContext);
-  const { value: contextValue, setValue } = context ?? {};
-  const selected = contextValue?.current === name;
+  const context = useFormikContext<{
+    current: string;
+    extra_functions: any;
+    permissions: string[];
+  }>();
+  const { values, setFieldValue } = context ?? {};
+  const selected = values?.current === id;
+
+  const handleExtraFunction = (id: string) => {
+    setFieldValue("current", id);
+  };
+
   const RoleLabel = () => (
     <Box
       sx={{
@@ -39,7 +49,7 @@ function RoleItem({
     >
       {Icon && <Icon />}
       <BaseText sxStyle={selected ? { color: "info.main" } : {}}>
-        {permissionLabels[label] || label}
+        {permissionLabels[name] || name}
       </BaseText>
     </Box>
   );
@@ -57,47 +67,83 @@ function RoleItem({
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center" }}>
-        {contextValue?.permissions?.includes(name) ? (
-          <GreenLockIcon />
-        ) : (
-          <LockIcon />
-        )}
+        {!!values?.extra_functions?.[name] ? <GreenLockIcon /> : <LockIcon />}
         <CheckboxForm
           label={<RoleLabel />}
-          name={name}
-          handleChange={(e) => handleRoleChange?.(e)}
-          value={value}
+          name={`permissions.${id}`}
+          value={id}
+          onChange={(data) => handleRoleChange?.(data, name)}
         />
       </Box>
 
-      {extraFunctionsList.includes(label) && <TwotoneLayer />}
+      {extraFunctionsList.includes(name) && (
+        <TwotoneLayer onClick={() => handleExtraFunction(id)} />
+      )}
     </Box>
   );
 }
 
 export default function RoleSettingsForm({
   permissions,
+  roles,
 }: {
   permissions?: any[];
+  roles: any[];
 }) {
-  const context = useContext(SinglePageContext);
-  const { value, setValue } = context ?? {};
+  const context = useFormikContext<{
+    permissions?: string[];
+    role_name?: string;
+    role_id?: string | number;
+    extra_functions: any;
+  }>();
+  const { values, setFieldValue } = context ?? {};
 
-  const handleRoleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, checked } = e.target;
-    if (setValue) {
-      setValue((s: any) => {
-        const permissions = s.permissions || [];
-        if (checked) {
-          return { ...s, permissions: [...permissions, name], current: name };
-        } else {
-          return {
-            ...s,
-            permissions: permissions.filter((p: string) => p !== name),
-            current: null,
-          };
+  console.log("values", values);
+
+  useEffect(() => {
+    if (values?.role_id) {
+      const name = roles.find((r) => r.id === values.role_id)?.name || "";
+      setFieldValue("role_name", name);
+
+      const activePermPerms =
+        roles.find((r) => r.id === values.role_id)?.permissions || [];
+      const permIds: string[] = [];
+      const extraFunctions: any = {};
+      activePermPerms.forEach((p: any) => {
+        const currPerm = permissions?.find((perm) =>
+          perm.permissions.some((obj: any) => obj.id === p.id)
+        );
+        if (currPerm) {
+          permIds.push(currPerm.id);
+          extraFunctions[currPerm.code_name] = p.id;
         }
       });
+
+      const permValues: any = {};
+      permIds.forEach((p) => {
+        permValues[p] = true;
+      });
+
+      setFieldValue("extra_functions", extraFunctions);
+      setFieldValue("current", extraFunctions);
+      setFieldValue("permissions", permValues);
+    }
+  }, [values.role_id, roles, setFieldValue, permissions]);
+
+  const handleRoleChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    code: string
+  ) => {
+    const { name, checked, value } = e.target;
+    if (setFieldValue) {
+      setFieldValue(name, checked);
+      setFieldValue("current", checked ? value : null);
+      if (!checked) {
+        setFieldValue("extra_functions", {
+          ...values.extra_functions,
+          [code]: null,
+        });
+      }
     }
   };
   return (
@@ -108,24 +154,15 @@ export default function RoleSettingsForm({
           Icon={<SettingsIcon color="var(--mui-palette-primary-main)" />}
         />
 
-        <InputForm
-          name="role_name"
-          label="Наименование"
-          fullWidth
-          value={value?.role_name}
-          handleChange={(e) =>
-            setValue &&
-            setValue((s: any) => ({ ...s, role_name: e.target.value }))
-          }
-        />
+        <InputForm name="role_name" label="Наименование" fullWidth />
 
         <Stack spacing={1}>
           {permissions?.map((r) => (
             <RoleItem
               handleRoleChange={handleRoleChange}
               key={r.id}
-              label={r.code_name}
-              name={r.id}
+              name={r.code_name}
+              id={r.id}
             />
           ))}
         </Stack>

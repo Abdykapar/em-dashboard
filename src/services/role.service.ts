@@ -1,4 +1,5 @@
 import { apiFetch } from "./http";
+import { Permission } from "./permission.service";
 
 export interface RoleResponse {
   results: RoleInterface[];
@@ -9,7 +10,7 @@ export interface RoleResponse {
 export interface RoleInterface {
   id: string;
   name?: string;
-  permissions: object[];
+  permissions: Permission[];
 }
 
 export async function getList(): Promise<RoleResponse> {

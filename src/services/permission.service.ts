@@ -1,5 +1,11 @@
 import { apiFetch } from "./http";
 
+export interface Permission {
+  id: string;
+  name: string;
+  codename: string;
+}
+
 export interface PermissionResponse {
   modules: PermissionInterface[];
   has_full_access: number;
@@ -7,7 +13,8 @@ export interface PermissionResponse {
 export interface PermissionInterface {
   id: string;
   name: string;
-  permissions: object[];
+  code_name: string;
+  permissions: Permission[];
 }
 
 export async function getPermissions(): Promise<PermissionResponse> {

@@ -1,4 +1,7 @@
+"use client";
+
 import ContainerTitle from "@/components/elements/ContainerTitle";
+import FormikForm from "@/components/elements/forms/FormikForm";
 import InputForm from "@/components/elements/forms/InputForm";
 import BaseText, {
   BaseText2,
@@ -29,7 +32,7 @@ function ApplicationItem() {
       </BaseText>
 
       <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: 2455 сом</BaseTitle>
-      <UserAvatar title='Мирлан Русланов' />
+      <UserAvatar title="Мирлан Русланов" />
 
       <Box
         sx={{
@@ -79,11 +82,13 @@ function ApplicationCard({
         </Box>
 
         {search && (
-          <InputForm
-            Icon={SearchIcon}
-            fullWidth
-            placeholder='Поиск документа'
-          />
+          <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
+            <InputForm
+              Icon={SearchIcon}
+              fullWidth
+              placeholder="Поиск документа"
+            />
+          </FormikForm>
         )}
 
         <Stack
@@ -100,11 +105,11 @@ function ApplicationCard({
               width: "8px",
             },
             "&::-webkit-scrollbar-track": {
-              backgroundColor: 'grey.100',
+              backgroundColor: "grey.100",
               borderRadius: 1,
             },
             "&::-webkit-scrollbar-thumb": {
-              backgroundColor: 'grey.200',
+              backgroundColor: "grey.200",
               borderRadius: 1,
             },
           }}
@@ -125,19 +130,19 @@ export default function ApplicationsCards() {
       sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}
     >
       <ApplicationCard
-        title='Утвержденные заявки'
-        subtitle='245 док'
+        title="Утвержденные заявки"
+        subtitle="245 док"
         Icon={<ClipboardTick />}
         search
       />
       <ApplicationCard
-        title='Новые заявки'
-        subtitle='12 новых заявок'
+        title="Новые заявки"
+        subtitle="12 новых заявок"
         Icon={<ClipboardText />}
       />
       <ApplicationCard
-        title='Отклонен'
-        subtitle='14 док'
+        title="Отклонен"
+        subtitle="14 док"
         Icon={<ClipboardClose />}
       />
     </Box>

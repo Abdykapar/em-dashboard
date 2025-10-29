@@ -7,38 +7,50 @@ import NewRoleForm from "./NewRoleForm";
 import RoleList from "./RoleList";
 import RoleSettingsForm from "./RoleSettingsForm";
 import ExtraFunctions from "./ExtraFunctions";
-import { getList, RoleInterface } from "@/services/role.service";
-import SinglePageContext from "@/utils/context/SinglePageContext";
+import { getList, RoleInterface, updateModules } from "@/services/role.service";
 import {
   getPermissions,
+  Permission,
   PermissionInterface,
 } from "@/services/permission.service";
-import { GreenButton } from "@/components/elements/buttons/Buttons";
+import * as yup from "yup";
+import FormikForm from "@/components/elements/forms/FormikForm";
+import { enqueueSnackbar } from "notistack";
+import RoleSkeleton from "@/components/elements/skeletons/RoleSkeleton";
 
-// const schema = yup.object({
-//   role_name: yup.string(),
-//   role_id: yup.string(),
-//   permissions: yup.array(),
-// });
+const schema = yup.object({
+  role_name: yup.string(),
+  role_id: yup.string(),
+  permissions: yup.object(),
+  extra_functions: yup.object(),
+});
 
-function RolePageImpl() {
-  const [roles, setRoles] = useState<RoleInterface[]>([]);
-  const [permissions, setPermissions] = useState<PermissionInterface[]>([]);
+interface RolePageProps {
+  extra_functions: object;
+  role_id: string;
+  role_name: string;
+}
 
-  const fetchRoles = async () => {
-    const perms = await getPermissions();
-    console.log("perms", perms);
-    setPermissions(perms.modules);
-    const { results } = await getList();
-    setRoles(results);
-  };
-
-  useEffect(() => {
-    fetchRoles();
-  }, []);
-
+function RoleForm({
+  handleSubmit,
+  roles,
+  permissions,
+}: {
+  handleSubmit: (values: RolePageProps) => void;
+  roles: RoleInterface[];
+  permissions: PermissionInterface[];
+}) {
   return (
-    <MainLayout>
+    <FormikForm
+      init={{
+        role_id: roles[0]?.id || "",
+        role_name: "",
+        permissions: null,
+        extra_functions: {},
+      }}
+      schema={schema}
+      handleSubmit={handleSubmit}
+    >
       <Box
         sx={{
           display: "grid",
@@ -47,35 +59,76 @@ function RolePageImpl() {
         }}
       >
         <Box
-          sx={{ display: "grid", gridTemplateRows: "200px auto", gap: "1rem" }}
+          sx={{
+            display: "grid",
+            gridTemplateRows: "200px auto",
+            gap: "1rem",
+          }}
         >
           <NewRoleForm />
           <RoleList roles={roles} />
         </Box>
-        <RoleSettingsForm permissions={permissions} />
+        <RoleSettingsForm roles={roles} permissions={permissions} />
         <ExtraFunctions permissions={permissions} />
       </Box>
-    </MainLayout>
+    </FormikForm>
+  );
+}
+
+function RolePageImpl() {
+  const [roles, setRoles] = useState<RoleInterface[]>([]);
+  const [permissions, setPermissions] = useState<PermissionInterface[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchRoles = async () => {
+    setLoading(true);
+    const perms = await getPermissions();
+    setPermissions(perms.modules);
+    const { results } = await getList();
+    setRoles(results?.sort((a, b) => (a?.name || '').localeCompare(b?.name || '')) || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchRoles();
+  }, []);
+
+  const handleSubmit = (values: RolePageProps) => {
+    const perms = Object.values(values?.extra_functions ?? {}) as Permission[];
+    updateModules({
+      id: values?.role_id,
+      name: values?.role_name,
+      permissions: perms.filter((i) => i),
+    })
+      .then(() => {
+        enqueueSnackbar("Роль успешно обновлена", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" },
+        });
+      })
+      .catch(() => {
+        enqueueSnackbar("Ошибка при обновлении роли", {
+          variant: "error",
+          anchorOrigin: { vertical: "top", horizontal: "right" },
+        });
+      });
+  };
+
+  return loading ? (
+    <RoleSkeleton />
+  ) : (
+    <RoleForm
+      handleSubmit={handleSubmit}
+      roles={roles}
+      permissions={permissions}
+    />
   );
 }
 
 export default function RolePage() {
-  const [value, setValue] = useState({
-    role_name: "",
-    role_id: "",
-    permissions: [],
-  });
-  //   const handleSubmit = useCallback(() => {}, []);
-
   return (
-    // <FormikForm
-    //   init={{ role_name: "", role_id: "", permissions: [] }}
-    //   schema={schema}
-    //   handleSubmit={handleSubmit}
-    // >
-    <SinglePageContext value={{ value, setValue }}>
+    <MainLayout>
       <RolePageImpl />
-    </SinglePageContext>
-    // </FormikForm>
+    </MainLayout>
   );
 }

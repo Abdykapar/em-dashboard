@@ -1,27 +1,34 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import RadioForm from "@/components/elements/forms/RadioForm";
 import LayerIcon from "@/components/icons/LayerIcon";
-import LockIcon from "@/components/icons/LockIcon";
+import LockIcon, { GreenLockIcon } from "@/components/icons/LockIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import SinglePageContext from "@/utils/context/SinglePageContext";
-import { extraFunctionsList, PERMISSIONS } from "@/utils/contstants";
+import { extraFunctionsList } from "@/utils/contstants";
 import { Box, Stack } from "@mui/material";
-import React, { useContext, useEffect, useMemo } from "react";
+import { useFormikContext } from "formik";
+import React, { useEffect, useMemo } from "react";
 
 export default function ExtraFunctions({
   permissions,
 }: {
   permissions?: any[];
 }) {
-  const context = useContext(SinglePageContext);
-  const { value, setValue } = context ?? {};
+  const context = useFormikContext<{
+    current: string;
+    extra_functions: any;
+    permissions: any;
+  }>();
+  const { values, setFieldValue } = context ?? {};
 
   const currentPermission = useMemo(
-    () => permissions?.find((p: any) => p?.id === value?.current) || "",
-    [value?.current, permissions]
+    () => permissions?.find((p: any) => p?.id === values?.current) || "",
+    [permissions, values]
   );
+
+  const currentValue = values?.extra_functions?.[currentPermission?.code_name];
 
   const extraFunctions = useMemo(
     () =>
@@ -32,44 +39,60 @@ export default function ExtraFunctions({
     [currentPermission]
   );
 
-  console.log("extraFunctions", value);
+  const defaultExtraFunctionKey = useMemo(
+    () => extraFunctions[0]?.key ?? null,
+    [extraFunctions]
+  );
 
   useEffect(() => {
-    if (
-      !value?.extra_functions?.[currentPermission?.code_name] &&
-      currentPermission
-    ) {
-      setValue &&
-        setValue((s: any) => ({
-          ...s,
-          extra_functions: {
-            ...s.extra_functions,
-            [currentPermission.code_name]: extraFunctions[0]?.key || null,
-          },
-        }));
-    }
-  }, [value?.current]);
+    const code = currentPermission?.code_name;
+    const id = currentPermission?.id;
+    if (!code) return;
 
-  function Wrapper({ children }: { children: React.ReactNode }) {
+    if (!values?.permissions?.[id] && values?.extra_functions?.[code]) {
+      setFieldValue(`permissions.${id}`, true);
+    }
+
+    if (!values?.permissions?.[id]) return;
+
+    const currentExtra = values?.extra_functions;
+
+    // If already set, do nothing.
+    if (
+      currentExtra &&
+      currentExtra[code] !== undefined &&
+      currentExtra[code] !== null
+    ) {
+      return;
+    }
+
+    // Formik's setFieldValue expects a value — pass the new object directly.
+    setFieldValue("extra_functions", {
+      ...(currentExtra || {}),
+      [code]: defaultExtraFunctionKey,
+    });
+  }, [
+    currentPermission?.code_name,
+    currentPermission?.id,
+    defaultExtraFunctionKey,
+    setFieldValue,
+    values?.extra_functions,
+    values?.permissions,
+  ]);
+
+  function Wrapper({
+    children,
+    value,
+  }: {
+    children: React.ReactNode;
+    value: string;
+  }) {
     return (
       <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <LockIcon />
-        {/* <GreenLockIcon /> */}
+        {currentValue === value ? <GreenLockIcon /> : <LockIcon />}
         {children}
       </Box>
     );
-  }
-
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    console.log("extra function changed", event.target.value);
-    setValue &&
-      setValue((s: any) => ({
-        ...s,
-        extra_functions: {
-          ...s.extra_functions,
-          [currentPermission.code_name]: event.target.value,
-        },
-      }));
   }
 
   return (
@@ -79,11 +102,9 @@ export default function ExtraFunctions({
 
         {extraFunctionsList.includes(currentPermission?.code_name) ? (
           <RadioForm
-            value={value?.extra_functions?.[currentPermission?.code_name] || ""}
-            name={currentPermission?.code_name}
+            name={`[extra_functions.${currentPermission?.code_name}]`}
             options={extraFunctions}
             Wrapper={Wrapper}
-            handleChange={handleChange}
           />
         ) : null}
       </Stack>

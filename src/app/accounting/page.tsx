@@ -1,3 +1,6 @@
+"use client";
+
+import FormikForm from "@/components/elements/forms/FormikForm";
 import MainLayout from "@/components/layouts/MainLayout";
 import AccountingCards from "@/components/pages/accounting/AccountingCards";
 import AccountingTabs from "@/components/pages/accounting/AccountingTabs";
@@ -9,13 +12,15 @@ import React from "react";
 export default function page() {
   return (
     <Auth>
-      <MainLayout>
-        <Stack spacing={2}>
-          <AccountingCards />
-          <AccountingTabs />
-          <AccountingUsersList />
-        </Stack>
-      </MainLayout>
+      <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
+        <MainLayout>
+          <Stack spacing={2}>
+            <AccountingCards />
+            <AccountingTabs />
+            <AccountingUsersList />
+          </Stack>
+        </MainLayout>
+      </FormikForm>
     </Auth>
   );
 }

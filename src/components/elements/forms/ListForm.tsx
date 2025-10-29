@@ -2,19 +2,19 @@
 "use client";
 
 import { List, ListItem, ListItemButton } from "@mui/material";
-import React, { useContext } from "react";
+import React from "react";
 import BaseText from "../Texts";
 import { RoleInterface } from "@/services/role.service";
-import SinglePageContext from "@/utils/context/SinglePageContext";
+import { useFormikContext } from "formik";
 
 export default function ListForm({
   listItems,
+  name,
 }: {
   listItems: RoleInterface[];
+  name: string;
 }) {
-  const context = useContext(SinglePageContext);
-
-  const { value, setValue } = context ?? {};
+  const { values, setFieldValue } = useFormikContext<Record<string, any>>();
 
   return (
     <List
@@ -27,23 +27,16 @@ export default function ListForm({
       {listItems.map((item, index) => (
         <ListItem key={index} component="div" disablePadding>
           <ListItemButton
-            onClick={() =>
-              setValue &&
-              setValue((s: any) => ({
-                ...s,
-                role_name: item.name,
-                role_id: item.id,
-              }))
-            }
+            onClick={() => setFieldValue && setFieldValue(name, item.id)}
             sx={{
               borderRadius: "8px",
               height: "40px",
               backgroundColor:
-                value?.role_id === item.id
+                values?.[name] === item.id
                   ? "var(--mui-palette-background-default)"
                   : "inherit",
               color:
-                value?.role_id === item.id
+                values?.[name] === item.id
                   ? "var(--mui-palette-primary-main)"
                   : "inherit",
             }}

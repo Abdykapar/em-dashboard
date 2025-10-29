@@ -21,7 +21,6 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
         try {
           const { cookies } = await import("next/headers");
           const cookieStore = await cookies();
-          console.log("cookies", cookieStore);
           token = cookieStore.get("auth_token")?.value ?? "";
         } catch {
           // Fallback if next/headers is not available
@@ -42,8 +41,6 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
 
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
-
-  console.log("token", token);
 
   if (token) headers.set("Authorization", `Bearer ${token}`);
 

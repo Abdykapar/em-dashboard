@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, Stack } from "@mui/material";
-import React from "react";
+import React, { useMemo } from "react";
 import BaseText from "../Texts";
 import { useFormikContext } from "formik";
 
@@ -25,7 +25,15 @@ export default function InputForm({
   handleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   name?: string;
 }) {
-  const { setFieldValue, values } = useFormikContext<Record<string, any>>();
+  const data = useFormikContext<Record<string, any>>();
+  const { setFieldValue, values } = data ?? {};
+
+  const fieldValue = useMemo(() => {
+    if (name) {
+      return values?.[name] ?? "";
+    }
+    return "";
+  }, [name, values]);
 
   return (
     <Stack
@@ -79,7 +87,7 @@ export default function InputForm({
             paddingRight: SuffixIcon ? "3rem" : "1rem",
             width: fullWidth ? "100%" : "auto",
           }}
-          value={name ? values?.[name] : ""}
+          value={fieldValue}
           onChange={(event) => {
             const val = (event.target as HTMLInputElement).value;
             if (name) {

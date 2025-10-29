@@ -9,20 +9,18 @@ import React from "react";
 export default function CompanyNameForm() {
   return (
     <CardLayout>
-      <form>
-        <Stack spacing={2}>
-          <ContainerTitle
-            title='Наименование компании'
-            Icon={<CopyrightIcon />}
-          />
+      <Stack spacing={2}>
+        <ContainerTitle
+          title="Наименование компании"
+          Icon={<CopyrightIcon />}
+        />
 
-          <InputForm label='Наименование' fullWidth />
+        <InputForm label="Наименование" fullWidth name="company_name" />
 
-          <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <GreenButton label='Сохранить' sx={{ maxWidth: "150px" }} />
-          </Box>
-        </Stack>
-      </form>
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <GreenButton label="Сохранить" sx={{ maxWidth: "150px" }} />
+        </Box>
+      </Stack>
     </CardLayout>
   );
 }

@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function TwotoneLayer() {
+export default function TwotoneLayer(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       width={24}
@@ -8,6 +8,7 @@ export default function TwotoneLayer() {
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      {...props}
     >
       <path
         d="M13.0134 2.92031L18.9134 5.54031C20.6134 6.29031 20.6134 7.53031 18.9134 8.28031L13.0134 10.9003C12.3434 11.2003 11.2434 11.2003 10.5734 10.9003L4.67344 8.28031C2.97344 7.53031 2.97344 6.29031 4.67344 5.54031L10.5734 2.92031C11.2434 2.62031 12.3434 2.62031 13.0134 2.92031Z"

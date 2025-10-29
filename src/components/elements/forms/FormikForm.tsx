@@ -12,7 +12,7 @@ export default function FormikForm({
 }: {
   init: any;
   schema: any;
-  handleSubmit: (values: any) => void;
+  handleSubmit: (values: any, others: any) => void;
   children: React.ReactNode;
 }) {
   return (
@@ -22,6 +22,7 @@ export default function FormikForm({
       onSubmit={handleSubmit}
     >
       {({ handleSubmit: _handleSubmit }) => {
+        // console.log(errors);
         return <Form onSubmit={_handleSubmit}>{children}</Form>;
       }}
     </Formik>

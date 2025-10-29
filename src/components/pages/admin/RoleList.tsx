@@ -6,37 +6,11 @@ import ContainerTitle from "@/components/elements/ContainerTitle";
 import ListForm from "@/components/elements/forms/ListForm";
 import UserIcon from "@/components/icons/UserIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { RoleInterface, updateModules } from "@/services/role.service";
-import SinglePageContext from "@/utils/context/SinglePageContext";
+import { RoleInterface } from "@/services/role.service";
 import { Box, Stack } from "@mui/material";
-import React, { useContext } from "react";
-import { enqueueSnackbar } from "notistack";
+import React from "react";
 
 export default function RoleList({ roles }: { roles: RoleInterface[] }) {
-  const context = useContext(SinglePageContext);
-  const value = context?.value;
-
-  const handleSubmit = () => {
-    const perms = Object.values(value?.extra_functions ?? {}) as object[];
-    updateModules({
-      id: value?.role_id,
-      name: value?.role_name,
-      permissions: perms,
-    })
-      .then((res) => {
-        enqueueSnackbar("Роль успешно обновлена", {
-          variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
-        });
-      })
-      .catch((err) => {
-        enqueueSnackbar("Ошибка при обновлении роли", {
-          variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
-        });
-      });
-  };
-
   return (
     <CardLayout>
       <Box
@@ -50,13 +24,9 @@ export default function RoleList({ roles }: { roles: RoleInterface[] }) {
         <Stack sx={{ display: "flex", gap: "1rem" }}>
           <ContainerTitle title="Роли" Icon={<UserIcon />} />
 
-          <ListForm listItems={roles} />
+          <ListForm listItems={roles} name="role_id" />
         </Stack>
-        <GreenButton
-          label="Сохранить"
-          sx={{ width: "150px" }}
-          onClick={handleSubmit}
-        />
+        <GreenButton type="submit" label="Сохранить" sx={{ width: "150px" }} />
       </Box>
     </CardLayout>
   );

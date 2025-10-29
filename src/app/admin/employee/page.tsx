@@ -9,7 +9,8 @@ import UserForm from "@/components/pages/admin/UserForm";
 import { create } from "@/services/auth.service";
 import Auth from "@/utils/Auth";
 import { Box, Stack } from "@mui/material";
-import React, { useCallback } from "react";
+import { enqueueSnackbar } from "notistack";
+import React from "react";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
@@ -24,10 +25,23 @@ const schema = yup.object().shape({
 });
 
 export default function page() {
-  function handleSubmit(data: any) {
-    create(data).then((res) => {
-      console.log("User created", res);
-    });
+  async function handleSubmit(
+    data: any,
+    { resetForm }: { resetForm: () => void }
+  ) {
+    try {
+      await create(data);
+      resetForm();
+      enqueueSnackbar("Сотрудник успешно создан", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } catch {
+      enqueueSnackbar("Ошибка при создание", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    }
   }
 
   return (
@@ -39,8 +53,9 @@ export default function page() {
           <FormikForm
             schema={schema}
             init={{}}
-            handleSubmit={(data) => {
-              handleSubmit(data);
+            handleSubmit={(...props) => {
+              console.log("props", ...props);
+              handleSubmit(...props);
             }}
           >
             <Stack spacing={2}>
