@@ -1,5 +1,6 @@
 import AccountForm from "@/components/elements/AccountForm";
 import DashboardSettings from "@/components/elements/DashboardSettings";
+import FormikForm from "@/components/elements/forms/FormikForm";
 import ProfileForm from "@/components/elements/ProfileForm";
 import PushNotificationCard from "@/components/elements/PushNotificationCard";
 import UpdatesCard from "@/components/elements/UpdatesCard";
@@ -14,33 +15,35 @@ export default function page() {
   return (
     <Auth>
       <MainLayout>
-        <Stack spacing={2}>
-          <Box
-            sx={{
-              display: "grid",
-              gap: "1rem",
-              gridTemplateColumns: "2fr 1fr",
-            }}
-          >
-            <Stack spacing={2}>
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "1rem",
-                }}
-              >
-                <LanguageSelectForm />
-                <ThemeSelectForm />
-                <DashboardSettings />
-                <PushNotificationCard />
-              </Box>
-              <AccountForm />
-              <UpdatesCard />
-            </Stack>
-            <ProfileForm />
-          </Box>
-        </Stack>
+        <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
+          <Stack spacing={2}>
+            <Box
+              sx={{
+                display: "grid",
+                gap: "1rem",
+                gridTemplateColumns: "2fr 1fr",
+              }}
+            >
+              <Stack spacing={2}>
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "1rem",
+                  }}
+                >
+                  <LanguageSelectForm />
+                  <ThemeSelectForm />
+                  <DashboardSettings />
+                  <PushNotificationCard />
+                </Box>
+                <AccountForm />
+                <UpdatesCard />
+              </Stack>
+              <ProfileForm />
+            </Box>
+          </Stack>
+        </FormikForm>
       </MainLayout>
     </Auth>
   );
