@@ -16,3 +16,7 @@ export interface UserInterface {
 export async function usersList(): Promise<RequestResponse<UserInterface>> {
   return apiFetch('accounts/');
 }
+
+export async function getUser(id: string): Promise<UserInterface> {
+  return apiFetch(`accounts/${id}/`);
+}

@@ -1,15 +1,25 @@
+'use client';
+
 import BackButton from '@/components/elements/buttons/BackButton';
 import ProfileCard from '@/components/elements/cards/ProfileCard';
 import { Stack } from '@mui/material';
 import React from 'react';
 import ProfileTable from '../profile/ProfileTable';
+import { useSingleUser } from '@/hooks/service/useSingleUser';
+import { useParams } from 'next/navigation';
 
 export default function AdminProfile() {
+  const params = useParams<{ id: string }>();
+
+  const { data } = useSingleUser(params.id);
+
+  if (!data) return;
+
   return (
     <Stack gap='1rem'>
       <BackButton />
 
-      <ProfileCard />
+      <ProfileCard data={data} />
 
       <ProfileTable />
     </Stack>
