@@ -1,24 +1,25 @@
-import PrimaryButton, {
-  TextButton,
-} from "@/components/elements/buttons/Buttons";
-import InputForm from "@/components/elements/forms/InputForm";
-import BaseText, { BaseText2 } from "@/components/elements/Texts";
-import DocumentText from "@/components/icons/DocumentText";
-import SearchIcon from "@/components/icons/SearchIcon";
-import CardLayout from "@/components/layouts/CardLayout";
-import { Box, Stack } from "@mui/material";
-import React from "react";
+'use client';
+
+import PrimaryButton, { TextButton } from '@/components/elements/buttons/Buttons';
+import FormikForm from '@/components/elements/forms/FormikForm';
+import InputForm from '@/components/elements/forms/InputForm';
+import BaseText, { BaseText2 } from '@/components/elements/Texts';
+import DocumentText from '@/components/icons/DocumentText';
+import SearchIcon from '@/components/icons/SearchIcon';
+import CardLayout from '@/components/layouts/CardLayout';
+import { Box, Stack } from '@mui/material';
+import React from 'react';
 
 function SignatureListItem({ active }: { active?: boolean }) {
   return (
     <Box
       sx={{
-        display: "flex",
-        gap: "1rem",
-        alignItems: "center",
-        padding: "8px",
-        borderRadius: "8px",
-        ...(active ? { backgroundColor: "grey.200", color: "info.main" } : {}),
+        display: 'flex',
+        gap: '1rem',
+        alignItems: 'center',
+        padding: '8px',
+        borderRadius: '8px',
+        ...(active ? { backgroundColor: 'grey.200', color: 'info.main' } : {})
       }}
     >
       <DocumentText />
@@ -33,21 +34,19 @@ function SignatureListItem({ active }: { active?: boolean }) {
 
 export default function SignatureListCard() {
   return (
-    <Box sx={{ position: "relative", pb: "1rem", height: "max-content" }}>
+    <Box sx={{ position: 'relative', pb: '1rem', height: 'max-content' }}>
       <CardLayout>
         <Stack spacing={3}>
           <Stack spacing={2}>
-            <InputForm
-              fullWidth
-              placeholder='Поиск документа'
-              Icon={SearchIcon}
-            />
+            <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
+              <InputForm fullWidth placeholder='Поиск документа' Icon={SearchIcon} />
+            </FormikForm>
 
             <Box
               sx={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '1rem'
               }}
             >
               <PrimaryButton label='Новые' />
@@ -55,10 +54,7 @@ export default function SignatureListCard() {
             </Box>
           </Stack>
 
-          <Stack
-            spacing={1}
-            sx={{ height: "calc(100vh - 300px)", overflow: "auto" }}
-          >
+          <Stack spacing={1} sx={{ height: 'calc(100vh - 300px)', overflow: 'auto' }}>
             <SignatureListItem active />
             <SignatureListItem />
             <SignatureListItem />
@@ -71,10 +67,7 @@ export default function SignatureListCard() {
           </Stack>
         </Stack>
       </CardLayout>
-      <Box
-        className='board-summary'
-        sx={{ position: "absolute", left: "0", right: "0", bottom: "0" }}
-      >
+      <Box className='board-summary' sx={{ position: 'absolute', left: '0', right: '0', bottom: '0' }}>
         <BaseText2>23 документов</BaseText2>
       </Box>
     </Box>

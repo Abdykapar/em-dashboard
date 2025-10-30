@@ -1,14 +1,17 @@
-import InputForm from "@/components/elements/forms/InputForm";
-import DocumentText from "@/components/icons/DocumentText";
-import SearchIcon from "@/components/icons/SearchIcon";
-import TwotoneFrame from "@/components/icons/TwotoneFrame";
-import CardLayout from "@/components/layouts/CardLayout";
-import { Box, IconButton, Stack } from "@mui/material";
-import React, { ReactNode } from "react";
+'use client';
+
+import FormikForm from '@/components/elements/forms/FormikForm';
+import InputForm from '@/components/elements/forms/InputForm';
+import DocumentText from '@/components/icons/DocumentText';
+import SearchIcon from '@/components/icons/SearchIcon';
+import TwotoneFrame from '@/components/icons/TwotoneFrame';
+import CardLayout from '@/components/layouts/CardLayout';
+import { Box, IconButton, Stack } from '@mui/material';
+import React, { ReactNode } from 'react';
 
 export default function DocumentsListCard({
   Actions,
-  searchable,
+  searchable
 }: {
   searchable?: boolean;
   Actions: ReactNode;
@@ -17,17 +20,15 @@ export default function DocumentsListCard({
     <CardLayout>
       <Stack spacing={2}>
         {searchable && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <InputForm
-              fullWidth
-              Icon={SearchIcon}
-              placeholder='Название документа'
-            />
+          <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <InputForm fullWidth Icon={SearchIcon} placeholder='Название документа' />
 
-            <IconButton>
-              <TwotoneFrame />
-            </IconButton>
-          </Box>
+              <IconButton>
+                <TwotoneFrame />
+              </IconButton>
+            </Box>
+          </FormikForm>
         )}
 
         <table className='documents-list-table'>
@@ -36,9 +37,9 @@ export default function DocumentsListCard({
               <td>
                 <Box
                   sx={{
-                    gap: "1rem",
-                    display: "flex",
-                    alignItems: "center",
+                    gap: '1rem',
+                    display: 'flex',
+                    alignItems: 'center'
                   }}
                 >
                   <DocumentText />
@@ -53,9 +54,9 @@ export default function DocumentsListCard({
               <td>
                 <Box
                   sx={{
-                    gap: "1rem",
-                    display: "flex",
-                    alignItems: "center",
+                    gap: '1rem',
+                    display: 'flex',
+                    alignItems: 'center'
                   }}
                 >
                   <DocumentText />
@@ -70,9 +71,9 @@ export default function DocumentsListCard({
               <td>
                 <Box
                   sx={{
-                    gap: "1rem",
-                    display: "flex",
-                    alignItems: "center",
+                    gap: '1rem',
+                    display: 'flex',
+                    alignItems: 'center'
                   }}
                 >
                   <DocumentText />
