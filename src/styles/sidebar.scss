@@ -8,6 +8,7 @@
   grid-template-rows: auto 1fr auto;
   background-color: var(--mui-palette-background-paper);
   position: fixed;
+  z-index: 1000;
 
   &__logo-wrapper {
     display: flex;

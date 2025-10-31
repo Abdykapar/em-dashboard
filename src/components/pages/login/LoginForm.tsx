@@ -13,6 +13,10 @@ import * as yup from 'yup';
 import { useLocalStorage } from 'usehooks-ts';
 import { useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
+import { getRoleModules } from '@/services/role.service';
+import { PERMISSIONS_LINKS } from '@/utils/contstants';
+import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
+import { useAppDispatch } from '@/store/hooks';
 
 const schema = yup.object({
   email: yup.string().email('Invalid email format').required('Email is required'),
@@ -21,22 +25,36 @@ const schema = yup.object({
 
 export default function LoginForm() {
   const navigate = useRouter();
+  const dispatch = useAppDispatch();
+
   const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>('auth', { token: '', refresh: '' });
   const [, setUser] = useLocalStorage<{
     email: string;
     first_name: string;
     last_name: string;
   }>('user', { email: '', first_name: '', last_name: '' });
+
   const handleSubmit = (values: any) => {
-    console.log('Form submitted:', values);
     login(values.email, values.password)
       .then(async (response) => {
         setAuth(response);
         const user = await getCurrentUser();
         setUser(user);
+        dispatch(setCurrentUser(user));
 
         if (user.is_owner) {
           navigate.push('/');
+        } else {
+          const role = await getRoleModules(user.role.id);
+
+          dispatch(setUserRole(role));
+          dispatch(setUserModules(role.modules));
+
+          const firstModule = role.modules[0];
+
+          if (PERMISSIONS_LINKS[firstModule.code_name]) {
+            navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
+          }
         }
       })
       .catch((error) => {

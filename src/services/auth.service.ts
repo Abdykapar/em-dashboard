@@ -1,5 +1,6 @@
 // write here auth services like login, logout, register, etc.
 import { apiFetch } from './http';
+import { RoleInterface } from './role.service';
 
 export interface LoginResponse {
   token: string;
@@ -10,6 +11,7 @@ export interface LoginUser {
   first_name: string;
   last_name: string;
   is_owner: boolean;
+  role: RoleInterface;
 }
 
 export interface CreateUser {

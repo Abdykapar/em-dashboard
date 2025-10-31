@@ -1,86 +1,338 @@
-import AdminIcon from "@/components/icons/AdminIcon";
-import ClientIcon from "@/components/icons/ClientIcon";
-import DashboardIcon from "@/components/icons/DashboardIcon";
-import JournalIcon from "@/components/icons/JournalIcon";
-import MainIcon from "@/components/icons/MainIcon";
-import MainRoleIcon from "@/components/icons/MainRoleIcon";
-import Accounting from "@/components/icons/Accounting";
-import AnalyticsIcon from "@/components/icons/AnalyticsIcon";
-import ObjectsIcon from "@/components/icons/ObjectsIcon";
-import NoteIcon from "@/components/icons/NoteIcon";
-import EmployeeIcon from "@/components/icons/EmployeeIcon";
-import FolderOpenIcon from "@/components/icons/FolderOpenIcon";
-import PeopleIcon from "@/components/icons/PeopleIcon";
-import MessagesIcon from "@/components/icons/MessagesIcon";
-import ArchiveBookIcon from "@/components/icons/ArchiveBookIcon";
-import FilterIcon from "@/components/icons/FilterIcon";
-import EditIcon from "@/components/icons/EditIcon";
-import RatingIcon from "@/components/icons/RatingIcon";
-import TaskSquareIcon from "@/components/icons/TaskSquareIcon";
-import DollarSquareIcon from "@/components/icons/DollarSquareIcon";
-import PresentationIcon from "@/components/icons/PresentationIcon";
-import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
-import MedalIcon from "@/components/icons/MedalIcon";
+import AdminIcon from '@/components/icons/AdminIcon';
+import ClientIcon from '@/components/icons/ClientIcon';
+import DashboardIcon from '@/components/icons/DashboardIcon';
+import JournalIcon from '@/components/icons/JournalIcon';
+import MainIcon from '@/components/icons/MainIcon';
+import MainRoleIcon from '@/components/icons/MainRoleIcon';
+import Accounting from '@/components/icons/Accounting';
+import AnalyticsIcon from '@/components/icons/AnalyticsIcon';
+import ObjectsIcon from '@/components/icons/ObjectsIcon';
+import NoteIcon from '@/components/icons/NoteIcon';
+import EmployeeIcon from '@/components/icons/EmployeeIcon';
+import FolderOpenIcon from '@/components/icons/FolderOpenIcon';
+import PeopleIcon from '@/components/icons/PeopleIcon';
+import MessagesIcon from '@/components/icons/MessagesIcon';
+import ArchiveBookIcon from '@/components/icons/ArchiveBookIcon';
+import FilterIcon from '@/components/icons/FilterIcon';
+import EditIcon from '@/components/icons/EditIcon';
+import RatingIcon from '@/components/icons/RatingIcon';
+import TaskSquareIcon from '@/components/icons/TaskSquareIcon';
+import DollarSquareIcon from '@/components/icons/DollarSquareIcon';
+import PresentationIcon from '@/components/icons/PresentationIcon';
+import Profile2UserIcon from '@/components/icons/Profile2UserIcon';
+import MedalIcon from '@/components/icons/MedalIcon';
+
+export const roles = [
+  {
+    title: 'Главная',
+    icon: MainRoleIcon,
+    key: 'main'
+  },
+  {
+    title: 'Задачи',
+    icon: DashboardIcon,
+    key: 'tasks'
+  },
+  {
+    title: 'Бухгалтерия',
+    icon: Accounting,
+    key: 'accounting'
+  },
+  {
+    title: 'Аналитика',
+    icon: AnalyticsIcon,
+    key: 'analytics'
+  },
+  {
+    title: 'Объекты',
+    icon: ObjectsIcon,
+    key: 'objects'
+  },
+  {
+    title: 'Заявки',
+    icon: NoteIcon,
+    key: 'applications'
+  },
+  {
+    title: 'Сотрудники',
+    icon: EmployeeIcon,
+    key: 'employee'
+  },
+  {
+    title: 'Документы',
+    icon: FolderOpenIcon,
+    key: 'documents'
+  },
+  {
+    title: 'Клиенты',
+    icon: PeopleIcon,
+    key: 'clients'
+  },
+  {
+    title: 'Чат',
+    icon: MessagesIcon,
+    key: 'chat'
+  },
+  {
+    title: 'Блокнот',
+    icon: ArchiveBookIcon,
+    key: 'notebook'
+  },
+  {
+    title: 'Воронка',
+    icon: FilterIcon,
+    key: 'funnel'
+  },
+  {
+    title: 'На подпись',
+    icon: EditIcon,
+    key: 'for_signature'
+  },
+  {
+    title: 'Рейтинг',
+    icon: RatingIcon,
+    key: 'rating'
+  }
+];
+
+export const month = [
+  {
+    key: 1,
+    name: 'Январь'
+  },
+  {
+    key: 2,
+    name: 'Февраль'
+  },
+  {
+    key: 3,
+    name: 'Март'
+  },
+  {
+    key: 4,
+    name: 'Апрель'
+  },
+  {
+    key: 5,
+    name: 'Май'
+  },
+  {
+    key: 6,
+    name: 'Июнь'
+  },
+  {
+    key: 7,
+    name: 'Июль'
+  },
+  {
+    key: 8,
+    name: 'Август'
+  },
+  {
+    key: 9,
+    name: 'Сентябрь'
+  },
+  {
+    key: 10,
+    name: 'Октябрь'
+  },
+  {
+    key: 11,
+    name: 'Ноябрь'
+  },
+  {
+    key: 12,
+    name: 'Декабрь'
+  }
+];
+
+export const CalendarType = {
+  MONTHLY: 'month',
+  WEEKLY: 'week'
+};
+
+export const PERMISSIONS = {
+  MAIN: 'main',
+  ACCOUNTING: 'accounting',
+  ANALYTICS: 'analytics',
+  STAFF_REQUESTS: 'staff_requests',
+  USERS: 'users',
+  ISSUES: 'issues',
+  DOCUMENTS: 'documents',
+  OBJECTS: 'objects',
+  NOTEPADS: 'notepads',
+  CHAT: 'chat',
+  SALES_FUNNELS: 'sales_funnels',
+  SIGNATURES: 'signatures',
+  RATING: 'rating',
+  ROLES: 'roles',
+  CLIENTS: 'clients',
+  BUILDINGS: 'buildings'
+};
+
+export const permissionLabels = {
+  main: 'Главная',
+  accounting: 'Бухгалтерия',
+  analytics: 'Аналитика',
+  staff_requests: 'Заявки',
+  users: 'Сотрудники',
+  issues: 'Задачи',
+  documents: 'Документы',
+  objects: 'Объекты',
+  notepads: 'Блокнот',
+  chat: 'Чат',
+  sales_funnels: 'Воронка',
+  signatures: 'На подпись',
+  rating: 'Рейтинг',
+  roles: 'Админ',
+  clients: 'Клиенты',
+  buildings: 'Объекты'
+};
+
+export const extraFunctionPermissions = {
+  [PERMISSIONS.BUILDINGS]: {
+    manage_buildings: 'Бронировать & Продажа',
+    share: 'Только делиться'
+  },
+  [PERMISSIONS.STAFF_REQUESTS]: {
+    manage_issues: 'Управлять вопросами',
+    view_only: 'Только просмотр'
+  },
+  [PERMISSIONS.USERS]: {
+    manage_users: 'Управлять пользователями',
+    view_only: 'Только просмотр'
+  },
+  [PERMISSIONS.DOCUMENTS]: {
+    manage_documents: 'Управлять документами',
+    view_only: 'Только просмотр'
+  },
+  [PERMISSIONS.CLIENTS]: {
+    manage_clients: 'Управлять клиентами',
+    view_only: 'Только просмотр'
+  },
+  [PERMISSIONS.CHAT]: {
+    full_access: 'Полный доступ',
+    view_only: 'Только просмотр'
+  },
+  [PERMISSIONS.SALES_FUNNELS]: {
+    manage_funnels: 'Управлять воронками',
+    view_only: 'Только просмотр'
+  }
+};
+
+export const extraFunctionsList = [
+  PERMISSIONS.BUILDINGS,
+  PERMISSIONS.STAFF_REQUESTS,
+  PERMISSIONS.USERS,
+  PERMISSIONS.DOCUMENTS,
+  PERMISSIONS.CLIENTS,
+  PERMISSIONS.CHAT,
+  PERMISSIONS.SALES_FUNNELS
+];
+
+export const PERMISSIONS_LABEL: { [key: string]: string } = {
+  full_buildings_access: 'Бронировать & Продажа',
+  share_buildings: 'Только делиться',
+  archive_staff_requests: 'Бухгалтер',
+  manage_staff_requests: 'Остальные',
+  manager: 'Менеджер',
+  manage_own_clients_only: 'Только свои клиенты',
+  download_documents: 'Возможность скачать документы',
+  view_documents: 'Только просмотр',
+  download_excel_clients: 'Возможность скачать по Excel',
+  view_clients: 'Только просмотр',
+  send_mailings: 'Отправлять рассылки',
+  view_chat: 'Только чат',
+  view_others_clients: 'Видеть других клиентов',
+  view_sales_funnels: 'Только свои',
+  manage_signatures: 'Бухгалтер'
+};
+
+export const PERMISSIONS_LINKS = {
+  [PERMISSIONS.STAFF_REQUESTS]: '/applications',
+  [PERMISSIONS.USERS]: '/users',
+  [PERMISSIONS.DOCUMENTS]: '/documents',
+  [PERMISSIONS.CLIENTS]: '/clients',
+  [PERMISSIONS.CHAT]: '/chat',
+  [PERMISSIONS.SALES_FUNNELS]: '/funnel',
+  [PERMISSIONS.SIGNATURES]: '/signature',
+  [PERMISSIONS.RATING]: '/rating',
+  [PERMISSIONS.ROLES]: '/admin',
+  [PERMISSIONS.OBJECTS]: '/objects',
+  [PERMISSIONS.NOTEPADS]: '/notebook',
+  [PERMISSIONS.ANALYTICS]: '/analytics',
+  [PERMISSIONS.ACCOUNTING]: '/accounting',
+  [PERMISSIONS.MAIN]: '/main'
+};
 
 export const menuItems = [
   {
-    key: "main",
-    name: "Главная",
+    key: PERMISSIONS.MAIN,
+    name: 'Главная',
     Icon: MainRoleIcon,
+    href: 'main'
   },
   {
-    key: "accounting",
-    name: "Бухгалтерия",
+    key: PERMISSIONS.ACCOUNTING,
+    name: 'Бухгалтерия',
     Icon: DollarSquareIcon,
+    href: 'accounting'
   },
   {
-    key: "analytics",
-    name: "Аналитика",
+    key: PERMISSIONS.ANALYTICS,
+    name: 'Аналитика',
     Icon: PresentationIcon,
+    href: 'analytics'
   },
   {
-    key: "applications",
-    name: "Заявки",
+    key: PERMISSIONS.STAFF_REQUESTS,
+    name: 'Заявки',
     Icon: NoteIcon,
+    href: 'applications'
   },
   {
-    key: "employee",
-    name: "Сотрудники",
+    key: PERMISSIONS.USERS,
+    name: 'Сотрудники',
     Icon: Profile2UserIcon,
+    href: 'users'
   },
   {
-    key: "tasks",
-    name: "Задачи",
+    key: PERMISSIONS.ISSUES,
+    name: 'Задачи',
     Icon: TaskSquareIcon,
+    href: 'applications'
   },
   {
-    key: "/",
-    name: "Общие",
+    key: '/',
+    name: 'Общие',
     Icon: MainIcon,
+    href: '/'
   },
   {
-    key: "journal",
-    name: "Журнал действии",
+    key: 'journal',
+    name: 'Журнал действии',
     Icon: JournalIcon,
+    href: 'journal'
   },
   {
-    key: "admin",
-    name: "Админ",
+    key: 'admin',
+    name: 'Админ',
     Icon: AdminIcon,
     children: [
       {
-        key: "admin/general",
-        name: "Общие",
+        key: 'admin/general',
+        name: 'Общие',
+        href: 'admin/general'
       },
       {
-        key: "admin/employee",
-        name: "Новый Сотрудник",
+        href: 'admin/employee',
+        name: 'Новый Сотрудник'
       },
       {
-        key: "admin/role",
-        name: "Роли",
-      },
-    ],
+        href: 'admin/role',
+        name: 'Роли'
+      }
+    ]
   },
   //   {
   //     key: "dashboard",
@@ -93,284 +345,66 @@ export const menuItems = [
   //     Icon: ContentIcon,
   //   },
   {
-    key: "clients",
-    name: "Клиенты",
+    key: 'clients',
+    href: 'clients',
+    name: 'Клиенты',
     Icon: ClientIcon,
     children: [
       {
-        key: "clients/main",
-        name: "Клиенты 1С",
+        href: 'clients/main',
+        name: 'Клиенты 1С'
       },
       {
-        key: "clients/base",
-        name: "База клиентов",
-      },
-    ],
+        href: 'clients/base',
+        name: 'База клиентов'
+      }
+    ]
   },
   {
-    key: "users",
-    name: "Клиенты",
-    Icon: ClientIcon,
+    href: 'users',
+    name: 'Клиенты',
+    Icon: ClientIcon
   },
   {
-    key: "documents",
-    name: "Документы",
-    Icon: FolderOpenIcon,
+    key: PERMISSIONS.DOCUMENTS,
+    href: 'documents',
+    name: 'Документы',
+    Icon: FolderOpenIcon
   },
   {
-    key: "objects",
-    name: "Объекты",
-    Icon: ObjectsIcon,
+    key: PERMISSIONS.OBJECTS,
+    href: 'objects',
+    name: 'Объекты',
+    Icon: ObjectsIcon
   },
   {
-    key: "notebook",
-    name: "Блокнот",
-    Icon: ArchiveBookIcon,
+    key: PERMISSIONS.NOTEPADS,
+    href: 'notebook',
+    name: 'Блокнот',
+    Icon: ArchiveBookIcon
   },
   {
-    key: "chat",
-    name: "Чат",
-    Icon: MessagesIcon,
+    href: 'chat',
+    key: PERMISSIONS.CHAT,
+    name: 'Чат',
+    Icon: MessagesIcon
   },
   {
-    key: "funnel",
-    name: "Воронка",
-    Icon: FilterIcon,
+    href: 'funnel',
+    key: PERMISSIONS.STAFF_REQUESTS,
+    name: 'Воронка',
+    Icon: FilterIcon
   },
   {
-    key: "signature",
-    name: "На подпись",
-    Icon: EditIcon,
+    key: PERMISSIONS.SIGNATURES,
+    href: 'signature',
+    name: 'На подпись',
+    Icon: EditIcon
   },
   {
-    key: "rating",
-    name: "Рейтинг",
-    Icon: MedalIcon,
-  },
+    href: 'rating',
+    key: PERMISSIONS.RATING,
+    name: 'Рейтинг',
+    Icon: MedalIcon
+  }
 ];
-
-export const roles = [
-  {
-    title: "Главная",
-    icon: MainRoleIcon,
-    key: "main",
-  },
-  {
-    title: "Задачи",
-    icon: DashboardIcon,
-    key: "tasks",
-  },
-  {
-    title: "Бухгалтерия",
-    icon: Accounting,
-    key: "accounting",
-  },
-  {
-    title: "Аналитика",
-    icon: AnalyticsIcon,
-    key: "analytics",
-  },
-  {
-    title: "Объекты",
-    icon: ObjectsIcon,
-    key: "objects",
-  },
-  {
-    title: "Заявки",
-    icon: NoteIcon,
-    key: "applications",
-  },
-  {
-    title: "Сотрудники",
-    icon: EmployeeIcon,
-    key: "employee",
-  },
-  {
-    title: "Документы",
-    icon: FolderOpenIcon,
-    key: "documents",
-  },
-  {
-    title: "Клиенты",
-    icon: PeopleIcon,
-    key: "clients",
-  },
-  {
-    title: "Чат",
-    icon: MessagesIcon,
-    key: "chat",
-  },
-  {
-    title: "Блокнот",
-    icon: ArchiveBookIcon,
-    key: "notebook",
-  },
-  {
-    title: "Воронка",
-    icon: FilterIcon,
-    key: "funnel",
-  },
-  {
-    title: "На подпись",
-    icon: EditIcon,
-    key: "for_signature",
-  },
-  {
-    title: "Рейтинг",
-    icon: RatingIcon,
-    key: "rating",
-  },
-];
-
-export const month = [
-  {
-    key: 1,
-    name: "Январь",
-  },
-  {
-    key: 2,
-    name: "Февраль",
-  },
-  {
-    key: 3,
-    name: "Март",
-  },
-  {
-    key: 4,
-    name: "Апрель",
-  },
-  {
-    key: 5,
-    name: "Май",
-  },
-  {
-    key: 6,
-    name: "Июнь",
-  },
-  {
-    key: 7,
-    name: "Июль",
-  },
-  {
-    key: 8,
-    name: "Август",
-  },
-  {
-    key: 9,
-    name: "Сентябрь",
-  },
-  {
-    key: 10,
-    name: "Октябрь",
-  },
-  {
-    key: 11,
-    name: "Ноябрь",
-  },
-  {
-    key: 12,
-    name: "Декабрь",
-  },
-];
-
-export const CalendarType = {
-  MONTHLY: "month",
-  WEEKLY: "week",
-};
-
-export const PERMISSIONS = {
-  MAIN: "main",
-  ACCOUNTING: "accounting",
-  ANALYTICS: "analytics",
-  STAFF_REQUESTS: "staff_requests",
-  USERS: "users",
-  ISSUES: "issues",
-  DOCUMENTS: "documents",
-  OBJECTS: "objects",
-  NOTEPADS: "notepads",
-  CHAT: "chat",
-  SALES_FUNNELS: "sales_funnels",
-  SIGNATURES: "signatures",
-  RATING: "rating",
-  ROLES: "roles",
-  CLIENTS: "clients",
-  BUILDINGS: "buildings",
-};
-
-export const permissionLabels = {
-  main: "Главная",
-  accounting: "Бухгалтерия",
-  analytics: "Аналитика",
-  staff_requests: "Заявки",
-  users: "Сотрудники",
-  issues: "Задачи",
-  documents: "Документы",
-  objects: "Объекты",
-  notepads: "Блокнот",
-  chat: "Чат",
-  sales_funnels: "Воронка",
-  signatures: "На подпись",
-  rating: "Рейтинг",
-  roles: "Админ",
-  clients: "Клиенты",
-  buildings: "Объекты",
-};
-
-export const extraFunctionPermissions = {
-  [PERMISSIONS.BUILDINGS]: {
-    manage_buildings: "Бронировать & Продажа",
-    share: "Только делиться",
-  },
-  [PERMISSIONS.STAFF_REQUESTS]: {
-    manage_issues: "Управлять вопросами",
-    view_only: "Только просмотр",
-  },
-  [PERMISSIONS.USERS]: {
-    manage_users: "Управлять пользователями",
-    view_only: "Только просмотр",
-  },
-  [PERMISSIONS.DOCUMENTS]: {
-    manage_documents: "Управлять документами",
-    view_only: "Только просмотр",
-  },
-  [PERMISSIONS.CLIENTS]: {
-    manage_clients: "Управлять клиентами",
-    view_only: "Только просмотр",
-  },
-  [PERMISSIONS.CHAT]: {
-    full_access: "Полный доступ",
-    view_only: "Только просмотр",
-  },
-  [PERMISSIONS.SALES_FUNNELS]: {
-    manage_funnels: "Управлять воронками",
-    view_only: "Только просмотр",
-  },
-};
-
-export const extraFunctionsList = [
-  PERMISSIONS.BUILDINGS,
-  PERMISSIONS.STAFF_REQUESTS,
-  PERMISSIONS.USERS,
-  PERMISSIONS.DOCUMENTS,
-  PERMISSIONS.CLIENTS,
-  PERMISSIONS.CHAT,
-  PERMISSIONS.SALES_FUNNELS,
-];
-
-export const PERMISSIONS_LABEL: { [key: string]: string } = {
-  full_buildings_access: "Бронировать & Продажа",
-  share_buildings: "Только делиться",
-  archive_staff_requests: "Бухгалтер",
-  manage_staff_requests: "Остальные",
-  manager: "Менеджер",
-  manage_own_clients_only: "Только свои клиенты",
-  download_documents: "Возможность скачать документы",
-  view_documents: "Только просмотр",
-  download_excel_clients: "Возможность скачать по Excel",
-  view_clients: "Только просмотр",
-  send_mailings: "Отправлять рассылки",
-  view_chat: "Только чат",
-  view_others_clients: "Видеть других клиентов",
-  view_sales_funnels: "Только свои",
-  manage_signatures: "Бухгалтер",
-};
