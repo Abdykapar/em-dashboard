@@ -1,7 +1,9 @@
-import React from "react";
-import Search from "./Search";
-import Notification from "./Notification";
-import { Avatar } from "@mui/material";
+'use client';
+
+import React from 'react';
+import Search from './Search';
+import Notification from './Notification';
+import { Avatar } from '@mui/material';
 
 export default function Header() {
   return (

@@ -21,9 +21,9 @@ export default function BaseInputForm({
   placeholder?: string;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   handleSuffixClick?: () => void;
-  handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   name?: string;
-  value: string;
+  value?: string;
 }) {
   return (
     <Stack

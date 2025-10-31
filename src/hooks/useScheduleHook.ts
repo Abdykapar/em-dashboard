@@ -1,13 +1,13 @@
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setScheduleDate } from "@/store/slices/scheduleSlice";
-import { DaysType } from "@/types/schedule";
-import { CalendarType } from "@/utils/contstants";
-import { useCallback, useMemo } from "react";
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { setScheduleDate } from '@/store/slices/scheduleSlice';
+import { DaysType } from '@/types/schedule';
+import { CalendarType } from '@/utils/contstants';
+import { useCallback, useMemo } from 'react';
 
 export default function useScheduleHook() {
   const today = useAppSelector((state) => state.schedule.scheduleDate);
 
-  console.log("today", today);
+  console.log('today', today);
 
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
   const dispatch = useAppDispatch();
@@ -29,8 +29,7 @@ export default function useScheduleHook() {
     const daysInMonth = lastDay.getDate();
 
     // Calculate total calendar cells needed
-    const totalCells =
-      (firstDayOfWeek === 0 ? 7 : firstDayOfWeek) + daysInMonth;
+    const totalCells = (firstDayOfWeek === 0 ? 7 : firstDayOfWeek) + daysInMonth;
 
     // Return number of complete weeks needed
     return Math.ceil(totalCells / 7);
@@ -44,7 +43,7 @@ export default function useScheduleHook() {
         date: date,
         day: date.getDay(),
         dayNumber: day,
-        isWeekend: date.getDay() === 0,
+        isWeekend: date.getDay() === 0
       });
     }
     return ds;
@@ -65,7 +64,7 @@ export default function useScheduleHook() {
         date: day,
         day: day.getDay(),
         dayNumber: day.getDate(),
-        isWeekend: day.getDay() === 0,
+        isWeekend: day.getDay() === 0
       });
     }
 
@@ -73,18 +72,16 @@ export default function useScheduleHook() {
   }, [today]);
 
   const next = useCallback(() => {
-    if (calendarType === CalendarType.MONTHLY)
-      return dispatch(setScheduleDate(new Date(year, month + 1)));
+    if (calendarType === CalendarType.MONTHLY) return dispatch(setScheduleDate(new Date(year, month + 1)));
     const newDate = new Date(today.setDate(today.getDate() + 7));
     return dispatch(setScheduleDate(newDate));
-  }, [setScheduleDate, dispatch, year, month, calendarType, today]);
+  }, [dispatch, year, month, calendarType, today]);
 
   const prev = useCallback(() => {
-    if (calendarType === CalendarType.MONTHLY)
-      return dispatch(setScheduleDate(new Date(year, month - 1)));
+    if (calendarType === CalendarType.MONTHLY) return dispatch(setScheduleDate(new Date(year, month - 1)));
     const newDate = new Date(today.setDate(today.getDate() - 7));
     return dispatch(setScheduleDate(newDate));
-  }, [setScheduleDate, dispatch, year, month, calendarType, today]);
+  }, [dispatch, year, month, calendarType, today]);
 
   return {
     today,
@@ -94,6 +91,6 @@ export default function useScheduleHook() {
     totalWeeks,
     goNext: next,
     goPrev: prev,
-    thisWeek,
+    thisWeek
   };
 }

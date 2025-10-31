@@ -52,7 +52,13 @@ export default function page() {
         >
           <FormikForm
             schema={schema}
-            init={{}}
+            init={{
+              first_name: "",
+              last_name: "",
+              phone: "",
+              email: "",
+              role: "",
+            }}
             handleSubmit={(...props) => {
               console.log("props", ...props);
               handleSubmit(...props);

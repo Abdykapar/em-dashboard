@@ -11,8 +11,8 @@ import UserRating from '../UserRating';
 import { useRouter } from 'next/navigation';
 import { UserInterface } from '@/services/user.service';
 
-function UserInfo({ data, showRating }: { data: UserInterface; showRating: boolean }) {
-  const { first_name, last_name, role, phone } = data;
+function UserInfo({ data, showRating }: { data?: UserInterface; showRating?: boolean }) {
+  const { first_name, last_name, role, phone } = data ?? {};
   return (
     <Box sx={{ display: 'flex', gap: '40px' }}>
       <img

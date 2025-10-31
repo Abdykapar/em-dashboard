@@ -2,6 +2,7 @@ import PrimaryButton, { GreenButton } from '@/components/elements/buttons/Button
 import InputForm from '@/components/elements/forms/InputForm';
 import CardLayout from '@/components/layouts/CardLayout';
 import { Box, Stack } from '@mui/material';
+import { useFormikContext } from 'formik';
 import React from 'react';
 
 export default function EmailForm() {
@@ -19,7 +20,6 @@ export default function EmailForm() {
           <InputForm label='Почта:' fullWidth name='email' />
           <PrimaryButton label='Отправить' />
         </Box>
-        <InputForm label='Пароль:' fullWidth name='password' />
         <GreenButton type='submit' sx={{ width: '150px' }} label='Сохранить' />
       </Stack>
     </CardLayout>
