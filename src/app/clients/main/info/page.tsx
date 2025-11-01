@@ -1,3 +1,4 @@
+"use client";
 import BackButton from "@/components/elements/buttons/BackButton";
 import MainLayout from "@/components/layouts/MainLayout";
 import ClientCredencialsForm from "@/components/pages/client/ClientCredencialsForm";

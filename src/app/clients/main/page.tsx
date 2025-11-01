@@ -1,3 +1,5 @@
+"use client";
+
 import MainLayout from "@/components/layouts/MainLayout";
 import ClientListForm from "@/components/pages/client/ClientListForm";
 import Auth from "@/utils/Auth";

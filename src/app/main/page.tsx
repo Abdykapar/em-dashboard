@@ -1,3 +1,4 @@
+"use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import MainCards from "@/components/pages/main/MainCards";
 import MainCharts from "@/components/pages/main/MainCharts";

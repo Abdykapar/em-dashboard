@@ -11,10 +11,10 @@ export default function MainLayout({
   contentSx?: object;
 }) {
   return (
-    <div className='main-layout'>
+    <div className="main-layout">
       <Sidebar />
       <Header />
-      <Box sx={contentSx} className='main-layout__content'>
+      <Box sx={contentSx} className="main-layout__content">
         {children}
       </Box>
     </div>

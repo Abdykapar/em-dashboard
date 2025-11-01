@@ -1,3 +1,4 @@
+"use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import ChatForm from "@/components/pages/chat/ChatForm";
 import ChatList from "@/components/pages/chat/ChatList";

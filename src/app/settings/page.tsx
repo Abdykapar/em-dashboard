@@ -1,3 +1,4 @@
+"use client";
 import AccountForm from "@/components/elements/AccountForm";
 import DashboardSettings from "@/components/elements/DashboardSettings";
 import FormikForm from "@/components/elements/forms/FormikForm";

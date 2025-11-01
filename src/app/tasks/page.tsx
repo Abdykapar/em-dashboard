@@ -1,3 +1,4 @@
+"use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import TaskHeader from "@/components/pages/tasks/TaskHeader";
 import TaskSchedule from "@/components/pages/tasks/TaskSchedule";

@@ -1,3 +1,4 @@
+"use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import ApplicationsCards from "@/components/pages/applications/ApplicationsCards";
 import Auth from "@/utils/Auth";

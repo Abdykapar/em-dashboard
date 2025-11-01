@@ -1,3 +1,4 @@
+"use client";
 import BackButton from "@/components/elements/buttons/BackButton";
 import PrimaryButton, {
   TextButton,

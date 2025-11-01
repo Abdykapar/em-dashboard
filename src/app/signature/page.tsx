@@ -1,3 +1,4 @@
+"use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import SignatureContent from "@/components/pages/signature/SignatureContent";
 import Auth from "@/utils/Auth";

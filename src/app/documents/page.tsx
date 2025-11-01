@@ -1,3 +1,4 @@
+"use client";
 import UploadFileForm from "@/components/elements/forms/UploadFileForm";
 import TrashIcon from "@/components/icons/TrashIcon";
 import MainLayout from "@/components/layouts/MainLayout";
