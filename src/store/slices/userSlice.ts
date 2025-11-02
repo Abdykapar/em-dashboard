@@ -1,7 +1,7 @@
-import { LoginUser } from '@/services/auth.service';
-import { Module, ModuleInterface } from '@/services/role.service';
-import { createSlice } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
+import { LoginUser } from "@/services/auth.service";
+import { Module, ModuleInterface } from "@/services/role.service";
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface UserState {
   role: ModuleInterface | null;
@@ -9,14 +9,16 @@ interface UserState {
   currentUser: LoginUser | null;
 }
 
+const user = localStorage.getItem("user");
+
 const initialState: UserState = {
   role: null,
   modules: [],
-  currentUser: null
+  currentUser: user ? JSON.parse(user) : null,
 };
 
 const userSlice = createSlice({
-  name: 'user',
+  name: "user",
   initialState,
   reducers: {
     setUserRole(state, action: PayloadAction<ModuleInterface | null>) {
@@ -27,9 +29,10 @@ const userSlice = createSlice({
     },
     setCurrentUser(state, action: PayloadAction<LoginUser | null>) {
       state.currentUser = action.payload;
-    }
-  }
+    },
+  },
 });
 
-export const { setUserRole, setUserModules, setCurrentUser } = userSlice.actions;
+export const { setUserRole, setUserModules, setCurrentUser } =
+  userSlice.actions;
 export default userSlice.reducer;
