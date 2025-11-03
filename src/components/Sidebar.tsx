@@ -10,9 +10,11 @@ import ChatIcon from './icons/ChatIcon';
 import ProfileIcon from './icons/ProfileIcon';
 import theme from '@/theme';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import usePathHook from '@/hooks/usePathHook';
-import { useAppSelector } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useLocalStorage } from 'usehooks-ts';
+import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 
 function SidebarItem({
   name,
@@ -93,12 +95,25 @@ export default function Sidebar() {
   const modules = useAppSelector((state) => state.user.modules);
   const user = useAppSelector((state) => state.user.currentUser);
 
+  const [, , removeAuth] = useLocalStorage('auth', null);
+  const [, , removeUser] = useLocalStorage('user', null);
+  const dispatch = useAppDispatch();
+  const route = useRouter();
+
   const filteredMenus = useMemo(() => {
     if (user?.is_owner) return menuItems;
     return menuItems.filter((item) => modules.some((module) => module.code_name === item.key));
   }, [modules, user?.is_owner]);
 
-  console.log('modules', modules, filteredMenus);
+  const handleLogout = () => {
+    removeAuth();
+    removeUser();
+    dispatch(setCurrentUser(null));
+    dispatch(setUserModules([]));
+    dispatch(setUserRole(null));
+
+    route.push('/login');
+  };
 
   return (
     <div className='em-sidebar'>
@@ -117,9 +132,9 @@ export default function Sidebar() {
 
       <div className='em-sidebar__footer'>
         <div className='em-sidebar__footer-item'>
-          <Link href='/logout'>
+          <IconButton onClick={handleLogout}>
             <LogoutIcon />
-          </Link>
+          </IconButton>
         </div>
         <div className='em-sidebar__footer-item'>
           <Link href='/settings'>
