@@ -1,5 +1,5 @@
 // app/services/http.ts
-import { ApiError } from "./errors";
+import { ApiError } from './errors';
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/`;
 
@@ -8,7 +8,7 @@ type Init = RequestInit & {
 };
 
 export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
-  let token = "";
+  let token = '';
 
   // auth handling
   if (init.auth !== false) {
@@ -16,38 +16,38 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
       token = init.auth.token;
     } else {
       // Check if we're on server or client side
-      if (typeof window === "undefined") {
+      if (typeof window === 'undefined') {
         // Server side - use Next.js cookies with dynamic import
         try {
-          const { cookies } = await import("next/headers");
+          const { cookies } = await import('next/headers');
           const cookieStore = await cookies();
-          token = cookieStore.get("auth_token")?.value ?? "";
+          token = cookieStore.get('auth_token')?.value ?? '';
         } catch {
           // Fallback if next/headers is not available
-          token = "";
+          token = '';
         }
       } else {
         // Client side - use localStorage
         try {
-          const auth = localStorage.getItem("auth");
-          token = auth ? JSON.parse(auth).token : "";
+          const auth = localStorage.getItem('auth');
+          token = auth ? JSON.parse(auth).token : '';
         } catch {
-          token = "";
+          token = '';
         }
       }
     }
   }
-  const url = path.startsWith("http") ? path : `${API_URL}${path}`;
+  const url = path.startsWith('http') ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);
-  headers.set("Content-Type", "application/json");
+  headers.set('Content-Type', 'application/json');
 
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
 
   const res = await fetch(url, {
     ...init,
     headers,
-    credentials: "include",
+    credentials: 'include'
     // You can pass Next.js caching hints from callers if you want:
     // cache: "no-store", next: { revalidate: 0 }
   });
@@ -60,12 +60,10 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
       /* ignore */
     }
     if (res.status === 401) {
-      // you could also handle a 401 error globally here
-      // e.g. log out the user, redirect to login, etc.
-      console.warn("Unauthorized - perhaps redirect to login?");
-      localStorage.removeItem("auth");
-      localStorage.removeItem("user");
-      window.location.href = "/login";
+      console.log('Unauthorized access detected in apiFetch', res, detail);
+      localStorage.removeItem('auth');
+      localStorage.removeItem('user');
+      window.location.replace('/login');
     } else throw new ApiError(res.status, res.statusText, detail);
   }
 
