@@ -3,12 +3,11 @@
 import { getCurrentUser } from '@/services/auth.service';
 import { getRoleModules } from '@/services/role.service';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
+import { setUserModules, setUserRole } from '@/store/slices/userSlice';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
 import { PERMISSIONS_LINKS } from './contstants';
-import { string } from 'yup';
 
 export default function Auth({ children }: { children: React.ReactNode }) {
   const [auth] = useLocalStorage('auth', { token: '', refresh: '' });
@@ -26,7 +25,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
   }, [auth.token, navigate]);
 
   if (!auth.token) {
-    return navigate.push('/login');
+    navigate.push('/login');
   }
 
   const fetchData = async () => {
