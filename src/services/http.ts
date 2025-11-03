@@ -29,7 +29,7 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
       } else {
         // Client side - use localStorage
         try {
-          const auth = localStorage.getItem('auth');
+          const auth = localStorage?.getItem('auth');
           token = auth ? JSON.parse(auth).token : '';
         } catch {
           token = '';
