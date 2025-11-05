@@ -13,8 +13,28 @@ export interface UserInterface {
   status: string;
 }
 
+export interface ClientInterface extends UserInterface {
+  full_name: string;
+  phone_numbers: [string];
+  manager: string;
+  square_meters: number;
+  monthly_payment: number;
+  total_amount: number;
+  paid_amount: number;
+  completion_date: string;
+  user: string;
+}
+
 export async function usersList(): Promise<RequestResponse<UserInterface>> {
   return apiFetch('accounts/');
+}
+
+export async function clientList(): Promise<RequestResponse<ClientInterface>> {
+  return apiFetch('accounts/clients/');
+}
+
+export async function getClient(id: string): Promise<ClientInterface> {
+  return apiFetch(`accounts/clients/${id}/`);
 }
 
 export async function getUser(id: string): Promise<UserInterface> {

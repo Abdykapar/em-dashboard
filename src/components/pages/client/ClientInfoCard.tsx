@@ -1,28 +1,28 @@
-import RowInfo from "@/components/elements/RowInfo";
-import { BaseTitle } from "@/components/elements/Texts";
-import CardLayout from "@/components/layouts/CardLayout";
-import { Stack } from "@mui/material";
-import React from "react";
+import RowInfo from '@/components/elements/RowInfo';
+import { BaseTitle } from '@/components/elements/Texts';
+import CardLayout from '@/components/layouts/CardLayout';
+import { ClientInterface } from '@/services/user.service';
+import { Stack } from '@mui/material';
+import React from 'react';
 
-const data = [
-  { value1: "ФИО", value2: "Иманалиева A" },
-  { value1: "кв2:", value2: "47кв2м" },
-  { value1: "ID:", value2: "ID021236" },
-  { value1: "мес. оплата:", value2: "+996 777 555 555" },
-  { value1: "Номер:", value2: "68 000" },
-  { value1: "Общая сумма:", value2: "1 500 000" },
-  { value1: "В процентах", value2: "78%" },
-  { value1: "Менеджер:", value2: "Иманалиев Б" },
-  { value1: "Завершение:", value2: "02.08.2025" },
-];
+export default function ClientInfoCard({ data }: { data: ClientInterface | null }) {
+  const infoData = [
+    { value1: 'ФИО', value2: data?.full_name },
+    { value1: 'кв2:', value2: data?.square_meters ? `${data?.square_meters}кв2м` : '' },
+    { value1: 'Номер:', value2: data?.phone_numbers?.join(', ') || '' },
+    { value1: 'мес. оплата:', value2: data?.monthly_payment },
+    { value1: 'Общая сумма:', value2: data?.total_amount },
+    { value1: 'Оплачено:', value2: data?.paid_amount },
+    { value1: 'Менеджер:', value2: data?.manager || '' },
+    { value1: 'Завершение:', value2: data?.completion_date || '' }
+  ];
 
-export default function ClientInfoCard() {
   return (
     <CardLayout>
       <Stack spacing={2}>
         <BaseTitle>Информация</BaseTitle>
 
-        <RowInfo data={data} />
+        <RowInfo data={infoData} />
       </Stack>
     </CardLayout>
   );

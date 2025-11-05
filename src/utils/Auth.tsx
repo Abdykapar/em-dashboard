@@ -16,18 +16,6 @@ export default function Auth({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = useAppSelector((state) => state.user.currentUser);
 
-  useEffect(() => {
-    if (!auth.token && typeof window !== 'undefined') {
-      navigate.push('/login');
-    } else {
-      fetchData();
-    }
-  }, [auth.token, navigate]);
-
-  if (!auth.token) {
-    navigate.push('/login');
-  }
-
   const fetchData = async () => {
     let currentUser = user;
     if (!user) {
@@ -41,10 +29,22 @@ export default function Auth({ children }: { children: React.ReactNode }) {
 
     const firstModule = role.modules[0];
 
-    if (!Object.values((v: string) => pathname.startsWith(v)) && PERMISSIONS_LINKS[firstModule.code_name]) {
+    if (firstModule && PERMISSIONS_LINKS[firstModule.code_name] && !pathname.startsWith(PERMISSIONS_LINKS[firstModule.code_name])) {
       navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
   };
+
+  useEffect(() => {
+    if (!auth.token && typeof window !== 'undefined') {
+      navigate.push('/login');
+    } else if (auth.token) {
+      fetchData();
+    }
+  }, [auth.token, navigate]);
+
+  if (!auth.token) {
+    return null;
+  }
 
   return <>{children}</>;
 }
