@@ -17,6 +17,7 @@ import { getRoleModules } from '@/services/role.service';
 import { PERMISSIONS_LINKS } from '@/utils/contstants';
 import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 import { useAppDispatch } from '@/store/hooks';
+import { enqueueSnackbar } from 'notistack';
 
 const schema = yup.object({
   email: yup.string().email('Invalid email format').required('Email is required'),
@@ -58,7 +59,12 @@ export default function LoginForm() {
         }
       })
       .catch((error) => {
-        console.error('Login failed:', error);
+        console.log('Login error:', error);
+        const errorMessage = error.detail ? Object.values(error.detail).flat().join(' ') : 'Login failed';
+        enqueueSnackbar(errorMessage, {
+          variant: 'error',
+          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        });
       });
   };
   return (

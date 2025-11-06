@@ -74,6 +74,11 @@ ul {
   line-height: 100%;
   font-weight: 400;
   text-transform: none;
+
+  &:disabled {
+    filter: opacity(0.7);
+    cursor: not-allowed;
+  }
 }
 
 .primary-btn {

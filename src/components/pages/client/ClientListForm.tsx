@@ -1,36 +1,46 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { Box, Chip, Stack } from '@mui/material';
-import React, { useCallback } from 'react';
+import { Box, Stack } from '@mui/material';
+import React, { useCallback, useMemo } from 'react';
 import PrimaryButton, { TextButton } from '@/components/elements/buttons/Buttons';
-import Table from '@/components/elements/table/Table';
 import CardLayout from '@/components/layouts/CardLayout';
 import SearchIcon from '@/components/icons/SearchIcon';
 import { useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
+import { useClientsList } from '@/hooks/service/useClientsList';
+import DefaultTable from '@/components/elements/table/DefaultTable';
 
 const columns = [
-  { key: 'name', title: 'ФИО' },
-  { key: 'p', title: 'Номер' },
-  { key: 'd', title: 'Клиент' },
-  { key: 'n', title: 'Логин' },
-  { key: 's', title: 'Статус' }
-];
-const rows = [
-  {
-    name: 'Иманалиева А',
-    p: '+996 777 555 555',
-    d: 'Ана де Армас',
-    n: '+996 555 555 555',
-    s: <Chip label='Просрочено +4' color='error' size='small' />
-  }
+  { key: 'manager', title: 'Менеджер' },
+  { key: 'phone', title: 'Номер' },
+  { key: 'client', title: 'Клиент' },
+  { key: 'email', title: 'Логин' },
+  { key: 'status', title: 'Статус' }
 ];
 
 export default function ClientListForm() {
   const router = useRouter();
-  const handleClick = useCallback(() => {
-    router.push(`/clients/main/info`);
-  }, [router]);
+  const { data } = useClientsList();
+
+  const rows = useMemo(() => {
+    return data.map((item) => ({
+      manager: item?.manager,
+      phone: item.phone_numbers?.join(', '),
+      client: item.full_name,
+      email: item.email,
+      id: item.id
+      // status: <Chip label={item.status} color={item.status === 'active' ? 'success' : 'default'} size='small' />
+    }));
+  }, [data]);
+
+  const handleClick = useCallback(
+    (r: any) => {
+      router.push(`/clients/main/${r.id}`);
+    },
+    [router]
+  );
+
   return (
     <CardLayout>
       <Stack spacing={4}>
@@ -51,7 +61,7 @@ export default function ClientListForm() {
           <BaseInputForm placeholder='Кого ищите?' Icon={SearchIcon} />
         </Box>
 
-        <Table columns={columns} rows={rows} handleClick={handleClick} />
+        <DefaultTable columns={columns} rows={rows} handleClick={handleClick} />
       </Stack>
     </CardLayout>
   );

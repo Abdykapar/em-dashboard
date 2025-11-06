@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode } from 'react';
 
 export interface DefaultTableColumnType {
   title: string;
@@ -12,11 +12,11 @@ export interface DefaultTableRowType {
 export default function DefaultTable({
   columns,
   rows,
-  handleClick,
+  handleClick
 }: {
   columns: DefaultTableColumnType[];
   rows: DefaultTableRowType[];
-  handleClick?: (event: React.MouseEvent<HTMLTableRowElement>) => void;
+  handleClick?: (r: DefaultTableRowType) => void;
 }) {
   return (
     <table className='default-table'>
@@ -29,9 +29,9 @@ export default function DefaultTable({
       </thead>
       <tbody>
         {rows.map((r, index) => (
-          <tr key={index} onClick={handleClick}>
+          <tr key={index} onClick={() => handleClick && handleClick(r)}>
             {columns.map((c) => (
-              <td key={r.name + " cells " + r[c.key]}>{r[c.key]}</td>
+              <td key={r.name + ' cells ' + r[c.key]}>{r[c.key]}</td>
             ))}
           </tr>
         ))}

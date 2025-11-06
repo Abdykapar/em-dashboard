@@ -1,30 +1,27 @@
 import PrimaryButton, { RedButton } from '@/components/elements/buttons/Buttons';
-import FormikForm from '@/components/elements/forms/FormikForm';
-import InputForm from '@/components/elements/forms/InputForm';
+import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { BaseTitle } from '@/components/elements/Texts';
 import CopyIcon from '@/components/icons/CopyIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { Box, Stack } from '@mui/material';
 import React from 'react';
 
-export default function ClientCredencialsForm() {
+export default function ClientCredencialsForm({ email }: { email?: string }) {
   return (
     <CardLayout>
-      <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
-        <Stack spacing={2}>
-          <BaseTitle>Аккаунт</BaseTitle>
-          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '1rem' }}>
-            <InputForm label='Логин:' SuffixIcon={CopyIcon} />
-            <PrimaryButton label='Сгенерировать' />
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '1rem' }}>
-            <InputForm label='Пароль:' inputProps={{ type: 'password' }} SuffixIcon={CopyIcon} />
-            <PrimaryButton label='Сгенерировать' />
-          </Box>
+      <Stack spacing={2}>
+        <BaseTitle>Аккаунт</BaseTitle>
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '1rem', flex: 1 }}>
+          <BaseInputForm fullWidth label='Логин:' SuffixIcon={CopyIcon} value={email} />
+          <PrimaryButton disabled={email} label='Сгенерировать' />
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '1rem' }}>
+          <BaseInputForm fullWidth label='Пароль:' inputProps={{ type: 'password' }} SuffixIcon={CopyIcon} />
+          <PrimaryButton label='Сгенерировать' />
+        </Box>
 
-          <RedButton label='Деактивировать' sx={{ maxWidth: '150px' }} />
-        </Stack>
-      </FormikForm>
+        <RedButton label='Деактивировать' sx={{ maxWidth: '150px' }} />
+      </Stack>
     </CardLayout>
   );
 }
