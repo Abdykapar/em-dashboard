@@ -3,7 +3,7 @@
 import { Box, IconButton } from '@mui/material';
 import React, { ElementType, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
-import { menuItems } from '@/utils/contstants';
+import { menuItems, OWNER_LINKS } from '@/utils/contstants';
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ChatIcon from './icons/ChatIcon';
@@ -101,7 +101,7 @@ export default function Sidebar() {
   const route = useRouter();
 
   const filteredMenus = useMemo(() => {
-    if (user?.is_owner) return menuItems;
+    if (user?.is_owner) return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
     return menuItems.filter((item) => modules.some((module) => module.code_name === item.key));
   }, [modules, user?.is_owner]);
 
@@ -125,8 +125,14 @@ export default function Sidebar() {
       </div>
 
       <div className='em-sidebar__menu'>
-        {filteredMenus.map(({ name, Icon, href, key, children }) => (
-          <SidebarItem key={href} name={name} href={href ?? key} Icon={Icon} childItems={children ?? []} />
+        {filteredMenus.map(({ name, Icon, href, key, children }, index) => (
+          <SidebarItem
+            key={`${href}` + index}
+            name={name}
+            href={`${href ?? key}`}
+            Icon={Icon}
+            childItems={children ?? []}
+          />
         ))}
       </div>
 

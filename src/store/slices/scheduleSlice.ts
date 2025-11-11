@@ -4,12 +4,12 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface ScheduleState {
-  scheduleDate: Date;
+  scheduleDate: string;
   calendarType: CalendarTypeType;
 }
 
 const initialState = {
-  scheduleDate: new Date(),
+  scheduleDate: new Date().toISOString(),
   calendarType: CalendarType.MONTHLY,
 } satisfies ScheduleState as ScheduleState;
 
@@ -18,7 +18,7 @@ const scheduleSlice = createSlice({
   initialState,
   reducers: {
     setScheduleDate(state, action: PayloadAction<Date>) {
-      state.scheduleDate = action.payload;
+      state.scheduleDate = action.payload.toISOString();
     },
     setCalendarType(state, action: PayloadAction<CalendarTypeType>) {
       state.calendarType = action.payload;

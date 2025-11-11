@@ -5,18 +5,17 @@ import { CalendarType } from '@/utils/contstants';
 import { useCallback, useMemo } from 'react';
 
 export default function useScheduleHook() {
-  const today = useAppSelector((state) => state.schedule.scheduleDate);
-
-  console.log('today', today);
+  const todayString = useAppSelector((state) => state.schedule.scheduleDate);
+  const today = useMemo(() => new Date(todayString), [todayString]);
 
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
   const dispatch = useAppDispatch();
   const year = useMemo(() => today.getFullYear(), [today]);
   const month = useMemo(() => today.getMonth(), [today]);
   // First day of the month
-  const firstDay = useMemo(() => new Date(year, month, 1), [today]);
+  const firstDay = useMemo(() => new Date(year, month, 1), [month, year]);
   // Last day of the month
-  const lastDay = useMemo(() => new Date(year, month + 1, 0), [today]);
+  const lastDay = useMemo(() => new Date(year, month + 1, 0), [month, year]);
 
   // Get total days in month
   const daysInMonth = useMemo(() => lastDay.getDate(), [lastDay]);
@@ -73,13 +72,15 @@ export default function useScheduleHook() {
 
   const next = useCallback(() => {
     if (calendarType === CalendarType.MONTHLY) return dispatch(setScheduleDate(new Date(year, month + 1)));
-    const newDate = new Date(today.setDate(today.getDate() + 7));
+    const newDate = new Date(today);
+    newDate.setDate(newDate.getDate() + 7);
     return dispatch(setScheduleDate(newDate));
   }, [dispatch, year, month, calendarType, today]);
 
   const prev = useCallback(() => {
     if (calendarType === CalendarType.MONTHLY) return dispatch(setScheduleDate(new Date(year, month - 1)));
-    const newDate = new Date(today.setDate(today.getDate() - 7));
+    const newDate = new Date(today);
+    newDate.setDate(newDate.getDate() - 7);
     return dispatch(setScheduleDate(newDate));
   }, [dispatch, year, month, calendarType, today]);
 
