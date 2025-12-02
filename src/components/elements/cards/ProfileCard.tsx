@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { Box, IconButton, Stack } from '@mui/material';
@@ -16,6 +17,7 @@ function UserInfo({ data, showRating }: { data?: UserInterface; showRating?: boo
   return (
     <Box sx={{ display: 'flex', gap: '40px' }}>
       <img
+        alt=''
         className='profile-card__avatar'
         src='https://media.istockphoto.com/id/1682296067/photo/happy-studio-portrait-or-professional-man-real-estate-agent-or-asian-businessman-smile-for.jpg?s=612x612&w=0&k=20&c=9zbG2-9fl741fbTWw5fNgcEEe4ll-JegrGlQQ6m54rg='
       />
@@ -89,7 +91,7 @@ export default function ProfileCard({ data }: { data: UserInterface }) {
   );
 }
 
-export function ProfileModalCard({ close }: { close: () => void }) {
+export function ProfileModalCard({ data, close }: { data: any; close: () => void }) {
   return (
     <div className='profile-card'>
       <Box
@@ -99,7 +101,7 @@ export function ProfileModalCard({ close }: { close: () => void }) {
           justifyContent: 'space-between'
         }}
       >
-        <UserInfo showRating />
+        <UserInfo data={data} showRating />
         <IconButton onClick={close} sx={{ mt: '-10px' }}>
           <CloseSquare />
         </IconButton>
