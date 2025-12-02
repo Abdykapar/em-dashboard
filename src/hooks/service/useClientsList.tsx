@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 
 export function useClientsList() {
   const [data, setData] = useState<ClientInterface[] | []>([]);
+  const [count, setCount] = useState<number>(0);
 
   const getData = () => {
     clientList().then((res) => {
       setData(res.results);
+      setCount(res.count);
     });
   };
 
@@ -14,5 +16,5 @@ export function useClientsList() {
     getData();
   }, []);
 
-  return { data, fetch: getData };
+  return { data, fetch: getData, count };
 }

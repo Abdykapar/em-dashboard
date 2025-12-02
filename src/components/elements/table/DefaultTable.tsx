@@ -29,7 +29,11 @@ export default function DefaultTable({
       </thead>
       <tbody>
         {rows.map((r, index) => (
-          <tr key={index} onClick={() => handleClick && handleClick(r)}>
+          <tr
+            key={index}
+            onClick={() => handleClick && handleClick(r)}
+            style={{ cursor: handleClick ? 'pointer' : 'default' }}
+          >
             {columns.map((c) => (
               <td key={r.name + ' cells ' + r[c.key]}>{r[c.key]}</td>
             ))}

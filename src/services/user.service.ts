@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // write here auth services like login, logout, register, etc.
 import { RequestResponse } from '@/types';
 import { apiFetch } from './http';
@@ -23,6 +24,7 @@ export interface ClientInterface extends UserInterface {
   paid_amount: number;
   completion_date: string;
   user: string;
+  payment_schedules: any[];
 }
 
 export async function usersList(): Promise<RequestResponse<UserInterface>> {
@@ -39,4 +41,8 @@ export async function getClient(id: string): Promise<ClientInterface> {
 
 export async function getUser(id: string): Promise<UserInterface> {
   return apiFetch(`accounts/${id}/`);
+}
+
+export async function paymentSchedule(): Promise<UserInterface> {
+  return apiFetch(`accounts/payment-schedule/`);
 }

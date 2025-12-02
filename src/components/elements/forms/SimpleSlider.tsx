@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import { Box, Slider, Stack } from "@mui/material";
-import React from "react";
-import { BaseText2 } from "../Texts";
+import { Box, Slider, Stack } from '@mui/material';
+import React from 'react';
+import { BaseText2 } from '../Texts';
 
 const styles = {
-  ".MuiSlider-markLabel": {
-    top: "-15px",
-    color: "text.primary",
+  '.MuiSlider-markLabel': {
+    top: '-15px',
+    color: 'text.primary'
   },
-  ".MuiSlider-track": {
-    backgroundColor: "#A3F1B7",
-    borderColor: "#A3F1B7",
+  '.MuiSlider-track': {
+    backgroundColor: '#A3F1B7',
+    borderColor: '#A3F1B7'
   },
-  ".MuiSlider-rail": {
-    backgroundColor: "#EEEFF2",
+  '.MuiSlider-rail': {
+    backgroundColor: '#EEEFF2'
   },
-  ".MuiSlider-mark": {
-    backgroundColor: "inherit",
+  '.MuiSlider-mark': {
+    backgroundColor: 'inherit'
   },
-  ".MuiSlider-thumb": {
-    backgroundColor: "#2BA81D",
+  '.MuiSlider-thumb': {
+    backgroundColor: '#2BA81D'
   },
-  height: "8px",
+  height: '8px'
 };
 
 function valuetext(value: number) {
@@ -36,7 +36,7 @@ export default function SimpleSlider({
   lastMark,
   midTrack,
   disabled,
-  handleClick,
+  handleClick
 }: {
   min?: number;
   max?: number;
@@ -47,21 +47,21 @@ export default function SimpleSlider({
   handleClick?: () => void;
 }) {
   return (
-    <Stack onClick={handleClick}>
+    <Stack onClick={handleClick} sx={{ cursor: handleClick ? 'pointer' : 'default' }}>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          position: "relative",
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          position: 'relative'
         }}
       >
         <BaseText2>{firstMark}</BaseText2>
         <BaseText2
           sxStyle={{
             left: midTrack?.position,
-            position: "absolute",
-            transform: "translateX(-50%)",
+            position: 'absolute',
+            transform: 'translateX(-50%)'
           }}
         >
           {midTrack?.label}
