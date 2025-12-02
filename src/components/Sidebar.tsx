@@ -143,15 +143,15 @@ export default function Sidebar() {
           </IconButton>
         </div>
         <div className='em-sidebar__footer-item'>
-          <Link href='/settings'>
+          <IconButton onClick={() => route.push('/settings')}>
             <SettingsIcon
               color={isActive('settings') ? theme.palette.text.secondary : theme.palette.grey[100]}
             />
-          </Link>
+          </IconButton>
         </div>
-        <div className='em-sidebar__footer-item'>
+        {/* <div className='em-sidebar__footer-item'>
           <ChatIcon />
-        </div>
+        </div> */}
         <div className='em-sidebar__footer-item'>
           <ProfileIcon />
         </div>

@@ -45,29 +45,29 @@ export default function Header() {
           <Notification />
         </li>
         <li className='em-header__menu-item'>
-          <IconButton
+          {/* <IconButton
             size='large'
             aria-label='account of current user'
             aria-controls='menu-appbar'
             aria-haspopup='true'
             onClick={handleMenu}
             color='inherit'
-          >
+          > */}
             <Avatar>A</Avatar>
-          </IconButton>
-          <Menu
+          {/* </IconButton> */}
+          {/* <Menu
             id='menu-appbar'
             anchorEl={anchorEl}
             keepMounted
             open={Boolean(anchorEl)}
             onClose={handleClose}
-          >
+          > */}
             {/* <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem 0.7rem', gap: '0.5rem' }}> */}
-            <MenuItem onClick={handleLogout}>
+            {/* <MenuItem onClick={handleLogout}>
               <BaseText sxStyle={{ p: '0.5rem' }}>Log out</BaseText>
-            </MenuItem>
+            </MenuItem> */}
             {/* </Box> */}
-          </Menu>
+          {/* </Menu> */}
         </li>
       </ul>
     </div>
