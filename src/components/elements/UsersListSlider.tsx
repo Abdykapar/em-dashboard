@@ -16,12 +16,13 @@ export default function UsersListSlider({
         data?.map((user, index) => (
           <SimpleSlider
             key={index}
+            value={user.paid_amount_percentage}
             handleClick={() => handleClick(user)}
             firstMark={user.full_name}
             lastMark={`${user.total_amount} 100%`}
             midTrack={{
-              label: '450 000 40%',
-              position: '40%'
+              label: `${user.sum_of_amount_expense} ${user.paid_amount_percentage}%`,
+              position: user.paid_amount_percentage
             }}
             disabled
           />

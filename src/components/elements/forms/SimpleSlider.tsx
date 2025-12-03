@@ -25,13 +25,10 @@ const styles = {
   height: '8px'
 };
 
-function valuetext(value: number) {
-  return `${value}%`;
-}
-
 export default function SimpleSlider({
   min = 0,
   max = 100,
+  value,
   firstMark,
   lastMark,
   midTrack,
@@ -40,9 +37,10 @@ export default function SimpleSlider({
 }: {
   min?: number;
   max?: number;
+  value: number;
   firstMark?: string | number;
   lastMark?: string | number;
-  midTrack?: { label: string; position: string };
+  midTrack?: { label: string; position: number };
   disabled?: boolean;
   handleClick?: () => void;
 }) {
@@ -59,9 +57,10 @@ export default function SimpleSlider({
         <BaseText2>{firstMark}</BaseText2>
         <BaseText2
           sxStyle={{
-            left: midTrack?.position,
+            left: Math.min(Math.max(midTrack?.position ?? 0, 1), 85) + '%',
             position: 'absolute',
-            transform: 'translateX(-50%)'
+            transform: 'translateX(-50%)',
+            top: (midTrack?.position ?? 0) < 25 ? '-15px' : '0'
           }}
         >
           {midTrack?.label}
@@ -71,9 +70,8 @@ export default function SimpleSlider({
       <Slider
         min={min}
         max={max}
-        defaultValue={40}
+        value={value}
         aria-label='Default'
-        getAriaValueText={valuetext}
         valueLabelDisplay='auto'
         sx={styles}
         disabled={disabled}

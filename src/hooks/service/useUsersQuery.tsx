@@ -11,7 +11,7 @@ export function useUsersQuery() {
 
   const getData = () => {
     setIsLoading(true);
-    usersList()
+    usersList({ exclude_clients: true })
       .then((res) => {
         setData(res.results);
       })

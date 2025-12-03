@@ -47,11 +47,11 @@
   &__button {
     position: relative;
 
-    &::after {
-      content: "";
+    &.unread::after {
+      content: '';
       position: absolute;
-      top: -5px;
-      right: -2px;
+      top: 4px;
+      right: 4px;
       width: 8px;
       height: 8px;
       background-color: var(--mui-palette-error-main);

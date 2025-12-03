@@ -3,6 +3,7 @@
 import { RequestResponse } from '@/types';
 import { apiFetch } from './http';
 import { RoleInterface } from './role.service';
+import { ObjectToQueryString } from '@/utils/helpers';
 
 export interface UserInterface {
   id: string;
@@ -27,8 +28,8 @@ export interface ClientInterface extends UserInterface {
   payment_schedules: any[];
 }
 
-export async function usersList(): Promise<RequestResponse<UserInterface>> {
-  return apiFetch('accounts/');
+export async function usersList(params?: object): Promise<RequestResponse<UserInterface>> {
+  return apiFetch(`accounts/${params ? ObjectToQueryString(params) : ''}`);
 }
 
 export async function clientList(): Promise<RequestResponse<ClientInterface>> {
