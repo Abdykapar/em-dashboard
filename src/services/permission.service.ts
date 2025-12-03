@@ -1,9 +1,11 @@
-import { apiFetch } from "./http";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { apiFetch } from './http';
 
 export interface Permission {
   id: string;
   name: string;
   codename: string;
+  value: boolean;
 }
 
 export interface PermissionResponse {
@@ -18,5 +20,5 @@ export interface PermissionInterface {
 }
 
 export async function getPermissions(): Promise<PermissionResponse> {
-  return apiFetch<PermissionResponse>("accounts/permissions/");
+  return apiFetch<PermissionResponse>('accounts/permissions/');
 }

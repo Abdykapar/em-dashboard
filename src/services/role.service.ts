@@ -7,6 +7,18 @@ export interface RoleInterface {
   name?: string;
   permissions: Permission[];
 }
+
+interface ModulePermission {
+  some: Permission[];
+  full: Permission;
+}
+
+export interface UserModule {
+  id: string;
+  name: string;
+  code_name: string;
+  permissions: ModulePermission;
+}
 export interface Module {
   id: string;
   name: string;
@@ -15,7 +27,7 @@ export interface Module {
 export interface ModuleInterface {
   id: string;
   name: string;
-  modules: Module[];
+  modules: UserModule[];
 }
 
 export async function getList(): Promise<RequestResponse<RoleInterface>> {

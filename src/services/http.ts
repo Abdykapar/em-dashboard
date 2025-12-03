@@ -40,7 +40,7 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
   const url = path.startsWith('http') ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json');
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
   if (token) headers.set('Authorization', `Bearer ${token}`);
 

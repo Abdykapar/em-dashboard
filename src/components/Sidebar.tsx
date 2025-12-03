@@ -6,7 +6,6 @@ import ArrowLeft from './icons/ArrowLeft';
 import { menuItems, OWNER_LINKS } from '@/utils/contstants';
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
-import ChatIcon from './icons/ChatIcon';
 import ProfileIcon from './icons/ProfileIcon';
 import theme from '@/theme';
 import Link from 'next/link';
@@ -14,7 +13,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import usePathHook from '@/hooks/usePathHook';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLocalStorage } from 'usehooks-ts';
-import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
+import { selectSelectedModules, setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 
 function SidebarItem({
   name,
@@ -92,8 +91,8 @@ function SidebarItem({
 
 export default function Sidebar() {
   const { isActive } = usePathHook();
-  const modules = useAppSelector((state) => state.user.modules);
   const user = useAppSelector((state) => state.user.currentUser);
+  const selectedModules = useAppSelector(selectSelectedModules);
 
   const [, , removeAuth] = useLocalStorage('auth', null);
   const [, , removeUser] = useLocalStorage('user', null);
@@ -102,8 +101,8 @@ export default function Sidebar() {
 
   const filteredMenus = useMemo(() => {
     if (user?.is_owner) return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
-    return menuItems.filter((item) => modules.some((module) => module.code_name === item.key));
-  }, [modules, user?.is_owner]);
+    return menuItems.filter((item) => selectedModules.some((module) => module.code_name === item.key));
+  }, [selectedModules, user?.is_owner]);
 
   const handleLogout = () => {
     removeAuth();

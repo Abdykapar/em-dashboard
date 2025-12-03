@@ -159,7 +159,7 @@ export const PERMISSIONS = {
   USERS: 'users',
   ISSUES: 'issues',
   DOCUMENTS: 'documents',
-  OBJECTS: 'objects',
+  OBJECTS: 'buildings',
   NOTEPADS: 'notepads',
   CHAT: 'chat',
   SALES_FUNNELS: 'sales_funnels',
@@ -171,7 +171,9 @@ export const PERMISSIONS = {
   BUILDINGS: 'buildings',
   GENERAL: 'general',
   EMPLOYEE: 'employee',
-  SETTINGS: 'settings'
+  SETTINGS: 'settings',
+  JOURNAL: 'logs',
+  ADMIN_CLIENTS: 'admin_clients'
 };
 
 export const permissionLabels = {
@@ -190,7 +192,9 @@ export const permissionLabels = {
   rating: 'Рейтинг',
   roles: 'Админ',
   clients: 'Клиенты',
-  buildings: 'Объекты'
+  buildings: 'Объекты',
+  admin_clients: 'Админ Клиенты',
+  logs: 'Журнал действий'
 };
 
 export const extraFunctionPermissions = {
@@ -257,6 +261,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.EMPLOYEE]: '/employee',
   [PERMISSIONS.DOCUMENTS]: '/documents',
   [PERMISSIONS.CLIENTS]: '/clients',
+  [PERMISSIONS.ADMIN_CLIENTS]: '/clients',
   [PERMISSIONS.OWNER_CLIENTS]: '/users',
   [PERMISSIONS.CHAT]: '/chat',
   [PERMISSIONS.SALES_FUNNELS]: '/funnel',
@@ -270,7 +275,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.MAIN]: '/main',
   [PERMISSIONS.GENERAL]: '/general',
   [PERMISSIONS.SETTINGS]: '/settings',
-  [PERMISSIONS.ROLES]: '/admin'
+  [PERMISSIONS.JOURNAL]: '/journal'
 };
 
 export const menuItems = [
@@ -317,13 +322,13 @@ export const menuItems = [
     href: '/'
   },
   {
-    key: 'journal',
+    key: 'logs',
     name: 'Журнал действии',
     Icon: JournalIcon,
     href: 'journal'
   },
   {
-    key: 'admin',
+    key: 'roles',
     name: 'Админ',
     Icon: AdminIcon,
     href: 'admin',
@@ -354,7 +359,7 @@ export const menuItems = [
   //     Icon: ContentIcon,
   //   },
   {
-    key: 'clients',
+    key: 'admin_clients',
     href: 'clients',
     name: 'Клиенты',
     Icon: ClientIcon,
@@ -435,6 +440,6 @@ export const OWNER_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.RATING],
   PERMISSIONS_LINKS[PERMISSIONS.GENERAL],
   PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS],
-  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS],
-  '/admin/employee'
+  PERMISSIONS_LINKS[PERMISSIONS.ROLES],
+  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS]
 ];

@@ -37,15 +37,22 @@ export default function Auth({ children }: { children: React.ReactNode }) {
     const role = await getRoleModules(currentUser?.role?.id ?? '');
 
     dispatch(setUserRole(role));
+
+    const selectedModules = role.modules.filter((module) => {
+      const allPermissions = [module.permissions.full, ...module.permissions.some];
+      return allPermissions.some((permission) => permission.value);
+    });
+
     dispatch(setUserModules(role.modules));
 
-    const firstModule = role.modules[0];
+    const firstModule = selectedModules[0];
 
-    if (
-      firstModule &&
-      PERMISSIONS_LINKS[firstModule.code_name] &&
-      !pathname.startsWith(PERMISSIONS_LINKS[firstModule.code_name])
-    ) {
+    const validPath = selectedModules.some((module) => {
+      const link = PERMISSIONS_LINKS[module.code_name];
+      return pathname.startsWith(link);
+    });
+
+    if (!validPath) {
       navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
   }, [dispatch, navigate, pathname, user]);

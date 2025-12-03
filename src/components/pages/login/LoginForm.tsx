@@ -49,7 +49,12 @@ export default function LoginForm() {
           const role = await getRoleModules(user.role.id);
 
           dispatch(setUserRole(role));
-          dispatch(setUserModules(role.modules));
+
+          const selectedModules = role.modules.filter((module) => {
+            const allPermissions = [module.permissions.full, ...module.permissions.some];
+            return allPermissions.some((permission) => permission.value);
+          });
+          dispatch(setUserModules(selectedModules));
 
           const firstModule = role.modules[0];
 
