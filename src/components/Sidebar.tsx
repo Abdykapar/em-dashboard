@@ -3,7 +3,7 @@
 import { Box, IconButton } from '@mui/material';
 import React, { ElementType, useCallback, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
-import { menuItems, OWNER_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
+import { ADMIN_LINKS, menuItems, OWNER_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ProfileIcon from './icons/ProfileIcon';
@@ -99,22 +99,19 @@ export default function Sidebar() {
   const dispatch = useAppDispatch();
   const route = useRouter();
 
-  console.log('selectedModules', selectedModules);
-
   const validPath = useCallback(
     (path: string) =>
       selectedModules.some((module) => {
-        const link = PERMISSIONS_LINKS[module.code_name];
-        console.log('path, link', path, link);
-        return link.includes(path);
+        return path === module.code_name;
       }),
     [selectedModules]
   );
 
   const filteredMenus = useMemo(() => {
     if (user?.is_owner) return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
-    return menuItems.filter((item) => validPath(item.href));
-  }, [user?.is_owner, validPath]);
+    else if (user?.is_administrator) return menuItems.filter((item) => ADMIN_LINKS.includes(`/${item.href}`));
+    return menuItems.filter((item) => validPath(item.key));
+  }, [user?.is_administrator, user?.is_owner, validPath]);
 
   const handleLogout = () => {
     removeAuth();

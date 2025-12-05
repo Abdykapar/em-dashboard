@@ -12,6 +12,7 @@ export interface LoginUser {
   last_name: string;
   is_owner: boolean;
   role: RoleInterface;
+  is_administrator: boolean;
 }
 
 export interface CreateUser {

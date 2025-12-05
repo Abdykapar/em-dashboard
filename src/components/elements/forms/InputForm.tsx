@@ -100,7 +100,7 @@ export default function InputForm({
           name={name}
         />
       </Box>
-      {errors[name || ''] && <CustomErrorMessage message={errors[name ?? '']} />}
+      {errors?.[name || ''] && <CustomErrorMessage message={errors[name ?? '']} />}
     </Stack>
   );
 }

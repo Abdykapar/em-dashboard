@@ -1,4 +1,5 @@
 // app/services/http.ts
+import { NOT_NEEDED_TOKEN_LINKS } from '@/utils/contstants';
 import { ApiError } from './errors';
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/`;
@@ -15,15 +16,12 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
     if (init.auth?.token) {
       token = init.auth.token;
     } else {
-      // Check if we're on server or client side
       if (typeof window === 'undefined') {
-        // Server side - use Next.js cookies with dynamic import
         try {
           const { cookies } = await import('next/headers');
           const cookieStore = await cookies();
           token = cookieStore.get('auth_token')?.value ?? '';
         } catch {
-          // Fallback if next/headers is not available
           token = '';
         }
       } else {
@@ -42,14 +40,15 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
-  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const pathname = window.location.pathname;
+
+  if (token && !NOT_NEEDED_TOKEN_LINKS.some((l) => pathname.startsWith(l)))
+    headers.set('Authorization', `Bearer ${token}`);
 
   const res = await fetch(url, {
     ...init,
     headers,
     credentials: 'include'
-    // You can pass Next.js caching hints from callers if you want:
-    // cache: "no-store", next: { revalidate: 0 }
   });
 
   if (!res.ok) {

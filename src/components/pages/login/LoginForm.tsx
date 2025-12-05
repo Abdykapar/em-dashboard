@@ -14,7 +14,7 @@ import { useLocalStorage } from 'usehooks-ts';
 import { useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { getRoleModules } from '@/services/role.service';
-import { PERMISSIONS_LINKS } from '@/utils/contstants';
+import { ADMIN_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
 import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 import { useAppDispatch } from '@/store/hooks';
 import { enqueueSnackbar } from 'notistack';
@@ -45,6 +45,8 @@ export default function LoginForm() {
 
         if (user.is_owner) {
           navigate.push('/');
+        } else if (user.is_administrator) {
+          navigate.push(ADMIN_LINKS[0]);
         } else {
           const role = await getRoleModules(user.role.id);
 
