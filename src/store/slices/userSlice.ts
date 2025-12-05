@@ -3,7 +3,7 @@
 
 import { LoginUser } from '@/services/auth.service';
 import { ModuleInterface, UserModule } from '@/services/role.service';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSelector, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '..';
 
@@ -37,13 +37,16 @@ const userSlice = createSlice({
   }
 });
 
-export const selectSelectedModules = (state: RootState): UserModule[] =>
-  state.user.modules.filter((module) => {
-    // guard permissions shape in case some is undefined
-    const some = Array.isArray(module.permissions.some) ? module.permissions.some : [];
-    const allPermissions = [module.permissions.full, ...some];
+export const selectUserModules = (state: RootState) => state.user.modules;
+
+export const selectSelectedModules = createSelector([selectUserModules], (modules): UserModule[] => {
+  if (!Array.isArray(modules)) return [];
+  return modules.filter((module) => {
+    const some = Array.isArray(module.permissions?.some) ? module.permissions.some : [];
+    const allPermissions = [module.permissions?.full, ...some];
     return allPermissions.some((permission) => Boolean(permission?.value));
   });
+});
 
 export const { setUserRole, setUserModules, setCurrentUser } = userSlice.actions;
 export default userSlice.reducer;

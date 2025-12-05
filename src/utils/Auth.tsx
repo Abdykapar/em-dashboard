@@ -3,7 +3,7 @@
 import { getCurrentUser } from '@/services/auth.service';
 import { getRoleModules } from '@/services/role.service';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { setUserModules, setUserRole } from '@/store/slices/userSlice';
+import { selectSelectedModules, setUserModules, setUserRole } from '@/store/slices/userSlice';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
@@ -16,6 +16,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const user = useAppSelector((state) => state.user.currentUser);
+  const selectedModules = useAppSelector(selectSelectedModules);
 
   useEffect(() => {
     setMounted(true);
@@ -34,18 +35,22 @@ export default function Auth({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const role = await getRoleModules(currentUser?.role?.id ?? '');
+    let firstModule = selectedModules[0];
 
-    dispatch(setUserRole(role));
+    if (selectedModules.length === 0) {
+      const role = await getRoleModules(currentUser?.role?.id ?? '');
 
-    const selectedModules = role.modules.filter((module) => {
-      const allPermissions = [module.permissions.full, ...module.permissions.some];
-      return allPermissions.some((permission) => permission.value);
-    });
+      dispatch(setUserRole(role));
 
-    dispatch(setUserModules(role.modules));
+      const selectedModules = role.modules.filter((module) => {
+        const allPermissions = [module.permissions.full, ...module.permissions.some];
+        return allPermissions.some((permission) => permission.value);
+      });
 
-    const firstModule = selectedModules[0];
+      dispatch(setUserModules(role.modules));
+
+      firstModule = selectedModules[0];
+    }
 
     const validPath = selectedModules.some((module) => {
       const link = PERMISSIONS_LINKS[module.code_name];
@@ -55,7 +60,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
     if (!validPath) {
       navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
-  }, [dispatch, navigate, pathname, user]);
+  }, [dispatch, navigate, pathname, selectedModules, user]);
 
   useEffect(() => {
     if (mounted) {

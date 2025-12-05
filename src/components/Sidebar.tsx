@@ -1,9 +1,9 @@
 'use client';
 
 import { Box, IconButton } from '@mui/material';
-import React, { ElementType, useMemo } from 'react';
+import React, { ElementType, useCallback, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
-import { menuItems, OWNER_LINKS } from '@/utils/contstants';
+import { menuItems, OWNER_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ProfileIcon from './icons/ProfileIcon';
@@ -99,10 +99,22 @@ export default function Sidebar() {
   const dispatch = useAppDispatch();
   const route = useRouter();
 
+  console.log('selectedModules', selectedModules);
+
+  const validPath = useCallback(
+    (path: string) =>
+      selectedModules.some((module) => {
+        const link = PERMISSIONS_LINKS[module.code_name];
+        console.log('path, link', path, link);
+        return link.includes(path);
+      }),
+    [selectedModules]
+  );
+
   const filteredMenus = useMemo(() => {
     if (user?.is_owner) return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
-    return menuItems.filter((item) => selectedModules.some((module) => module.code_name === item.key));
-  }, [selectedModules, user?.is_owner]);
+    return menuItems.filter((item) => validPath(item.href));
+  }, [user?.is_owner, validPath]);
 
   const handleLogout = () => {
     removeAuth();

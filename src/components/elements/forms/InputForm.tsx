@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Box, Stack } from "@mui/material";
-import React, { useMemo } from "react";
-import BaseText from "../Texts";
-import { useFormikContext } from "formik";
+import { Box, Stack } from '@mui/material';
+import React, { useMemo } from 'react';
+import BaseText from '../Texts';
+import { useFormikContext } from 'formik';
+import CustomErrorMessage from './CustomErrorMessage';
 
 export default function InputForm({
   label,
@@ -13,7 +14,7 @@ export default function InputForm({
   inputProps,
   handleSuffixClick,
   handleChange,
-  name,
+  name
 }: {
   label?: string;
   fullWidth?: boolean;
@@ -26,35 +27,35 @@ export default function InputForm({
   name?: string;
 }) {
   const data = useFormikContext<Record<string, any>>();
-  const { setFieldValue, values } = data ?? {};
+  const { setFieldValue, values, errors } = data ?? {};
 
   const fieldValue = useMemo(() => {
     if (name) {
-      return values?.[name] ?? "";
+      return values?.[name] ?? '';
     }
-    return "";
+    return '';
   }, [name, values]);
 
   return (
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? "100%" : "max-content",
+        width: fullWidth ? '100%' : 'max-content'
       }}
     >
       {label && <BaseText>{label}</BaseText>}
-      <Box sx={{ position: "relative" }}>
+      <Box sx={{ position: 'relative' }}>
         {Icon && (
           <Box
             sx={{
-              position: "absolute",
-              top: "50%",
-              left: "10px",
-              transform: "translateY(-50%)",
-              pointerEvents: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              position: 'absolute',
+              top: '50%',
+              left: '10px',
+              transform: 'translateY(-50%)',
+              pointerEvents: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
           >
             <Icon />
@@ -63,14 +64,14 @@ export default function InputForm({
         {SuffixIcon && (
           <Box
             sx={{
-              position: "absolute",
-              top: "50%",
-              right: "10px",
-              transform: "translateY(-50%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
+              position: 'absolute',
+              top: '50%',
+              right: '10px',
+              transform: 'translateY(-50%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer'
             }}
             onClick={handleSuffixClick}
           >
@@ -78,14 +79,14 @@ export default function InputForm({
           </Box>
         )}
         <input
-          className="input-form"
+          className='input-form'
           placeholder={placeholder}
           {...inputProps}
           style={{
             ...inputProps?.style,
-            paddingLeft: Icon ? "3rem" : "1rem",
-            paddingRight: SuffixIcon ? "3rem" : "1rem",
-            width: fullWidth ? "100%" : "auto",
+            paddingLeft: Icon ? '3rem' : '1rem',
+            paddingRight: SuffixIcon ? '3rem' : '1rem',
+            width: fullWidth ? '100%' : 'auto'
           }}
           value={fieldValue}
           onChange={(event) => {
@@ -99,7 +100,7 @@ export default function InputForm({
           name={name}
         />
       </Box>
-      {/* <ErrorMessage name={name} /> */}
+      {errors[name || ''] && <CustomErrorMessage message={errors[name ?? '']} />}
     </Stack>
   );
 }

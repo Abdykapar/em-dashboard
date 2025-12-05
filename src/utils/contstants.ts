@@ -275,7 +275,8 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.MAIN]: '/main',
   [PERMISSIONS.GENERAL]: '/general',
   [PERMISSIONS.SETTINGS]: '/settings',
-  [PERMISSIONS.JOURNAL]: '/journal'
+  [PERMISSIONS.JOURNAL]: '/journal',
+  [PERMISSIONS.ISSUES]: '/tasks'
 };
 
 export const menuItems = [
@@ -322,7 +323,7 @@ export const menuItems = [
     href: '/'
   },
   {
-    key: 'logs',
+    key: PERMISSIONS.JOURNAL,
     name: 'Журнал действии',
     Icon: JournalIcon,
     href: 'journal'
