@@ -3,7 +3,7 @@
 import { Box, IconButton } from '@mui/material';
 import React, { ElementType, useCallback, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
-import { ADMIN_LINKS, menuItems, OWNER_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
+import { ADMIN_LINKS, menuItems, OWNER_LINKS } from '@/utils/contstants';
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ProfileIcon from './icons/ProfileIcon';
