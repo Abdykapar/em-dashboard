@@ -160,11 +160,13 @@ export default function Sidebar() {
         {/* <div className='em-sidebar__footer-item'>
           <ChatIcon />
         </div> */}
-        <div className='em-sidebar__footer-item'>
-          <IconButton onClick={() => route.push('/admin/employee')}>
-            <ProfileIcon />
-          </IconButton>
-        </div>
+        {user?.is_owner && (
+          <div className='em-sidebar__footer-item'>
+            <IconButton onClick={() => route.push('/admin/employee')}>
+              <ProfileIcon />
+            </IconButton>
+          </div>
+        )}
       </div>
     </div>
   );
