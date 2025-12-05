@@ -21,8 +21,8 @@ export default function FormikForm({
       validationSchema={schema}
       onSubmit={handleSubmit}
     >
-      {({ handleSubmit: _handleSubmit }) => {
-        // console.log(errors);
+      {({ handleSubmit: _handleSubmit, errors }) => {
+        console.log(errors);
         return <Form onSubmit={_handleSubmit}>{children}</Form>;
       }}
     </Formik>

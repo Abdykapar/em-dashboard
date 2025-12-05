@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import FormikErrorMessage from "@/components/elements/forms/FormikErrorMessage";
 import FormikForm from "@/components/elements/forms/FormikForm";
 import MainLayout from "@/components/layouts/MainLayout";
 import EmailForm from "@/components/pages/admin/EmailForm";
@@ -69,6 +70,8 @@ export default function page() {
               <RoleForm />
               <EmailForm />
             </Stack>
+
+            <FormikErrorMessage />
           </FormikForm>
         </Box>
       </MainLayout>
