@@ -1,6 +1,7 @@
-import React, { ReactNode } from "react";
-import BasePagination from "../BasePagination";
-import { PaginationProps } from "@mui/material";
+import React, { ReactNode } from 'react';
+import BasePagination from '../BasePagination';
+import { PaginationProps } from '@mui/material';
+import TableSkeleton from '../skeletons/TableSkeleton';
 
 export interface DefaultTableColumnType {
   title: string;
@@ -16,7 +17,9 @@ export default function DefaultTable({
   rows,
   paginationProps,
   handleClick,
+  isLoading
 }: {
+  isLoading?: boolean;
   columns: DefaultTableColumnType[];
   rows: DefaultTableRowType[];
   paginationProps?: PaginationProps;
@@ -24,32 +27,33 @@ export default function DefaultTable({
 }) {
   return (
     <>
-      <table className="default-table">
-        <thead>
-          <tr>
-            {columns.map((i: DefaultTableColumnType) => (
-              <th key={i.title}>{i.title}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, index) => (
-            <tr
-              key={index}
-              onClick={() => handleClick && handleClick(r)}
-              style={{ cursor: handleClick ? "pointer" : "default" }}
-            >
-              {columns.map((c) => (
-                <td key={r.name + " cells " + r[c.key]}>{r[c.key]}</td>
+      {isLoading ? (
+        <TableSkeleton />
+      ) : (
+        <table className='default-table'>
+          <thead>
+            <tr>
+              {columns.map((i: DefaultTableColumnType) => (
+                <th key={i.title}>{i.title}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {paginationProps?.count && paginationProps?.count > 10 ? (
-        <BasePagination {...paginationProps} />
-      ) : null}
+          </thead>
+          <tbody>
+            {rows.map((r, index) => (
+              <tr
+                key={index}
+                onClick={() => handleClick && handleClick(r)}
+                style={{ cursor: handleClick ? 'pointer' : 'default' }}
+              >
+                {columns.map((c, i) => (
+                  <td key={r.name + ' cells ' + i}>{r[c.key]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {paginationProps?.count ? <BasePagination {...paginationProps} /> : null}
     </>
   );
 }

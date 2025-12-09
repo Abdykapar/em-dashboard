@@ -12,7 +12,6 @@ import CardLayout from '@/components/layouts/CardLayout';
 import { PAYMENT_STATUSES } from '@/utils/contstants';
 import { Box, Chip, PaginationProps, Stack } from '@mui/material';
 import React, { useMemo } from 'react';
-import TableSkeleton from './skeletons/TableSkeleton';
 
 export default function UsersList({
   handleClick,
@@ -84,17 +83,13 @@ export default function UsersList({
           <DollarSignIcon />
           <BaseText>Оплата Клиентов</BaseText>
         </Box>
-
-        {isLoading ? (
-          <TableSkeleton />
-        ) : (
-          <DefaultTable
-            rows={rows}
-            columns={columns}
-            handleClick={handleClick}
-            paginationProps={paginationProps}
-          />
-        )}
+        <DefaultTable
+          rows={rows}
+          columns={columns}
+          handleClick={handleClick}
+          isLoading={isLoading}
+          paginationProps={paginationProps}
+        />
       </Stack>
     </CardLayout>
   );

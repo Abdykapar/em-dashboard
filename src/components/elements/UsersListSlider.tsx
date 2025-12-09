@@ -1,14 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Stack } from '@mui/material';
+import { PaginationProps, Stack } from '@mui/material';
 import React from 'react';
 import SimpleSlider from './forms/SimpleSlider';
+import BasePagination from './BasePagination';
 
 export default function UsersListSlider({
   handleClick,
-  data
+  data,
+  paginationProps
 }: {
   handleClick: (user: any) => void;
   data: any[];
+  paginationProps: PaginationProps;
 }) {
   return (
     <Stack spacing={2}>
@@ -27,6 +30,8 @@ export default function UsersListSlider({
             disabled
           />
         ))}
+
+      <BasePagination {...paginationProps} />
     </Stack>
   );
 }

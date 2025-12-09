@@ -4,41 +4,52 @@
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import Tabs, { Tab } from '@/components/elements/Tabs';
 import { Box } from '@mui/material';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import debounce from 'lodash.debounce';
 
 export default function AccountingTabs({
   tabs,
   setSelectedTab,
   selectedTab,
-  fetch
+  fetch,
+  setSearch
 }: {
   fetch: (data: any) => void;
   tabs: Tab[];
   selectedTab: Tab;
   setSelectedTab: (tab: Tab) => void;
+  setSearch: (s: string) => void;
 }) {
-  const debouncedSearch = useMemo(
-    () =>
-      debounce((value: string) => {
-        console.log('Search:', value);
+  const fetchRef = useRef(fetch);
+  const statusRef = useRef(selectedTab.value);
 
-        fetch({ status: selectedTab.value, search: value });
-      }, 500),
-    []
+  useEffect(() => {
+    fetchRef.current = fetch;
+  }, [fetch]);
+
+  useEffect(() => {
+    statusRef.current = selectedTab.value;
+  }, [selectedTab.value]);
+
+  // create debounced fn once
+  const debouncedRef = useRef(
+    debounce((value: string) => {
+      fetchRef.current?.({ status: statusRef.current, search: value });
+    }, 500)
   );
 
   useEffect(() => {
     return () => {
-      debouncedSearch.cancel();
+      debouncedRef.current.cancel();
     };
-  }, [debouncedSearch]);
+  }, []);
 
   const handleSearch = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      debouncedSearch(e.target.value);
+      setSearch(e.target.value);
+      debouncedRef.current(e.target.value);
     },
-    [debouncedSearch]
+    [setSearch]
   );
 
   return (

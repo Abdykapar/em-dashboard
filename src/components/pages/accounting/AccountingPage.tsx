@@ -2,7 +2,7 @@
 import FormikForm from '@/components/elements/forms/FormikForm';
 import MainLayout from '@/components/layouts/MainLayout';
 import { Stack } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AccountingCards from './AccountingCards';
 import AccountingTabs from './AccountingTabs';
 import AccountingUsersList from './AccountingUsersList';
@@ -14,12 +14,14 @@ const tabs = [
   { name: 'Просроченные', value: PAYMENT_STATUSES.OVERDUE },
   { name: 'Оплачено', value: PAYMENT_STATUSES.PAID },
   { name: 'Частично', value: PAYMENT_STATUSES.PARTIAL },
-  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT }
+  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT },
+  { name: 'Не оплачено', value: PAYMENT_STATUSES.UNPAID }
 ];
 
 export default function AccountingPage() {
   const [selectedTab, setSelectedTab] = useState<Tab>(tabs[0]);
-  const { data, fetch, isLoading, count } = useClientsList(false);
+  const { data, fetch, isLoading, count, currentPage } = useClientsList(false);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     fetch({ status: PAYMENT_STATUSES.OVERDUE });
@@ -28,14 +30,22 @@ export default function AccountingPage() {
   const handleStatusChange = useCallback(
     (tab: Tab) => {
       setSelectedTab(tab);
-      fetch({ status: tab.value });
+      fetch({ status: tab.value, search });
     },
-    [fetch]
+    [fetch, search]
   );
 
-  const handlePagination = useCallback((e: any, page: number) => {
-    fetch({ page: page - 1 });
-  }, []);
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({ page: page - 1, search, status: selectedTab.value });
+    },
+    [fetch, search, selectedTab.value]
+  );
+
+  const paginationProps = useMemo(
+    () => ({ count: Math.ceil(count / 10), onChange: handlePagination, page: currentPage }),
+    [count, handlePagination, currentPage]
+  );
 
   return (
     <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
@@ -47,15 +57,9 @@ export default function AccountingPage() {
             tabs={tabs}
             setSelectedTab={handleStatusChange}
             fetch={fetch}
+            setSearch={setSearch}
           />
-          <AccountingUsersList
-            paginationProps={{
-              count: Math.ceil(count / 10),
-              onChange: handlePagination
-            }}
-            isLoading={isLoading}
-            data={data}
-          />
+          <AccountingUsersList paginationProps={paginationProps} isLoading={isLoading} data={data} />
         </Stack>
       </MainLayout>
     </FormikForm>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import DefaultTable, {
@@ -10,10 +11,10 @@ import { NotificationIconV2 } from '@/components/icons/NotificationIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { useClientsList } from '@/hooks/service/useClientsList';
 import { Box, Chip, Stack } from '@mui/material';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 export default function MainUsersList() {
-  const { data } = useClientsList();
+  const { data, count, isLoading, fetch } = useClientsList();
   const today = new Date();
   const columns: DefaultTableColumnType[] = [
     { key: 'name', title: 'ФИО' },
@@ -47,6 +48,13 @@ export default function MainUsersList() {
       )
     }));
   }, [data]);
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({ page: page - 1 });
+    },
+    [fetch]
+  );
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -65,7 +73,12 @@ export default function MainUsersList() {
           <BaseText>{today.toLocaleDateString()}</BaseText>
         </Box>
 
-        <DefaultTable rows={rows} columns={columns} />
+        <DefaultTable
+          rows={rows}
+          columns={columns}
+          isLoading={isLoading}
+          paginationProps={{ count: Math.ceil(count / 10), onChange: handlePagination }}
+        />
       </Stack>
     </CardLayout>
   );
