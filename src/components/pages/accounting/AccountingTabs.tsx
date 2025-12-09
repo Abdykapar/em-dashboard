@@ -13,7 +13,7 @@ export default function AccountingTabs({
   selectedTab,
   fetch,
 }: {
-  fetch: (status: string, search?: string) => void;
+  fetch: (data: any) => void;
   tabs: Tab[];
   selectedTab: Tab;
   setSelectedTab: (tab: Tab) => void;
@@ -23,7 +23,7 @@ export default function AccountingTabs({
       debounce((value: string) => {
         console.log("Search:", value);
 
-        fetch(selectedTab.value, value);
+        fetch({ status: selectedTab.value, search: value });
       }, 500),
     []
   );

@@ -9,7 +9,7 @@ import DollarSignIcon from "@/components/icons/DollarSignIcon";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { PAYMENT_STATUSES } from "@/utils/contstants";
-import { Box, Chip, Stack } from "@mui/material";
+import { Box, Chip, PaginationProps, Stack } from "@mui/material";
 import React, { useMemo } from "react";
 import TableSkeleton from "./skeletons/TableSkeleton";
 
@@ -17,8 +17,10 @@ export default function UsersList({
   handleClick,
   data,
   isLoading,
+  paginationProps,
 }: {
   data: any[];
+  paginationProps?: PaginationProps;
   isLoading: boolean;
   handleClick?: (r: DefaultTableRowType) => void;
 }) {
@@ -99,6 +101,7 @@ export default function UsersList({
             rows={rows}
             columns={columns}
             handleClick={handleClick}
+            paginationProps={paginationProps}
           />
         )}
       </Stack>

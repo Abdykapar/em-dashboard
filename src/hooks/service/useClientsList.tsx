@@ -6,10 +6,21 @@ export function useClientsList(init = true) {
   const [count, setCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const getData = (status?: string, search?: string) => {
+  const getData = (params?: {
+    status?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) => {
+    const { status, search, page = 0, pageSize = 10 } = params ?? {};
     setIsLoading(true);
     setData([]);
-    clientList({ payment_status: status, limit: 10, search })
+    clientList({
+      payment_status: status,
+      limit: 10,
+      search,
+      offset: page * pageSize,
+    })
       .then((res) => {
         setData(res.results);
         setCount(res.count);

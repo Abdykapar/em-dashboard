@@ -18,19 +18,23 @@ const tabs = [
 
 export default function AccountingPage() {
   const [selectedTab, setSelectedTab] = useState<Tab>(tabs[0]);
-  const { data, fetch, isLoading } = useClientsList(false);
+  const { data, fetch, isLoading, count } = useClientsList(false);
 
   useEffect(() => {
-    fetch(PAYMENT_STATUSES.OVERDUE);
+    fetch({ status: PAYMENT_STATUSES.OVERDUE });
   }, []);
 
   const handleStatusChange = useCallback(
     (tab: Tab) => {
       setSelectedTab(tab);
-      fetch(tab.value);
+      fetch({ status: tab.value });
     },
     [fetch]
   );
+
+  const handlePagination = useCallback((e: any, page: number) => {
+    fetch({ page: page - 1 });
+  }, []);
 
   return (
     <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
@@ -43,7 +47,14 @@ export default function AccountingPage() {
             setSelectedTab={handleStatusChange}
             fetch={fetch}
           />
-          <AccountingUsersList isLoading={isLoading} data={data} />
+          <AccountingUsersList
+            paginationProps={{
+              count: Math.ceil(count / 10),
+              onChange: handlePagination,
+            }}
+            isLoading={isLoading}
+            data={data}
+          />
         </Stack>
       </MainLayout>
     </FormikForm>

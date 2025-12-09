@@ -6,13 +6,16 @@ import React, { useCallback, useEffect, useState } from "react";
 import UserInfoModal from "@/components/elements/UserInfoModal";
 import { useClientsList } from "@/hooks/service/useClientsList";
 import { Tab } from "@/components/elements/Tabs";
+import { PaginationProps } from "@mui/material";
 
 export default function AccountingUsersList({
   isLoading,
   data,
+  paginationProps,
 }: {
   isLoading: boolean;
   data: any[];
+  paginationProps: PaginationProps;
 }) {
   const [open, setOpen] = useState(false);
   const [client, setClient] = useState<any>(null);
@@ -24,7 +27,12 @@ export default function AccountingUsersList({
 
   return (
     <>
-      <UsersList handleClick={handleClick} data={data} isLoading={isLoading} />
+      <UsersList
+        paginationProps={paginationProps}
+        handleClick={handleClick}
+        data={data}
+        isLoading={isLoading}
+      />
       <UserInfoModal openModal={open} setOpenModal={setOpen} data={client} />
     </>
   );
