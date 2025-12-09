@@ -1,4 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode } from "react";
+import BasePagination from "../BasePagination";
+import { PaginationProps } from "@mui/material";
 
 export interface DefaultTableColumnType {
   title: string;
@@ -12,34 +14,42 @@ export interface DefaultTableRowType {
 export default function DefaultTable({
   columns,
   rows,
-  handleClick
+  paginationProps,
+  handleClick,
 }: {
   columns: DefaultTableColumnType[];
   rows: DefaultTableRowType[];
+  paginationProps?: PaginationProps;
   handleClick?: (r: DefaultTableRowType) => void;
 }) {
   return (
-    <table className='default-table'>
-      <thead>
-        <tr>
-          {columns.map((i: DefaultTableColumnType) => (
-            <th key={i.title}>{i.title}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, index) => (
-          <tr
-            key={index}
-            onClick={() => handleClick && handleClick(r)}
-            style={{ cursor: handleClick ? 'pointer' : 'default' }}
-          >
-            {columns.map((c) => (
-              <td key={r.name + ' cells ' + r[c.key]}>{r[c.key]}</td>
+    <>
+      <table className="default-table">
+        <thead>
+          <tr>
+            {columns.map((i: DefaultTableColumnType) => (
+              <th key={i.title}>{i.title}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r, index) => (
+            <tr
+              key={index}
+              onClick={() => handleClick && handleClick(r)}
+              style={{ cursor: handleClick ? "pointer" : "default" }}
+            >
+              {columns.map((c) => (
+                <td key={r.name + " cells " + r[c.key]}>{r[c.key]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {paginationProps?.count && paginationProps?.count > 10 ? (
+        <BasePagination {...paginationProps} />
+      ) : null}
+    </>
   );
 }
