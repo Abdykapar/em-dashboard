@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseText, { BaseTitle } from '@/components/elements/Texts';
 import CardLayout from '@/components/layouts/CardLayout';
@@ -48,7 +49,7 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
   );
 }
 
-export default function PaymentScheduleCard() {
+export default function PaymentScheduleCard({ data }: { data: any }) {
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -62,7 +63,7 @@ export default function PaymentScheduleCard() {
           <BaseTitle>График оплаты</BaseTitle>
           <BaseText>08/13</BaseText>
         </Box>
-        <PaymentScheduleTable />
+        <PaymentScheduleTable paymentSchedule={data} />
       </Stack>
     </CardLayout>
   );

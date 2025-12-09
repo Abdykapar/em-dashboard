@@ -27,7 +27,7 @@ export default function ClientInfoPage() {
         <ClientCredencialsForm email={user?.email} />
       </Stack>
 
-      <PaymentScheduleCard />
+      <PaymentScheduleCard data={data?.payment_schedules} />
     </Box>
   );
 }
