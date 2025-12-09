@@ -1,20 +1,25 @@
-import { ClientInterface, clientList } from '@/services/user.service';
-import { useEffect, useState } from 'react';
+import { ClientInterface, clientList } from "@/services/user.service";
+import { useEffect, useState } from "react";
 
-export function useClientsList() {
+export function useClientsList(init = true) {
   const [data, setData] = useState<ClientInterface[] | []>([]);
   const [count, setCount] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const getData = () => {
-    clientList().then((res) => {
-      setData(res.results);
-      setCount(res.count);
-    });
+  const getData = (status?: string, search?: string) => {
+    setIsLoading(true);
+    setData([]);
+    clientList({ payment_status: status, limit: 10, search })
+      .then((res) => {
+        setData(res.results);
+        setCount(res.count);
+      })
+      .finally(() => setIsLoading(false));
   };
 
   useEffect(() => {
-    getData();
+    if (init) getData();
   }, []);
 
-  return { data, fetch: getData, count };
+  return { data, fetch: getData, count, isLoading };
 }

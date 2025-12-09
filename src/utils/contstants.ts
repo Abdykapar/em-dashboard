@@ -455,3 +455,26 @@ export const ADMIN_LINKS = [
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = ["/user/setup-password/"];
+
+export const PAYMENT_STATUSES = {
+  PAID: "paid",
+  PARTIAL: "partial",
+  OVERDUE: "overdue",
+  OVERPAYMENT: "overpay",
+  UNPAID: "unpaid",
+};
+
+export const PAYMENT_STATUS_LABELS: { [key: string]: string } = {
+  [PAYMENT_STATUSES.PAID]: "Оплачено",
+  [PAYMENT_STATUSES.PARTIAL]: "Частично",
+  [PAYMENT_STATUSES.OVERDUE]: "Просрочено",
+  [PAYMENT_STATUSES.OVERPAYMENT]: "Переплата",
+  [PAYMENT_STATUSES.UNPAID]: "Не оплачено",
+};
+
+export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
+  [PAYMENT_STATUSES.PAID]: "success",
+  [PAYMENT_STATUSES.PARTIAL]: "warning",
+  [PAYMENT_STATUSES.OVERDUE]: "error",
+  [PAYMENT_STATUSES.OVERPAYMENT]: "info",
+};

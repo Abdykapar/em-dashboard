@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // write here auth services like login, logout, register, etc.
-import { RequestResponse } from '@/types';
-import { apiFetch } from './http';
-import { RoleInterface } from './role.service';
-import { ObjectToQueryString } from '@/utils/helpers';
+import { RequestResponse } from "@/types";
+import { apiFetch } from "./http";
+import { RoleInterface } from "./role.service";
+import { ObjectToQueryString } from "@/utils/helpers";
 
 export interface UserInterface {
   id: string;
@@ -26,14 +26,22 @@ export interface ClientInterface extends UserInterface {
   completion_date: string;
   user: string;
   payment_schedules: any[];
+  payment_status: string;
+  overdue_status_count: number;
 }
 
-export async function usersList(params?: object): Promise<RequestResponse<UserInterface>> {
-  return apiFetch(`accounts/${params ? ObjectToQueryString(params) : ''}`);
+export async function usersList(
+  params?: object
+): Promise<RequestResponse<UserInterface>> {
+  return apiFetch(`accounts/${params ? ObjectToQueryString(params) : ""}`);
 }
 
-export async function clientList(): Promise<RequestResponse<ClientInterface>> {
-  return apiFetch('accounts/clients/');
+export async function clientList(
+  params: object
+): Promise<RequestResponse<ClientInterface>> {
+  return apiFetch(
+    `accounts/clients/${params ? ObjectToQueryString(params) : ""}`
+  );
 }
 
 export async function getClient(id: string): Promise<ClientInterface> {
