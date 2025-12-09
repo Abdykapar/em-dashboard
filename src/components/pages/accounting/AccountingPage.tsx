@@ -1,19 +1,20 @@
-import FormikForm from "@/components/elements/forms/FormikForm";
-import MainLayout from "@/components/layouts/MainLayout";
-import { Stack } from "@mui/material";
-import React, { useCallback, useEffect, useState } from "react";
-import AccountingCards from "./AccountingCards";
-import AccountingTabs from "./AccountingTabs";
-import AccountingUsersList from "./AccountingUsersList";
-import { Tab } from "@/components/elements/Tabs";
-import { PAYMENT_STATUSES } from "@/utils/contstants";
-import { useClientsList } from "@/hooks/service/useClientsList";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import FormikForm from '@/components/elements/forms/FormikForm';
+import MainLayout from '@/components/layouts/MainLayout';
+import { Stack } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import AccountingCards from './AccountingCards';
+import AccountingTabs from './AccountingTabs';
+import AccountingUsersList from './AccountingUsersList';
+import { Tab } from '@/components/elements/Tabs';
+import { PAYMENT_STATUSES } from '@/utils/contstants';
+import { useClientsList } from '@/hooks/service/useClientsList';
 
 const tabs = [
-  { name: "Просроченные", value: PAYMENT_STATUSES.OVERDUE },
-  { name: "Оплачено", value: PAYMENT_STATUSES.PAID },
-  { name: "Частично", value: PAYMENT_STATUSES.PARTIAL },
-  { name: "Переплата", value: PAYMENT_STATUSES.OVERPAYMENT },
+  { name: 'Просроченные', value: PAYMENT_STATUSES.OVERDUE },
+  { name: 'Оплачено', value: PAYMENT_STATUSES.PAID },
+  { name: 'Частично', value: PAYMENT_STATUSES.PARTIAL },
+  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT }
 ];
 
 export default function AccountingPage() {
@@ -50,7 +51,7 @@ export default function AccountingPage() {
           <AccountingUsersList
             paginationProps={{
               count: Math.ceil(count / 10),
-              onChange: handlePagination,
+              onChange: handlePagination
             }}
             isLoading={isLoading}
             data={data}
