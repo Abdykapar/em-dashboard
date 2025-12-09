@@ -1,6 +1,5 @@
-import { UserInterface, usersList } from "@/services/user.service";
-import { useEffect, useState } from "react";
-import { boolean, number } from "yup";
+import { UserInterface, usersList } from '@/services/user.service';
+import { useEffect, useState } from 'react';
 
 export function useUsersQuery() {
   const [data, setData] = useState<UserInterface[]>([]);
@@ -11,11 +10,7 @@ export function useUsersQuery() {
     getData();
   }, []);
 
-  const getData = (params?: {
-    exclude_clients?: boolean;
-    page?: number;
-    pageSize?: number;
-  }) => {
+  const getData = (params?: { exclude_clients?: boolean; page?: number; pageSize?: number }) => {
     const { exclude_clients = true, page = 0, pageSize = 10 } = params ?? {};
     setIsLoading(true);
     usersList({ exclude_clients, limit: pageSize, offset: page * pageSize })
