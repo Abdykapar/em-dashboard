@@ -19,9 +19,9 @@ export default function UsersList({
   isLoading,
   paginationProps,
 }: {
-  data: any[];
+  data?: any[];
   paginationProps?: PaginationProps;
-  isLoading: boolean;
+  isLoading?: boolean;
   handleClick?: (r: DefaultTableRowType) => void;
 }) {
   const columns: DefaultTableColumnType[] = [
@@ -33,7 +33,7 @@ export default function UsersList({
     { key: "ac", title: "" },
   ];
   const rows: any = useMemo(() => {
-    return data.map((item) => ({
+    return data?.map((item) => ({
       id: item.id,
       name: item.full_name,
       date: item.completion_date,
