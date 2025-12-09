@@ -7,7 +7,7 @@ import { selectSelectedModules, setUserModules, setUserRole } from '@/store/slic
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
-import { OWNER_LINKS, PERMISSIONS_LINKS } from './contstants';
+import { ADMIN_LINKS, OWNER_LINKS, PERMISSIONS_LINKS } from './contstants';
 
 export default function Auth({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -29,7 +29,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
     }
 
     if (currentUser?.is_owner) {
-      if (OWNER_LINKS.some((link) => pathname.startsWith(link)) === false) {
+      if ([...OWNER_LINKS, ...ADMIN_LINKS].some((link) => pathname.startsWith(link)) === false) {
         navigate.push(OWNER_LINKS[0]);
       }
       return;

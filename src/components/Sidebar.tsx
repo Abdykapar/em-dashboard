@@ -13,7 +13,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import usePathHook from '@/hooks/usePathHook';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLocalStorage } from 'usehooks-ts';
-import { selectSelectedModules, setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
+import {
+  selectSelectedModules,
+  setCurrentUser,
+  setSidebarSettings,
+  setUserModules,
+  setUserRole
+} from '@/store/slices/userSlice';
 
 function SidebarItem({
   name,
@@ -93,6 +99,7 @@ export default function Sidebar() {
   const { isActive } = usePathHook();
   const user = useAppSelector((state) => state.user.currentUser);
   const selectedModules = useAppSelector(selectSelectedModules);
+  const isAdminMenu = useAppSelector((state) => state.user.sidebarSettings?.isAdminMode);
 
   const [, , removeAuth] = useLocalStorage('auth', null);
   const [, , removeUser] = useLocalStorage('user', null);
@@ -108,10 +115,15 @@ export default function Sidebar() {
   );
 
   const filteredMenus = useMemo(() => {
-    if (user?.is_owner) return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
-    else if (user?.is_administrator) return menuItems.filter((item) => ADMIN_LINKS.includes(`/${item.href}`));
+    if (user?.is_owner) {
+      if (isAdminMenu) {
+        return menuItems.filter((item) => ADMIN_LINKS.includes(`/${item.href}`));
+      }
+      return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
+    } else if (user?.is_administrator)
+      return menuItems.filter((item) => ADMIN_LINKS.includes(`/${item.href}`));
     return menuItems.filter((item) => validPath(item.key));
-  }, [user?.is_administrator, user?.is_owner, validPath]);
+  }, [isAdminMenu, user?.is_administrator, user?.is_owner, validPath]);
 
   const handleLogout = () => {
     removeAuth();
@@ -123,6 +135,13 @@ export default function Sidebar() {
     route.push('/login');
   };
 
+  const handleChangeMenu = useCallback(
+    (value: boolean) => {
+      dispatch(setSidebarSettings({ isAdminMode: value }));
+    },
+    [dispatch]
+  );
+
   return (
     <div className='em-sidebar'>
       <div className='em-sidebar__logo-wrapper'>
@@ -133,6 +152,13 @@ export default function Sidebar() {
       </div>
 
       <div className='em-sidebar__menu'>
+        {isAdminMenu && (
+          <Box sx={{ display: 'flex' }}>
+            <IconButton onClick={() => handleChangeMenu(false)}>
+              <ArrowLeft />
+            </IconButton>
+          </Box>
+        )}
         {filteredMenus.map(({ name, Icon, href, key, children }, index) => (
           <SidebarItem
             key={`${href}` + index}
@@ -162,7 +188,7 @@ export default function Sidebar() {
         </div> */}
         {user?.is_owner && (
           <div className='em-sidebar__footer-item'>
-            <IconButton onClick={() => route.push('/admin/employee')}>
+            <IconButton onClick={() => handleChangeMenu(true)}>
               <ProfileIcon />
             </IconButton>
           </div>

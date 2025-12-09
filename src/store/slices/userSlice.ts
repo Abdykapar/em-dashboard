@@ -7,10 +7,15 @@ import { createSelector, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '..';
 
+interface SidebarSettings {
+  isAdminMode: boolean;
+}
+
 interface UserState {
   role: ModuleInterface | null;
   modules: UserModule[];
   currentUser: LoginUser | null;
+  sidebarSettings: SidebarSettings | null;
 }
 
 const user = typeof window !== 'undefined' ? localStorage?.getItem('user') : null;
@@ -18,7 +23,8 @@ const user = typeof window !== 'undefined' ? localStorage?.getItem('user') : nul
 const initialState: UserState = {
   role: null,
   modules: [],
-  currentUser: user ? JSON.parse(user) : null
+  currentUser: user ? JSON.parse(user) : null,
+  sidebarSettings: null
 };
 
 const userSlice = createSlice({
@@ -33,6 +39,9 @@ const userSlice = createSlice({
     },
     setCurrentUser(state, action: PayloadAction<LoginUser | null>) {
       state.currentUser = action.payload;
+    },
+    setSidebarSettings(state, action: PayloadAction<SidebarSettings | null>) {
+      state.sidebarSettings = action.payload;
     }
   }
 });
@@ -48,5 +57,5 @@ export const selectSelectedModules = createSelector([selectUserModules], (module
   });
 });
 
-export const { setUserRole, setUserModules, setCurrentUser } = userSlice.actions;
+export const { setUserRole, setUserModules, setCurrentUser, setSidebarSettings } = userSlice.actions;
 export default userSlice.reducer;

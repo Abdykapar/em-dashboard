@@ -1,15 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { Box, Stack } from '@mui/material';
-import React, { useCallback, useMemo } from 'react';
-import PrimaryButton, { TextButton } from '@/components/elements/buttons/Buttons';
+import { Box, Chip, Stack } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PrimaryButton from '@/components/elements/buttons/Buttons';
 import CardLayout from '@/components/layouts/CardLayout';
 import SearchIcon from '@/components/icons/SearchIcon';
 import { useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { useClientsList } from '@/hooks/service/useClientsList';
 import DefaultTable from '@/components/elements/table/DefaultTable';
+import { PAYMENT_STATUS_COLORS, PAYMENT_STATUS_LABELS } from '@/utils/contstants';
+import debounce from 'lodash.debounce';
 
 const columns = [
   { key: 'manager', title: 'Менеджер' },
@@ -21,7 +23,8 @@ const columns = [
 
 export default function ClientListForm() {
   const router = useRouter();
-  const { data } = useClientsList();
+  const { data, count, fetch, currentPage } = useClientsList();
+  const [search, setSearch] = useState('');
 
   const rows = useMemo(() => {
     return data.map((item) => ({
@@ -29,8 +32,14 @@ export default function ClientListForm() {
       phone: item.phone_numbers?.join(', '),
       client: item.full_name,
       email: item.email,
-      id: item.id
-      // status: <Chip label={item.status} color={item.status === 'active' ? 'success' : 'default'} size='small' />
+      id: item.id,
+      status: (
+        <Chip
+          label={PAYMENT_STATUS_LABELS[item.payment_status]}
+          size='small'
+          color={PAYMENT_STATUS_COLORS[item.payment_status] as any}
+        />
+      )
     }));
   }, [data]);
 
@@ -39,6 +48,40 @@ export default function ClientListForm() {
       router.push(`/clients/main/${r.id}`);
     },
     [router]
+  );
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({ page: page - 1, search });
+    },
+    [fetch, search]
+  );
+
+  const fetchRef = useRef(fetch);
+
+  useEffect(() => {
+    fetchRef.current = fetch;
+  }, [fetch]);
+
+  // create debounced fn once
+  const debouncedRef = useRef(
+    debounce((value: string) => {
+      fetchRef.current?.({ search: value, page: 0 });
+    }, 500)
+  );
+
+  useEffect(() => {
+    return () => {
+      debouncedRef.current.cancel();
+    };
+  }, []);
+
+  const handleSearch = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSearch(e.target.value);
+      debouncedRef.current(e.target.value);
+    },
+    [setSearch]
   );
 
   return (
@@ -53,15 +96,17 @@ export default function ClientListForm() {
         >
           <Box sx={{ display: 'flex', gap: '1rem' }}>
             <PrimaryButton label='Все' />
-            <TextButton label='Эверест' />
-            <TextButton label='Алинур 2' />
-            <TextButton label='Алинур 1' />
           </Box>
 
-          <BaseInputForm placeholder='Кого ищите?' Icon={SearchIcon} />
+          <BaseInputForm handleChange={handleSearch} placeholder='Кого ищите?' Icon={SearchIcon} />
         </Box>
 
-        <DefaultTable columns={columns} rows={rows} handleClick={handleClick} />
+        <DefaultTable
+          columns={columns}
+          rows={rows}
+          handleClick={handleClick}
+          paginationProps={{ count: Math.ceil(count / 10), onChange: handlePagination, page: currentPage }}
+        />
       </Stack>
     </CardLayout>
   );
