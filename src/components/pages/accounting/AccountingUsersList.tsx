@@ -1,19 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client';
+"use client";
 
-import UsersList from '@/components/elements/UsersList';
-import React, { useCallback, useState } from 'react';
-import UserInfoModal from '@/components/elements/UserInfoModal';
-import { PaginationProps } from '@mui/material';
+import UsersList from "@/components/elements/UsersList";
+import React, { useCallback, useState } from "react";
+import UserInfoModal from "@/components/elements/UserInfoModal";
+import { PaginationProps } from "@mui/material";
 
 export default function AccountingUsersList({
   isLoading,
   data,
-  paginationProps
+  paginationProps,
+  count,
 }: {
   isLoading: boolean;
   data: any[];
   paginationProps: PaginationProps;
+  count: number;
 }) {
   const [open, setOpen] = useState(false);
   const [client, setClient] = useState<any>(null);
@@ -30,6 +32,7 @@ export default function AccountingUsersList({
         handleClick={handleClick}
         data={data}
         isLoading={isLoading}
+        count={count}
       />
       <UserInfoModal openModal={open} setOpenModal={setOpen} data={client} />
     </>

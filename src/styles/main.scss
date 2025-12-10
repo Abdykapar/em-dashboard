@@ -372,7 +372,7 @@
 }
 
 .schedule-calendar {
-  display: 'flex';
+  display: "flex";
 }
 
 .schedule-week {
@@ -521,4 +521,8 @@ div::-webkit-scrollbar-corner {
   display: flex;
   justify-content: center;
   font-size: 40px;
+}
+
+.row-info {
+  border-spacing: 5px;
 }

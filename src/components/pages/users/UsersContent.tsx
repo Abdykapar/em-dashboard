@@ -1,35 +1,42 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client';
+"use client";
 
-import GeneralInfoCard from '@/components/elements/cards/GeneralInfoCard';
+import GeneralInfoCard from "@/components/elements/cards/GeneralInfoCard";
 import DefaultTable, {
   DefaultTableColumnType,
-  DefaultTableRowType
-} from '@/components/elements/table/DefaultTable';
-import ExcelIcon from '@/components/icons/ExcelIcon';
-import Profile2UserIcon from '@/components/icons/Profile2UserIcon';
-import SearchIcon from '@/components/icons/SearchIcon';
-import WalletIcon from '@/components/icons/WalletIcon';
-import CardLayout from '@/components/layouts/CardLayout';
-import { Box, IconButton, Stack } from '@mui/material';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import UserInfoModal from '@/components/elements/UserInfoModal';
-import UsersListSlider from '@/components/elements/UsersListSlider';
-import { useAppSelector } from '@/store/hooks';
-import debounce from 'lodash.debounce';
-import BaseInputForm from '@/components/elements/forms/BaseInputForm';
+  DefaultTableRowType,
+} from "@/components/elements/table/DefaultTable";
+import ExcelIcon from "@/components/icons/ExcelIcon";
+import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
+import SearchIcon from "@/components/icons/SearchIcon";
+import WalletIcon from "@/components/icons/WalletIcon";
+import CardLayout from "@/components/layouts/CardLayout";
+import { Box, IconButton, Stack } from "@mui/material";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import UserInfoModal from "@/components/elements/UserInfoModal";
+import UsersListSlider from "@/components/elements/UsersListSlider";
+import { useAppSelector } from "@/store/hooks";
+import debounce from "lodash.debounce";
+import BaseInputForm from "@/components/elements/forms/BaseInputForm";
+import { paymentAmount } from "@/utils/helpers";
 
 const columns: DefaultTableColumnType[] = [
-  { key: 'full_name', title: 'ФИО' },
-  { key: 'total_amount', title: 'Обащая сумма' },
-  { key: 'monthly_payment', title: 'Эжемесячно' },
-  { key: 'square_meters', title: 'кв2м' }
+  { key: "full_name", title: "ФИО" },
+  { key: "total_amount", title: "Обащая сумма" },
+  { key: "monthly_payment", title: "Эжемесячно" },
+  { key: "square_meters", title: "кв2м" },
 ];
 
 function ContentHeader({
   count,
   fetch,
-  setSearch
+  setSearch,
 }: {
   count?: number;
   fetch: (data: any) => void;
@@ -65,26 +72,30 @@ function ContentHeader({
   return (
     <Box
       sx={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between'
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
       }}
     >
       <GeneralInfoCard
         Icon={<WalletIcon />}
-        title='Поступление'
-        mainText='4 000 000 сом'
-        date='Обновлен: 14:45 10.02.2025'
+        title="Поступление"
+        mainText="4 000 000 сом"
+        date="Обновлен: 14:45 10.02.2025"
       />
       <GeneralInfoCard
-        Icon={<Profile2UserIcon color='var(--mui-palette-text-secondary)' />}
-        title='Общие клиенты'
-        mainText={count ?? '0'}
-        date='Обновлен: 14:45 10.02.2025'
+        Icon={<Profile2UserIcon color="var(--mui-palette-text-secondary)" />}
+        title="Общие клиенты"
+        mainText={count ?? "0"}
+        date="Обновлен: 14:45 10.02.2025"
       />
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <BaseInputForm handleChange={handleSearch} Icon={SearchIcon} placeholder='Кого ищите?' />
+      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <BaseInputForm
+          handleChange={handleSearch}
+          Icon={SearchIcon}
+          placeholder="Кого ищите?"
+        />
         <IconButton>
           <ExcelIcon />
         </IconButton>
@@ -98,7 +109,7 @@ export default function UsersContent({
   count,
   isLoading,
   fetch,
-  currentPage
+  currentPage,
 }: {
   data?: any;
   count?: number;
@@ -109,15 +120,15 @@ export default function UsersContent({
   const [show, setShow] = useState(false);
   const { menu } = useAppSelector((state) => state.pages.usersPage);
   const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
 
   const rows: DefaultTableRowType[] = useMemo(() => {
     return data.map((item: any) => ({
       full_name: item.full_name,
-      total_amount: `${item.total_amount} сом`,
-      monthly_payment: `${item.monthly_payment} сом`,
+      total_amount: paymentAmount(item.total_amount),
+      monthly_payment: paymentAmount(item.monthly_payment),
       square_meters: `${item.square_meters} кв2м`,
-      data: item
+      data: item,
     }));
   }, [data]);
 
@@ -137,7 +148,7 @@ export default function UsersContent({
     () => ({
       count: Math.ceil((count ?? 1) / 10),
       onChange: handlePagination,
-      page: currentPage
+      page: currentPage,
     }),
     [count, currentPage, handlePagination]
   );
@@ -148,7 +159,7 @@ export default function UsersContent({
         <Stack spacing={3}>
           <ContentHeader fetch={fetch} count={count} setSearch={setSearch} />
 
-          {menu === 'row' ? (
+          {menu === "row" ? (
             <DefaultTable
               rows={rows}
               columns={columns}
@@ -157,11 +168,19 @@ export default function UsersContent({
               paginationProps={paginationProps}
             />
           ) : (
-            <UsersListSlider paginationProps={paginationProps} data={data} handleClick={handleClick} />
+            <UsersListSlider
+              paginationProps={paginationProps}
+              data={data}
+              handleClick={handleClick}
+            />
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
+      <UserInfoModal
+        openModal={show}
+        setOpenModal={setShow}
+        data={selectedUser}
+      />
     </>
   );
 }

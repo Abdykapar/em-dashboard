@@ -1,27 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import FormikForm from '@/components/elements/forms/FormikForm';
-import MainLayout from '@/components/layouts/MainLayout';
-import { Stack } from '@mui/material';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import AccountingCards from './AccountingCards';
-import AccountingTabs from './AccountingTabs';
-import AccountingUsersList from './AccountingUsersList';
-import { Tab } from '@/components/elements/Tabs';
-import { PAYMENT_STATUSES } from '@/utils/contstants';
-import { useClientsList } from '@/hooks/service/useClientsList';
+import FormikForm from "@/components/elements/forms/FormikForm";
+import MainLayout from "@/components/layouts/MainLayout";
+import { Stack } from "@mui/material";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import AccountingCards from "./AccountingCards";
+import AccountingTabs from "./AccountingTabs";
+import AccountingUsersList from "./AccountingUsersList";
+import { Tab } from "@/components/elements/Tabs";
+import { PAYMENT_STATUSES } from "@/utils/contstants";
+import { useClientsList } from "@/hooks/service/useClientsList";
 
 const tabs = [
-  { name: 'Просроченные', value: PAYMENT_STATUSES.OVERDUE },
-  { name: 'Оплачено', value: PAYMENT_STATUSES.PAID },
-  { name: 'Частично', value: PAYMENT_STATUSES.PARTIAL },
-  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT },
-  { name: 'Не оплачено', value: PAYMENT_STATUSES.UNPAID }
+  { name: "Просроченные", value: PAYMENT_STATUSES.OVERDUE },
+  { name: "Оплачено", value: PAYMENT_STATUSES.PAID },
+  { name: "Частично", value: PAYMENT_STATUSES.PARTIAL },
+  { name: "Переплата", value: PAYMENT_STATUSES.OVERPAYMENT },
+  { name: "Не оплачено", value: PAYMENT_STATUSES.UNPAID },
 ];
 
 export default function AccountingPage() {
   const [selectedTab, setSelectedTab] = useState<Tab>(tabs[0]);
   const { data, fetch, isLoading, count, currentPage } = useClientsList(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetch({ status: PAYMENT_STATUSES.OVERDUE });
@@ -43,7 +43,11 @@ export default function AccountingPage() {
   );
 
   const paginationProps = useMemo(
-    () => ({ count: Math.ceil(count / 10), onChange: handlePagination, page: currentPage }),
+    () => ({
+      count: Math.ceil(count / 10),
+      onChange: handlePagination,
+      page: currentPage,
+    }),
     [count, handlePagination, currentPage]
   );
 
@@ -59,7 +63,12 @@ export default function AccountingPage() {
             fetch={fetch}
             setSearch={setSearch}
           />
-          <AccountingUsersList paginationProps={paginationProps} isLoading={isLoading} data={data} />
+          <AccountingUsersList
+            count={count}
+            paginationProps={paginationProps}
+            isLoading={isLoading}
+            data={data}
+          />
         </Stack>
       </MainLayout>
     </FormikForm>
