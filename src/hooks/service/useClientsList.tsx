@@ -1,5 +1,5 @@
-import { ClientInterface, clientList } from '@/services/user.service';
-import { useEffect, useState } from 'react';
+import { ClientInterface, clientList } from "@/services/user.service";
+import { useEffect, useState } from "react";
 
 export function useClientsList(init = true) {
   const [data, setData] = useState<ClientInterface[] | []>([]);
@@ -7,16 +7,29 @@ export function useClientsList(init = true) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const getData = (params?: { status?: string; search?: string; page?: number; pageSize?: number }) => {
-    const { status, search, page = 0, pageSize = 10 } = params ?? {};
+  const getData = (params?: {
+    status?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    data_source?: string;
+  }) => {
+    const {
+      status,
+      search,
+      page = 0,
+      pageSize = 10,
+      data_source,
+    } = params ?? {};
     setCurrentPage(page + 1);
     setIsLoading(true);
     setData([]);
     clientList({
       payment_status: status,
-      limit: 10,
+      limit: pageSize,
       search,
-      offset: page * pageSize
+      offset: page * pageSize,
+      data_source: data_source === "all" ? "" : data_source,
     })
       .then((res) => {
         setData(res.results);

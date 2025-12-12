@@ -12,19 +12,13 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useMemo, useState } from "react";
 import UserInfoModal from "@/components/elements/UserInfoModal";
 import UsersListSlider from "@/components/elements/UsersListSlider";
 import { useAppSelector } from "@/store/hooks";
-import debounce from "lodash.debounce";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import { paymentAmount } from "@/utils/helpers";
+import SinglePageContext from "@/utils/context/SinglePageContext";
 
 const columns: DefaultTableColumnType[] = [
   { key: "full_name", title: "ФИО" },
@@ -33,40 +27,15 @@ const columns: DefaultTableColumnType[] = [
   { key: "square_meters", title: "кв2м" },
 ];
 
-function ContentHeader({
-  count,
-  fetch,
-  setSearch,
-}: {
-  count?: number;
-  fetch: (data: any) => void;
-  setSearch: (data: string) => void;
-}) {
-  const fetchRef = useRef(fetch);
-
-  useEffect(() => {
-    fetchRef.current = fetch;
-  }, [fetch]);
-
-  // create debounced fn once
-  const debouncedRef = useRef(
-    debounce((value: string) => {
-      fetchRef.current?.({ search: value, page: 0 });
-    }, 500)
-  );
-
-  useEffect(() => {
-    return () => {
-      debouncedRef.current.cancel();
-    };
-  }, []);
+function ContentHeader({ count }: { count?: number }) {
+  const context = useContext(SinglePageContext);
+  const { value, setValue } = context ?? {};
 
   const handleSearch = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch(e.target.value);
-      debouncedRef.current(e.target.value);
+      setValue?.({ ...value, search: e.target.value });
     },
-    [setSearch]
+    [value]
   );
 
   return (
@@ -120,7 +89,8 @@ export default function UsersContent({
   const [show, setShow] = useState(false);
   const { menu } = useAppSelector((state) => state.pages.usersPage);
   const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [search, setSearch] = useState("");
+  const context = useContext(SinglePageContext);
+  const { value } = context ?? {};
 
   const rows: DefaultTableRowType[] = useMemo(() => {
     return data.map((item: any) => ({
@@ -139,9 +109,13 @@ export default function UsersContent({
 
   const handlePagination = useCallback(
     (e: any, page: number) => {
-      fetch({ page: page - 1, search });
+      fetch({
+        page: page - 1,
+        search: value?.search,
+        data_source: value?.tab?.value,
+      });
     },
-    [fetch, search]
+    [fetch, value]
   );
 
   const paginationProps = useMemo(
@@ -157,7 +131,7 @@ export default function UsersContent({
     <>
       <CardLayout>
         <Stack spacing={3}>
-          <ContentHeader fetch={fetch} count={count} setSearch={setSearch} />
+          <ContentHeader count={count} />
 
           {menu === "row" ? (
             <DefaultTable
