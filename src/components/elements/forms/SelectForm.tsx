@@ -6,6 +6,7 @@ import React from "react";
 import BaseText from "../Texts";
 import Select from "react-select";
 import { useFormikContext } from "formik";
+import CustomErrorMessage from "./CustomErrorMessage";
 
 export default function SelectForm({
   label,
@@ -14,15 +15,17 @@ export default function SelectForm({
   width,
   inlineLabel = false,
   options,
+  name,
 }: {
   label?: string;
   fullWidth?: boolean;
   inlineLabel?: boolean;
   width?: string;
   backgroundSecondary?: boolean;
-  options?: { value: string; label: string }[];
+  options?: { value: string | number; label: string | number }[];
+  name: string;
 }) {
-  const { setFieldValue } = useFormikContext<Record<string, any>>();
+  const { setFieldValue, errors } = useFormikContext<Record<string, any>>();
 
   return (
     <Stack
@@ -70,12 +73,15 @@ export default function SelectForm({
             height: "32px",
           }),
         }}
-        name="role"
+        name={name}
         options={options}
         onChange={(selectedOption) => {
-          setFieldValue("role", selectedOption?.value);
+          setFieldValue(name, selectedOption?.value);
         }}
       />
+      {errors?.[name || ""] && (
+        <CustomErrorMessage message={errors[name ?? ""]} />
+      )}
     </Stack>
   );
 }

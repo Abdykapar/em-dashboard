@@ -29,8 +29,8 @@ export default function TransitionModal({
 }) {
   return (
     <Modal
-      aria-labelledby='transition-modal-title'
-      aria-describedby='transition-modal-description'
+      aria-labelledby="transition-modal-title"
+      aria-describedby="transition-modal-description"
       open={open}
       onClose={onClose}
       closeAfterTransition
@@ -40,6 +40,7 @@ export default function TransitionModal({
           timeout: 500,
         },
       }}
+      style={{ backdropFilter: "blur(1px)" }}
     >
       <Fade in={open}>
         <Box sx={{ ...style, ...customStyle }}>{children}</Box>

@@ -1,34 +1,39 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { GreenButton } from "@/components/elements/buttons/Buttons";
 import Tabs from "@/components/elements/Tabs";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import { Box, IconButton } from "@mui/material";
-import React from "react";
+import React, { useContext, useMemo } from "react";
 import ObjectCreateModal from "./ObjectCreateModal";
-import { objectsPageTabs } from "@/utils/pages";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setObjectsPage } from "@/store/slices/pagesSlice";
+import SinglePageContext from "@/utils/context/SinglePageContext";
+import useModalHook from "@/hooks/useModalHook";
+import ApartmentCreateModal from "./ApartmentCreateModal";
 
 export function ObjectsTabs() {
-  const { tab, ...rest } = useAppSelector((s) => s.pages.objectsPage);
-  const dispatch = useAppDispatch();
+  const context = useContext(SinglePageContext);
+  const { value, setValue } = context ?? {};
+
+  const tabs = useMemo(
+    () =>
+      value?.buildings?.map((b: any) => ({ name: b.name, value: b.id })) ?? [],
+    [value]
+  );
+
   return (
     <Tabs
-      tabs={objectsPageTabs}
-      selectedTab={tab}
-      onTabChange={(tab) =>
-        dispatch(setObjectsPage({ ...rest, tab: tab.value }))
-      }
+      tabs={tabs}
+      selectedTab={value?.tab?.value}
+      onTabChange={(tab) => setValue?.({ ...value, tab })}
     />
   );
 }
 
 export default function ObjectMenu() {
-  const [openModal, setOpenModal] = React.useState(false);
-  const handleAddDocument = () => {
-    setOpenModal(true);
-  };
+  const { setOpen, Modal } = useModalHook(ObjectCreateModal);
+  const { setOpen: setOpenApartment, Modal: ApartmentModal } =
+    useModalHook(ApartmentCreateModal);
 
   return (
     <>
@@ -36,15 +41,19 @@ export default function ObjectMenu() {
         sx={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}
       >
         <Box sx={{ display: "flex", gap: "1rem" }}>
-          <IconButton onClick={handleAddDocument}>
+          <IconButton onClick={() => setOpen(true)}>
             <AddSquareIcon />
           </IconButton>
           <ObjectsTabs />
         </Box>
-        <GreenButton label="Добавить новую квартиру" />
+        <GreenButton
+          label="Добавить новую квартиру"
+          onClick={() => setOpenApartment(true)}
+        />
       </Box>
 
-      <ObjectCreateModal openModal={openModal} setOpenModal={setOpenModal} />
+      <Modal />
+      <ApartmentModal />
     </>
   );
 }
