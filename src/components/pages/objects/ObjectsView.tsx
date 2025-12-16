@@ -10,6 +10,7 @@ import ExportIcon from "@/components/icons/ExportIcon";
 import SimplePopover from "@/components/elements/SimplePopover";
 import { TextButton } from "@/components/elements/buttons/Buttons";
 import ObjectBookModal from "./ObjectBookModal";
+import ObjectsPage from "./ObjectsPage";
 
 function DotsButton(props: React.PropsWithChildren) {
   return (
@@ -30,8 +31,8 @@ function Content() {
           padding: "5px 0",
         }}
       >
-        <TextButton label='Забронировать' onClick={() => setOpen(true)} />
-        <TextButton label='Продано' />
+        <TextButton label="Забронировать" onClick={() => setOpen(true)} />
+        <TextButton label="Продано" />
       </Stack>
 
       <ObjectBookModal openModal={open} setOpenModal={setOpen} />
@@ -52,10 +53,12 @@ const Actions = () => {
 
 export default function ObjectsView() {
   return (
-    <Stack spacing={2}>
-      <ObjectsTabs />
-      <ObjectFilterCard />
-      <ObjectListControl Actions={Actions} />
-    </Stack>
+    <ObjectsPage>
+      <Stack spacing={2}>
+        <ObjectsTabs />
+        <ObjectFilterCard />
+        <ObjectListControl Actions={Actions} />
+      </Stack>
+    </ObjectsPage>
   );
 }
