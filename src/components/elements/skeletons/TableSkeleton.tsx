@@ -16,7 +16,7 @@ export default function TableSkeleton() {
       />
       <Skeleton
         variant="rectangular"
-        height={"50vh"}
+        height={"30vh"}
         sx={{ borderRadius: "8px" }}
       />
     </Box>

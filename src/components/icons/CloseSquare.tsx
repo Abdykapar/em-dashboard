@@ -1,8 +1,8 @@
 import React from "react";
 
 export default function CloseSquare({
-  props,
-  color = "#303651",
+  color = "var(--mui-palette-grey-300)",
+  ...props
 }: {
   props?: React.SVGProps<SVGSVGElement>;
   color?: string;

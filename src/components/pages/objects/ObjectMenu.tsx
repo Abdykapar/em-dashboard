@@ -41,7 +41,7 @@ export default function ObjectMenu() {
           </IconButton>
           <ObjectsTabs />
         </Box>
-        <GreenButton label='Добавить новую квартиру' />
+        <GreenButton label="Добавить новую квартиру" />
       </Box>
 
       <ObjectCreateModal openModal={openModal} setOpenModal={setOpenModal} />

@@ -394,6 +394,12 @@ export const menuItems = [
     Icon: ObjectsIcon,
   },
   {
+    key: "admin-object",
+    href: "buildings",
+    name: "Объекты",
+    Icon: ObjectsIcon,
+  },
+  {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
@@ -452,6 +458,7 @@ export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
   PERMISSIONS_LINKS[PERMISSIONS.CHAT],
   PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
+  "/buildings",
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = ["/user/setup-password/"];
