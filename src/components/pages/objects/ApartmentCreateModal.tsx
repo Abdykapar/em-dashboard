@@ -72,7 +72,7 @@ export default function ApartmentCreateModal({
         });
         setOpenModal(false);
         resetForm();
-        value?.fetchApartments();
+        value?.fetchApartments(value?.apartmentParams);
       })
       .catch((err) =>
         enqueueSnackbar(err, {

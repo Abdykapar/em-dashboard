@@ -11,14 +11,19 @@ export default function FormikForm({
   children,
 }: {
   init: any;
-  schema: any;
+  schema?: any;
   handleSubmit: (values: any, others: any) => void;
   children: React.ReactNode;
 }) {
+  const validationSchema =
+    typeof schema === "function" || typeof schema?.validate === "function"
+      ? schema
+      : undefined;
+
   return (
     <Formik
       initialValues={init}
-      validationSchema={schema}
+      validationSchema={validationSchema}
       onSubmit={handleSubmit}
     >
       {({ handleSubmit: _handleSubmit, errors }) => {

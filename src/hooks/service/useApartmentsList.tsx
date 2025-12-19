@@ -8,9 +8,17 @@ export function useApartmentsList(initialize: boolean = true) {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const getData = () => {
+  const getData = (params?: {
+    building?: string;
+    floor?: number;
+    limit?: number;
+    offset?: number;
+    room?: number;
+    search?: string;
+    status?: string;
+  }) => {
     setIsLoading(true);
-    apartmentsList()
+    apartmentsList(params)
       .then((res: any) => {
         setData(res.results);
       })

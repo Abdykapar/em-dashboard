@@ -10,16 +10,22 @@ export default function ObjectsPage({
   children: React.ReactNode;
 }) {
   const { data, fetch } = useBuildingsList();
-  const { data: apartments, fetch: fetchApartments } = useApartmentsList();
+  const { data: apartments, fetch: fetchApartments } = useApartmentsList(false);
   const [value, setValue] = useState<any>(null);
 
   useEffect(() => {
-    if (!value?.tab) {
+    if (!value?.tab && data) {
       const first: any = data?.[0];
+      const tab = { name: first.name, value: first.id };
       setValue({
         ...value,
-        tab: first ? { name: first.name, value: first.id } : null,
+        tab: first ? tab : null,
+        apartmentParams: {
+          ...(value?.apartmentParams ?? {}),
+          building: tab.value,
+        },
       });
+      fetchApartments({ ...value?.apartmentParams, building: tab.value });
     }
   }, [data]);
   return (
