@@ -2,8 +2,6 @@
 
 import BaseCheckboxForm from "@/components/elements/forms/BaseCheckboxForm";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
-import FormikForm from "@/components/elements/forms/FormikForm";
-import SelectForm from "@/components/elements/forms/SelectForm";
 import Tabs from "@/components/elements/Tabs";
 import BaseText, { BigText } from "@/components/elements/Texts";
 import FilterSearchIcon from "@/components/icons/FilterSearchIcon";
@@ -65,9 +63,9 @@ export default function ObjectFilterCard() {
   const { listType, tab } = useAppSelector((s) => s.pages.objectsPage);
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
-  const fetchFunc = (params: any) =>
+  const fetchSearchFunc = (params: any) =>
     value?.fetchApartments({ ...(value.apartmentParams ?? {}), ...params });
-  const { debouncedRef } = useSearchHook(fetchFunc);
+  const { debouncedRef } = useSearchHook(fetchSearchFunc);
 
   const handleSearch = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,74 +76,86 @@ export default function ObjectFilterCard() {
           search: e.target.value,
         },
       });
-      debouncedRef.current(e.target.value);
+      debouncedRef.current({ search: e.target.value, page: 0 });
+    },
+    [setValue, value, debouncedRef]
+  );
+
+  const handleFloorRoom = useCallback(
+    (v: string, type: string) => {
+      setValue?.({
+        ...value,
+        apartmentParams: {
+          ...(value?.apartmentParams ?? {}),
+          [type]: v,
+        },
+      });
+      debouncedRef.current({ [type]: v, page: 0 });
     },
     [setValue, value, debouncedRef]
   );
 
   return (
     <CardLayout>
-      <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
-        <Stack spacing={2}>
+      <Stack spacing={2}>
+        <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <FilterSearchIcon />
+          <BaseText>Фильтр</BaseText>
+        </Box>
+        <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
           <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <FilterSearchIcon />
-            <BaseText>Фильтр</BaseText>
+            <ApartmentStatus />
           </Box>
+          <BaseInputForm
+            placeholder="Квартира"
+            fullWidth
+            Icon={SearchIcon}
+            value={value?.apartmentParams?.search}
+            name="search"
+            handleChange={handleSearch}
+          />
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            gap: "0.5rem",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-              <ApartmentStatus />
-            </Box>
-            <BaseInputForm
-              placeholder="Квартира"
-              fullWidth
-              Icon={SearchIcon}
-              value={value?.apartmentParams?.search}
-              name="search"
-              handleChange={handleSearch}
+            <Tabs
+              tabs={objectsPageListTabs}
+              type="icon"
+              selectedTab={listType}
+              onTabChange={(t) =>
+                dispatch(setObjectsPage({ listType: t.value, tab }))
+              }
             />
+
+            <BigText>15/450</BigText>
           </Box>
           <Box
             sx={{
               display: "flex",
-              gap: "0.5rem",
-              alignItems: "center",
-              justifyContent: "space-between",
+              gap: "2rem",
             }}
           >
-            <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-              <Tabs
-                tabs={objectsPageListTabs}
-                type="icon"
-                selectedTab={listType}
-                onTabChange={(t) =>
-                  dispatch(setObjectsPage({ listType: t.value, tab }))
-                }
-              />
-
-              <BigText>15/450</BigText>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "2rem",
-              }}
-            >
-              <SelectForm
-                width="200px"
-                label="Комнаты:"
-                inlineLabel
-                name="room"
-              />
-              <SelectForm
-                width="200px"
-                label="Этажи:"
-                inlineLabel
-                name="etaj"
-              />
-            </Box>
+            <BaseInputForm
+              label="Комнаты:"
+              inputProps={{ type: "number" }}
+              name="room"
+              handleChange={(e) => handleFloorRoom(e.target.value, "room")}
+            />
+            <BaseInputForm
+              label="Этажи:"
+              name="floor"
+              inputProps={{ type: "number" }}
+              handleChange={(e) => handleFloorRoom(e.target.value, "floor")}
+            />
           </Box>
-        </Stack>
-      </FormikForm>
+        </Box>
+      </Stack>
     </CardLayout>
   );
 }

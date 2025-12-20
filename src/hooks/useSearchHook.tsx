@@ -10,8 +10,8 @@ export default function useSearchHook(fetch: (params: any) => void) {
 
   // create debounced fn once
   const debouncedRef = useRef(
-    debounce((value: string) => {
-      fetchRef.current?.({ search: value, page: 0 });
+    debounce((params) => {
+      fetchRef.current?.({ ...params });
     }, 500)
   );
 
