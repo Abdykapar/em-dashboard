@@ -1,5 +1,5 @@
 "use client";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { IconButton, Stack } from "@mui/material";
 import React, { useState } from "react";
 import { ObjectsTabs } from "./ObjectMenu";
@@ -40,7 +40,7 @@ function Content() {
   );
 }
 
-const Actions = ({ data: _data }: { data?: any }) => {
+const Actions = () => {
   return (
     <>
       <SimplePopover Component={DotsButton} Content={Content} />

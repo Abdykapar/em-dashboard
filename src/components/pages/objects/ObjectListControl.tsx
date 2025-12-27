@@ -1,5 +1,5 @@
 "use client";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useAppSelector } from "@/store/hooks";
 import React from "react";
 import ObjectList from "./ObjectsList";

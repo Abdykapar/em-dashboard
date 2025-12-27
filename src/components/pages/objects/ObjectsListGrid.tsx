@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box } from "@mui/material";
 import React, { useContext } from "react";
 import ObjectCard from "./ObjectCard";

@@ -1,5 +1,5 @@
 "use client";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseCheckboxForm from "@/components/elements/forms/BaseCheckboxForm";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import Tabs from "@/components/elements/Tabs";

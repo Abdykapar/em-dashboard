@@ -18,7 +18,7 @@ export default function UploadImageForm() {
     <>
       <label
         {...getRootProps({ className: "dropzone" })}
-        className='upload-img-form'
+        className="upload-img-form"
       >
         <Stack spacing={1} alignItems={"center"}>
           <ObjectsIconV2 />

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import debounce from "lodash.debounce";
 import React, { useCallback, useEffect, useRef } from "react";
 
