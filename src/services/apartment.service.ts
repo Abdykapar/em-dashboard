@@ -26,10 +26,30 @@ export async function createApartment(
   });
 }
 
+export async function updateApartment(
+  data: object,
+  id: string
+): Promise<RequestResponse<ApartmentInterface>> {
+  return apiFetch(`buildings/apartments/${id}/update/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    auth: { token: undefined },
+  });
+}
+
 export async function apartmentsList(
   params?: object
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(
     `buildings/apartments/${params ? ObjectToQueryString(params) : ""}`
   );
+}
+
+export async function deleteApartment(
+  id: string
+): Promise<RequestResponse<ApartmentInterface>> {
+  return apiFetch(`buildings/apartments/${id}/delete/`, {
+    method: "delete",
+    auth: { token: undefined },
+  });
 }

@@ -6,7 +6,7 @@ import SinglePageContext from "@/utils/context/SinglePageContext";
 export default function ObjectListGrid({
   Actions,
 }: {
-  Actions?: React.ReactNode;
+  Actions?: React.ComponentType<{ data?: any }>;
 }) {
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
@@ -17,8 +17,12 @@ export default function ObjectListGrid({
     <Box
       sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}
     >
-      {apartments.map((a: any) => (
-        <ObjectCard data={a} key={a.id} Actions={Actions} />
+      {apartments?.map((a: any) => (
+        <ObjectCard
+          data={a}
+          key={a.id}
+          Actions={Actions ? <Actions data={a} /> : undefined}
+        />
       ))}
     </Box>
   );

@@ -40,7 +40,7 @@ function Content() {
   );
 }
 
-const Actions = () => {
+const Actions = ({ data: _data }: { data?: any }) => {
   return (
     <>
       <SimplePopover Component={DotsButton} Content={Content} />

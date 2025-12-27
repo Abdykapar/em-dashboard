@@ -2,7 +2,7 @@
 "use client";
 
 import { Stack } from "@mui/material";
-import React from "react";
+import React, { useMemo } from "react";
 import BaseText from "../Texts";
 import Select from "react-select";
 import { useFormikContext } from "formik";
@@ -25,7 +25,14 @@ export default function SelectForm({
   options?: { value: string | number; label: string | number }[];
   name: string;
 }) {
-  const { setFieldValue, errors } = useFormikContext<Record<string, any>>();
+  const { setFieldValue, errors, values } =
+    useFormikContext<Record<string, any>>();
+
+  const value = useMemo(() => {
+    const id = values[name];
+    const option = options?.find((o) => o?.value === id);
+    return option ?? null;
+  }, [values, name, options]);
 
   return (
     <Stack
@@ -78,6 +85,7 @@ export default function SelectForm({
         onChange={(selectedOption) => {
           setFieldValue(name, selectedOption?.value);
         }}
+        value={value}
       />
       {errors?.[name || ""] && (
         <CustomErrorMessage message={errors[name ?? ""]} />

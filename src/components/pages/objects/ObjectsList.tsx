@@ -5,7 +5,11 @@ import { FormatNumberWithSpaces } from "@/utils/helpers";
 import { Box, Stack } from "@mui/material";
 import React, { useContext } from "react";
 
-export default function ObjectList({ Actions }: { Actions?: React.ReactNode }) {
+export default function ObjectList({
+  Actions,
+}: {
+  Actions?: React.ComponentType<{ data?: any }>;
+}) {
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
 
@@ -74,7 +78,7 @@ export default function ObjectList({ Actions }: { Actions?: React.ReactNode }) {
                   justifyContent: "flex-end",
                 }}
               >
-                {Actions}
+                {Actions && <Actions data={a} />}
               </Box>
             </td>
           </tr>
