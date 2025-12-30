@@ -1,5 +1,5 @@
-import { RequestResponse } from '@/types';
-import { apiFetch } from './http';
+import { RequestResponse } from "@/types";
+import { apiFetch } from "./http";
 
 interface Label {
   id: string;
@@ -20,19 +20,18 @@ export interface DocumentInterface {
 }
 
 export async function getList(): Promise<RequestResponse<DocumentInterface>> {
-  return apiFetch('documents/');
+  return apiFetch("documents/");
 }
 
 export async function getDocument(id: string): Promise<DocumentInterface> {
   return apiFetch(`documents/${id}/`);
 }
 
-export async function createDocument(data: DocumentInterface): Promise<DocumentInterface> {
-  const formData = new FormData();
-  formData.append('file', data.file);
-
+export async function createDocument(
+  data: FormData
+): Promise<DocumentInterface> {
   return apiFetch(`documents/create/`, {
-    method: 'POST',
-    body: formData
+    method: "POST",
+    body: data,
   });
 }

@@ -8,12 +8,13 @@ import SelectForm from "@/components/elements/forms/SelectForm";
 import UploadImageForm from "@/components/elements/forms/UploadImageForm";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CardLayout from "@/components/layouts/CardLayout";
+import useHandleFiles from "@/hooks/useHandleFiles";
 import { createApartment, updateApartment } from "@/services/apartment.service";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { Box, Stack } from "@mui/material";
 import { useFormikContext } from "formik";
 import { enqueueSnackbar } from "notistack";
-import React, { useContext, useMemo } from "react";
+import React, { useCallback, useContext, useMemo, useState } from "react";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
@@ -58,6 +59,8 @@ export default function ApartmentCreateModal({
 }) {
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
+  const [image, setImage] = useState<File | null>(null);
+  const { uploadFile } = useHandleFiles();
 
   const initData = useMemo(
     () => ({
@@ -116,6 +119,10 @@ export default function ApartmentCreateModal({
         );
   };
 
+  const handleImage = useCallback(async (images: File[]) => {
+    setImage(images[0]);
+  }, []);
+
   return (
     <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
       <CardLayout>
@@ -135,7 +142,7 @@ export default function ApartmentCreateModal({
                 gap: "1rem",
               }}
             >
-              <UploadImageForm />
+              <UploadImageForm handleImage={handleImage} />
 
               <Stack spacing={2}>
                 <InputForm
