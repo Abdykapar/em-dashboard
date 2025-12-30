@@ -1,5 +1,5 @@
 import { createDocument } from "@/services/document.service";
-import React, { useCallback } from "react";
+import { useCallback } from 'react';
 
 export default function useHandleFiles() {
   const uploadFile = useCallback(async (file: File) => {

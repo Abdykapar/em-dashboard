@@ -3,36 +3,40 @@ import BaseText, { BaseText2 } from "@/components/elements/Texts";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { FormatNumberWithSpaces } from "@/utils/helpers";
 import { Box, Stack } from "@mui/material";
-import React, { useContext } from "react";
+import Image from 'next/image';
+import React, { useContext } from 'react';
 
-export default function ObjectList({
-  Actions,
-}: {
-  Actions?: React.ComponentType<{ data?: any }>;
-}) {
+export default function ObjectList({ Actions }: { Actions?: React.ComponentType<{ data?: any }> }) {
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
 
   const { apartments = [] } = value ?? {};
 
   return (
-    <table className="objects-list-table">
+    <table className='objects-list-table'>
       <tbody>
         {apartments?.map((a: any) => (
           <tr key={a.id}>
-            <td width="200px">
+            <td width='200px'>
               <Box
                 sx={{
-                  gap: "1rem",
-                  display: "flex",
-                  alignItems: "center",
+                  gap: '1rem',
+                  display: 'flex',
+                  alignItems: 'center'
                 }}
               >
-                <img
-                  width="56px"
-                  height="56px"
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMXbAQ7OJU0FFE6OfKZBmzmWh09fSABzuGiA&s"
-                />
+                {a.photo && a.photo.file ? (
+                  <Image alt='' width={56} height={56} src={a.photo?.file} />
+                ) : (
+                  <Box
+                    sx={{
+                      width: '56px',
+                      height: '56px',
+                      backgroundColor: 'var(--mui-palette-grey-300)',
+                      borderRadius: '4px'
+                    }}
+                  ></Box>
+                )}
 
                 <Stack spacing={2}>
                   <BaseText2>Комната:</BaseText2>
@@ -73,9 +77,9 @@ export default function ObjectList({
             <td>
               <Box
                 sx={{
-                  display: "flex",
-                  gap: "1rem",
-                  justifyContent: "flex-end",
+                  display: 'flex',
+                  gap: '1rem',
+                  justifyContent: 'flex-end'
                 }}
               >
                 {Actions && <Actions data={a} />}

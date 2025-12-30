@@ -38,7 +38,8 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
   const url = path.startsWith('http') ? path : `${API_URL}${path}`;
 
   const headers = new Headers(init.headers);
-  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const isFormData = init.body instanceof FormData;
+  if (!headers.has('Content-Type') && !isFormData) headers.set('Content-Type', 'application/json');
 
   const pathname = window.location.pathname;
 

@@ -34,24 +34,24 @@ const Actions = ({ data }: { data?: any }) => {
   const handleCopy = useCallback(() => {
     setCopy({ ...data, id: null });
     setOpenApartment(true);
-  }, []);
+  }, [data, setOpenApartment]);
 
   const handleDelete = useCallback(() => {
     deleteApartment(data.id)
       .then(() => {
-        enqueueSnackbar("Квартира успешно удалено", {
-          variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+        enqueueSnackbar('Квартира успешно удалено', {
+          variant: 'success',
+          anchorOrigin: { vertical: 'top', horizontal: 'right' }
         });
         value?.fetchApartments(value?.apartmentParams);
       })
       .catch((err) =>
         enqueueSnackbar(err, {
-          variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+          variant: 'error',
+          anchorOrigin: { vertical: 'top', horizontal: 'right' }
         })
       );
-  }, [data]);
+  }, [data.id, value]);
 
   return (
     <>

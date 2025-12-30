@@ -10,22 +10,23 @@ import TransitionModal from "@/components/elements/TransitionModal";
 import CardLayout from "@/components/layouts/CardLayout";
 import useHandleFiles from "@/hooks/useHandleFiles";
 import { createApartment, updateApartment } from "@/services/apartment.service";
-import SinglePageContext from "@/utils/context/SinglePageContext";
-import { Box, Stack } from "@mui/material";
-import { useFormikContext } from "formik";
-import { enqueueSnackbar } from "notistack";
-import React, { useCallback, useContext, useMemo, useState } from "react";
-import * as yup from "yup";
+import { deleteDocument } from '@/services/document.service';
+import SinglePageContext from '@/utils/context/SinglePageContext';
+import { Box, Stack } from '@mui/material';
+import { useFormikContext } from 'formik';
+import { enqueueSnackbar } from 'notistack';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
+import * as yup from 'yup';
 
 const schema = yup.object().shape({
-  room: yup.string().required("Обязательное поле"),
-  floor: yup.number().required("Обязательное поле"),
-  price: yup.number().required("Обязательное поле"),
-  number: yup.number().required("Обязательное поле"),
-  entrance: yup.string().required("Обязательное поле"),
-  block: yup.string().required("Обязательное поле"),
-  area: yup.number().required("Обязательное поле"),
-  building: yup.string().required("Обязательное поле"),
+  room: yup.string().required('Обязательное поле'),
+  floor: yup.number().required('Обязательное поле'),
+  price: yup.number().required('Обязательное поле'),
+  number: yup.number().required('Обязательное поле'),
+  entrance: yup.string().required('Обязательное поле'),
+  block: yup.string().required('Обязательное поле'),
+  area: yup.number().required('Обязательное поле'),
+  building: yup.string().required('Обязательное поле')
 });
 
 function FloorSelector({ buildings }: { buildings: any }) {
@@ -40,18 +41,18 @@ function FloorSelector({ buildings }: { buildings: any }) {
       }
     }
 
-    console.log("topis", options);
+    console.log('topis', options);
 
     return options;
   }, [buildings, values?.building]);
 
-  return <SelectForm label="Этаж" name="floor" options={floors} />;
+  return <SelectForm label='Этаж' name='floor' options={floors} />;
 }
 
 export default function ApartmentCreateModal({
   openModal,
   setOpenModal,
-  data,
+  data
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
@@ -64,31 +65,35 @@ export default function ApartmentCreateModal({
 
   const initData = useMemo(
     () => ({
-      room: data?.room ?? "",
-      floor: data?.floor ?? "",
-      building: data?.building?.id ?? "",
-      price: data?.price ?? "",
-      number: data?.number ?? "",
-      entrance: data?.entrance ?? "",
-      block: data?.block ?? "",
-      area: data?.area ?? "",
+      room: data?.room ?? '',
+      floor: data?.floor ?? '',
+      building: data?.building?.id ?? '',
+      price: data?.price ?? '',
+      number: data?.number ?? '',
+      entrance: data?.entrance ?? '',
+      block: data?.block ?? '',
+      area: data?.area ?? ''
     }),
     [data]
   );
 
   const buildings = useMemo(
-    () =>
-      value?.buildings?.map((i: any) => ({ value: i.id, label: i.name })) ?? [],
+    () => value?.buildings?.map((i: any) => ({ value: i.id, label: i.name })) ?? [],
     [value?.buildings]
   );
 
-  const handleSubmit = (body: any, { resetForm }: any) => {
+  const handleSubmit = async (body: any, { resetForm }: any) => {
+    if (image) {
+      const res = await uploadFile(image);
+      if (res && res.id) body.photo = res.id;
+    }
     if (data && data.id) {
+      if (data.photo) deleteDocument(data.photo);
       updateApartment(body, data.id)
         .then(() => {
-          enqueueSnackbar("Квартира успешно обновлена", {
-            variant: "success",
-            anchorOrigin: { vertical: "top", horizontal: "right" },
+          enqueueSnackbar('Квартира успешно обновлена', {
+            variant: 'success',
+            anchorOrigin: { vertical: 'top', horizontal: 'right' }
           });
           setOpenModal(false);
           resetForm();
@@ -96,16 +101,16 @@ export default function ApartmentCreateModal({
         })
         .catch((err) =>
           enqueueSnackbar(err, {
-            variant: "error",
-            anchorOrigin: { vertical: "top", horizontal: "right" },
+            variant: 'error',
+            anchorOrigin: { vertical: 'top', horizontal: 'right' }
           })
         );
     } else
       createApartment(body)
         .then(() => {
-          enqueueSnackbar("Квартира успешно создан", {
-            variant: "success",
-            anchorOrigin: { vertical: "top", horizontal: "right" },
+          enqueueSnackbar('Квартира успешно создан', {
+            variant: 'success',
+            anchorOrigin: { vertical: 'top', horizontal: 'right' }
           });
           setOpenModal(false);
           resetForm();
@@ -113,8 +118,8 @@ export default function ApartmentCreateModal({
         })
         .catch((err) =>
           enqueueSnackbar(err, {
-            variant: "error",
-            anchorOrigin: { vertical: "top", horizontal: "right" },
+            variant: 'error',
+            anchorOrigin: { vertical: 'top', horizontal: 'right' }
           })
         );
   };
@@ -130,73 +135,45 @@ export default function ApartmentCreateModal({
           schema={schema}
           init={initData}
           handleSubmit={(...props) => {
-            console.log("props", ...props);
+            console.log('props', ...props);
             handleSubmit(...props);
           }}
         >
           <Stack spacing={2}>
             <Box
               sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: "1rem",
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: '1rem'
               }}
             >
               <UploadImageForm handleImage={handleImage} />
 
               <Stack spacing={2}>
-                <InputForm
-                  label="Комнат"
-                  name="room"
-                  inputProps={{ type: "number" }}
-                />
+                <InputForm label='Комнат' name='room' inputProps={{ type: 'number' }} />
                 <FloorSelector buildings={value?.buildings ?? []} />
 
-                <InputForm
-                  label="Цена"
-                  inputProps={{ type: "number" }}
-                  name="price"
-                />
-                <InputForm label="Подъезд" name="entrance" />
+                <InputForm label='Цена' inputProps={{ type: 'number' }} name='price' />
+                <InputForm label='Подъезд' name='entrance' />
               </Stack>
               <Stack spacing={2}>
-                <SelectForm
-                  label="Объект"
-                  name="building"
-                  options={buildings}
-                />
-                <InputForm
-                  label="Номер квартиры"
-                  name="number"
-                  inputProps={{ type: "number" }}
-                />
-                <InputForm label="Блок" name="block" />
-                <InputForm
-                  label="кв2м"
-                  name="area"
-                  inputProps={{ type: "number" }}
-                />
+                <SelectForm label='Объект' name='building' options={buildings} />
+                <InputForm label='Номер квартиры' name='number' inputProps={{ type: 'number' }} />
+                <InputForm label='Блок' name='block' />
+                <InputForm label='кв2м' name='area' inputProps={{ type: 'number' }} />
               </Stack>
             </Box>
 
             <Box
               sx={{
-                display: "flex",
-                gap: "1rem",
-                justifyContent: "flex-end",
-                pt: "1rem",
+                display: 'flex',
+                gap: '1rem',
+                justifyContent: 'flex-end',
+                pt: '1rem'
               }}
             >
-              <PrimaryButton
-                label="Сохранить"
-                sx={{ width: "150px" }}
-                type="submit"
-              />
-              <SecondaryButton
-                onClick={() => setOpenModal(false)}
-                label="Отмена"
-                sx={{ width: "150px" }}
-              />
+              <PrimaryButton label='Сохранить' sx={{ width: '150px' }} type='submit' />
+              <SecondaryButton onClick={() => setOpenModal(false)} label='Отмена' sx={{ width: '150px' }} />
               {/* {data && (
                 <RedButton
                   label="Удалить"
