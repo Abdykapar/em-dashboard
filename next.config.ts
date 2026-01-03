@@ -12,9 +12,7 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'nurkeldi-public-asset-bucket.s3.us-west-2.amazonaws.com',
-        port: '',
-        pathname: '**',
-        search: ''
+        pathname: '/**'
       }
     ]
   }
