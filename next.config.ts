@@ -7,14 +7,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL
   },
   images: {
-    remotePatterns: [
-      new URL('https://nurkeldi-public-asset-bucket.s3.us-west-2.amazonaws.com/**'),
-      {
-        protocol: 'https',
-        hostname: 'nurkeldi-public-asset-bucket.s3.us-west-2.amazonaws.com',
-        pathname: '/**'
-      }
-    ]
+    domains: ['nurkeldi-public-asset-bucket.s3.us-west-2.amazonaws.com']
   }
 };
 
