@@ -26,7 +26,7 @@ export default function ObjectList({ Actions }: { Actions?: React.ComponentType<
                 }}
               >
                 {a.photo && a.photo.file ? (
-                  <Image alt='' width={56} height={56} src={a.photo?.file} />
+                  <img alt='' width={56} height={56} src={a.photo?.file} />
                 ) : (
                   <Box
                     sx={{
