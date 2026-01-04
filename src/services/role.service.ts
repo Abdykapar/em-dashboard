@@ -3,9 +3,9 @@ import { apiFetch } from './http';
 import { Permission } from './permission.service';
 
 export interface RoleInterface {
-  id?: string;
+  id: string;
   name?: string;
-  permissions?: Permission[];
+  permissions: Permission[];
 }
 
 interface ModulePermission {
