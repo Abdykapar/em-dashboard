@@ -21,9 +21,7 @@ export default function RoleForm() {
 
   async function fetchRoles() {
     const roles = await getList();
-    setRoles(
-      roles.results.map((role) => ({ value: role.id, label: role.name ?? "" }))
-    );
+    setRoles(roles.results.map((role: any) => ({ value: role.id, label: role.name ?? '' })));
   }
 
   return (
