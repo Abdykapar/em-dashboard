@@ -13,14 +13,9 @@ export function useClientsList(init = true) {
     page?: number;
     pageSize?: number;
     data_source?: string;
+    sort?: string;
   }) => {
-    const {
-      status,
-      search,
-      page = 0,
-      pageSize = 10,
-      data_source,
-    } = params ?? {};
+    const { status, search, page = 0, pageSize = 10, data_source, sort = '' } = params ?? {};
     setCurrentPage(page + 1);
     setIsLoading(true);
     setData([]);
@@ -29,7 +24,8 @@ export function useClientsList(init = true) {
       limit: pageSize,
       search,
       offset: page * pageSize,
-      data_source: data_source === "all" ? "" : data_source,
+      data_source: data_source === 'all' ? '' : data_source,
+      ordering: sort
     })
       .then((res) => {
         setData(res.results);

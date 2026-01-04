@@ -12,6 +12,7 @@ import useHandleFiles from "@/hooks/useHandleFiles";
 import { createApartment, updateApartment } from "@/services/apartment.service";
 import { deleteDocument } from '@/services/document.service';
 import SinglePageContext from '@/utils/context/SinglePageContext';
+import handleApiError from '@/utils/handleApiError';
 import { Box, Stack } from '@mui/material';
 import { useFormikContext } from 'formik';
 import { enqueueSnackbar } from 'notistack';
@@ -99,12 +100,9 @@ export default function ApartmentCreateModal({
           resetForm();
           value?.fetchApartments(value?.apartmentParams);
         })
-        .catch((err) =>
-          enqueueSnackbar(err, {
-            variant: 'error',
-            anchorOrigin: { vertical: 'top', horizontal: 'right' }
-          })
-        );
+        .catch((err) => {
+          handleApiError(err);
+        });
     } else
       createApartment(body)
         .then(() => {
@@ -116,12 +114,9 @@ export default function ApartmentCreateModal({
           resetForm();
           value?.fetchApartments(value?.apartmentParams);
         })
-        .catch((err) =>
-          enqueueSnackbar(err, {
-            variant: 'error',
-            anchorOrigin: { vertical: 'top', horizontal: 'right' }
-          })
-        );
+        .catch((err) => {
+          handleApiError(err);
+        });
   };
 
   const handleImage = useCallback(async (images: File[]) => {

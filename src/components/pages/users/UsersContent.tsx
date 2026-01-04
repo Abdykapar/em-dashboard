@@ -19,13 +19,7 @@ import { useAppSelector } from "@/store/hooks";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import { paymentAmount } from "@/utils/helpers";
 import SinglePageContext from "@/utils/context/SinglePageContext";
-
-const columns: DefaultTableColumnType[] = [
-  { key: "full_name", title: "ФИО" },
-  { key: "total_amount", title: "Обащая сумма" },
-  { key: "monthly_payment", title: "Эжемесячно" },
-  { key: "square_meters", title: "кв2м" },
-];
+import SortIcon from '@/components/icons/SortIcon';
 
 function ContentHeader({ count }: { count?: number }) {
   const context = useContext(SinglePageContext);
@@ -41,34 +35,55 @@ function ContentHeader({ count }: { count?: number }) {
   return (
     <Box
       sx={{
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between'
       }}
     >
       <GeneralInfoCard
         Icon={<WalletIcon />}
-        title="Поступление"
-        mainText="4 000 000 сом"
-        date="Обновлен: 14:45 10.02.2025"
+        title='Поступление'
+        mainText='4 000 000 сом'
+        date='Обновлен: 14:45 10.02.2025'
       />
       <GeneralInfoCard
-        Icon={<Profile2UserIcon color="var(--mui-palette-text-secondary)" />}
-        title="Общие клиенты"
-        mainText={count ?? "0"}
-        date="Обновлен: 14:45 10.02.2025"
+        Icon={<Profile2UserIcon color='var(--mui-palette-text-secondary)' />}
+        title='Общие клиенты'
+        mainText={count ?? '0'}
+        date='Обновлен: 14:45 10.02.2025'
       />
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        <BaseInputForm
-          handleChange={handleSearch}
-          Icon={SearchIcon}
-          placeholder="Кого ищите?"
-        />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <BaseInputForm handleChange={handleSearch} Icon={SearchIcon} placeholder='Кого ищите?' />
         <IconButton>
           <ExcelIcon />
         </IconButton>
       </Box>
+    </Box>
+  );
+}
+
+function Wrapper({
+  children,
+  onSort,
+  field,
+  currentSort
+}: {
+  children: React.ReactNode;
+  onSort?: (sort: string) => void;
+  field: string;
+  currentSort: string;
+}) {
+  const handleSort = () => {
+    const generatedSort = currentSort === field ? `-${field}` : currentSort === `-${field}` ? field : field;
+    onSort?.(generatedSort);
+  };
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
+      {children}
+      <IconButton onClick={handleSort}>
+        <SortIcon />
+      </IconButton>
     </Box>
   );
 }
@@ -78,7 +93,7 @@ export default function UsersContent({
   count,
   isLoading,
   fetch,
-  currentPage,
+  currentPage
 }: {
   data?: any;
   count?: number;
@@ -91,6 +106,49 @@ export default function UsersContent({
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
+  const [sort, setSort] = useState<string>('');
+
+  const fetchData = useCallback(
+    (sort: any) => {
+      fetch({
+        data_source: value?.tab?.value,
+        search: value?.search,
+        sort
+      });
+    },
+    [fetch, value]
+  );
+
+  const handleSort = useCallback(
+    (nextSort: string) => {
+      setSort(nextSort);
+      fetchData(nextSort);
+    },
+    [fetchData]
+  );
+
+  const columns: DefaultTableColumnType[] = [
+    { key: 'full_name', title: 'ФИО' },
+    {
+      key: 'total_amount',
+      title: 'Обащая сумма',
+      Wrapper: ({ children }) => (
+        <Wrapper onSort={handleSort} field='total_amount' currentSort={sort}>
+          {children}
+        </Wrapper>
+      )
+    },
+    {
+      key: 'monthly_payment',
+      title: 'Эжемесячно',
+      Wrapper: ({ children }) => (
+        <Wrapper onSort={handleSort} field='monthly_payment' currentSort={sort}>
+          {children}
+        </Wrapper>
+      )
+    },
+    { key: 'square_meters', title: 'кв2м' }
+  ];
 
   const rows: DefaultTableRowType[] = useMemo(() => {
     return data.map((item: any) => ({
@@ -98,7 +156,7 @@ export default function UsersContent({
       total_amount: paymentAmount(item.total_amount),
       monthly_payment: paymentAmount(item.monthly_payment),
       square_meters: `${item.square_meters} кв2м`,
-      data: item,
+      data: item
     }));
   }, [data]);
 
@@ -113,16 +171,17 @@ export default function UsersContent({
         page: page - 1,
         search: value?.search,
         data_source: value?.tab?.value,
+        sort
       });
     },
-    [fetch, value]
+    [fetch, value, sort]
   );
 
   const paginationProps = useMemo(
     () => ({
       count: Math.ceil((count ?? 1) / 10),
       onChange: handlePagination,
-      page: currentPage,
+      page: currentPage
     }),
     [count, currentPage, handlePagination]
   );
@@ -133,7 +192,7 @@ export default function UsersContent({
         <Stack spacing={3}>
           <ContentHeader count={count} />
 
-          {menu === "row" ? (
+          {menu === 'row' ? (
             <DefaultTable
               rows={rows}
               columns={columns}
@@ -142,19 +201,11 @@ export default function UsersContent({
               paginationProps={paginationProps}
             />
           ) : (
-            <UsersListSlider
-              paginationProps={paginationProps}
-              data={data}
-              handleClick={handleClick}
-            />
+            <UsersListSlider paginationProps={paginationProps} data={data} handleClick={handleClick} />
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal
-        openModal={show}
-        setOpenModal={setShow}
-        data={selectedUser}
-      />
+      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
     </>
   );
 }

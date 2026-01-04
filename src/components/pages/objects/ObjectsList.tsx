@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import BaseText, { BaseText2 } from "@/components/elements/Texts";
-import SinglePageContext from "@/utils/context/SinglePageContext";
-import { FormatNumberWithSpaces } from "@/utils/helpers";
-import { Box, Stack } from "@mui/material";
-import Image from 'next/image';
+import BaseText, { BaseText2 } from '@/components/elements/Texts';
+import SinglePageContext from '@/utils/context/SinglePageContext';
+import { FormatNumberWithSpaces } from '@/utils/helpers';
+import { Box, Stack } from '@mui/material';
 import React, { useContext } from 'react';
 
 export default function ObjectList({ Actions }: { Actions?: React.ComponentType<{ data?: any }> }) {
@@ -17,6 +16,12 @@ export default function ObjectList({ Actions }: { Actions?: React.ComponentType<
       <tbody>
         {apartments?.map((a: any) => (
           <tr key={a.id}>
+            <td>
+              <Stack spacing={2}>
+                <BaseText2>Номер</BaseText2>
+                <BaseText>{a.number}</BaseText>
+              </Stack>
+            </td>
             <td width='200px'>
               <Box
                 sx={{

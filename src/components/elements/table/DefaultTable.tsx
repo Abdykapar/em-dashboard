@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ReactNode } from 'react';
 import BasePagination from '../BasePagination';
 import { PaginationProps } from '@mui/material';
@@ -6,6 +7,7 @@ import TableSkeleton from '../skeletons/TableSkeleton';
 export interface DefaultTableColumnType {
   title: string;
   key: keyof DefaultTableRowType;
+  Wrapper?: React.FC<any> | null;
 }
 
 export interface DefaultTableRowType {
@@ -34,7 +36,7 @@ export default function DefaultTable({
           <thead>
             <tr>
               {columns.map((i: DefaultTableColumnType) => (
-                <th key={i.title}>{i.title}</th>
+                <th key={i.title}>{i.Wrapper ? <i.Wrapper>{i.title}</i.Wrapper> : i.title}</th>
               ))}
             </tr>
           </thead>

@@ -10,18 +10,18 @@ import DollarSignIcon from "@/components/icons/DollarSignIcon";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { paymentAmount } from "@/utils/helpers";
-import { Box, PaginationProps, Stack } from "@mui/material";
-import React, { useMemo } from "react";
-import PaymentStatus from "./PaymentStatus";
-import CompletionDate from "./CompletionDate";
-import PeopleIcon from "../icons/PeopleIcon";
+import { Box, PaginationProps, Stack } from '@mui/material';
+import React, { useMemo } from 'react';
+import PaymentStatus from './PaymentStatus';
+import CompletionDate from './CompletionDate';
+import PeopleIcon from '../icons/PeopleIcon';
 
 export default function UsersList({
   handleClick,
   data,
   isLoading,
   paginationProps,
-  count,
+  count
 }: {
   data?: any[];
   paginationProps?: PaginationProps;
@@ -30,45 +30,41 @@ export default function UsersList({
   count?: number;
 }) {
   const columns: DefaultTableColumnType[] = [
-    { key: "name", title: "ФИО" },
-    { key: "date", title: "Дата" },
-    { key: "phone", title: "Номер" },
-    { key: "payment", title: "Оплата" },
-    { key: "status", title: "Статус" },
-    { key: "ac", title: "" },
+    { key: 'name', title: 'ФИО' },
+    { key: 'date', title: 'Дата' },
+    { key: 'phone', title: 'Номер' },
+    { key: 'payment', title: 'Оплата' },
+    {
+      key: 'status',
+      title: 'Статус'
+    },
+    { key: 'ac', title: '' }
   ];
   const rows: any = useMemo(() => {
     return data?.map((item) => ({
       id: item.id,
       name: item.full_name,
       date: <CompletionDate date={item.completion_date} />,
-      phone: item.phone_numbers?.join(", "),
+      phone: item.phone_numbers?.join(', '),
       payment: paymentAmount(item.monthly_payment),
       data: item,
-      status: (
-        <PaymentStatus
-          status={item.payment_status}
-          count={item.overdue_status_count}
-        />
-      ),
+      status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />,
       ac: (
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
           <NotificationIconV2 />
         </Box>
-      ),
+      )
     }));
   }, [data]);
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <Box
-          sx={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}
-        >
-          <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+          <Box sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <DollarSignIcon />
             <BaseText>Оплата Клиентов</BaseText>
           </Box>
-          <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <PeopleIcon />
             <span>{count}</span>
           </Box>
