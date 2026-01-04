@@ -16,11 +16,37 @@ import { deleteApartment } from "@/services/apartment.service";
 import { enqueueSnackbar } from "notistack";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import ConfirmModal from "@/components/elements/ConfirmModal";
+import SimplePopover from '@/components/elements/SimplePopover';
+import DotsIcon from '@/components/icons/DotsIcon';
+import { TextButton } from '@/components/elements/buttons/Buttons';
+
+function DotsButton(props: React.PropsWithChildren) {
+  return (
+    <IconButton {...props}>
+      <DotsIcon />
+    </IconButton>
+  );
+}
+
+function Content() {
+  return (
+    <>
+      <Stack
+        sx={{
+          backgroundColor: 'background.paper',
+          borderRadius: '8px',
+          padding: '5px 0'
+        }}
+      >
+        <TextButton label='Продано' />
+      </Stack>
+    </>
+  );
+}
 
 const Actions = ({ data }: { data?: any }) => {
   const [copy, setCopy] = useState(null);
-  const { setOpen: setOpenApartment, Modal: ApartmentModal } =
-    useModalHook(ApartmentCreateModal);
+  const { setOpen: setOpenApartment, Modal: ApartmentModal } = useModalHook(ApartmentCreateModal);
   const { setOpen, Modal, open } = useModalHook(ConfirmModal);
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
@@ -55,20 +81,21 @@ const Actions = ({ data }: { data?: any }) => {
 
   return (
     <>
-      <IconButton onClick={() => setOpen(true)}>
-        <TrashIcon />
-      </IconButton>
+      <SimplePopover Component={DotsButton} Content={Content} />
       <IconButton onClick={handleCopy}>
         <CopyIcon />
       </IconButton>
       <IconButton onClick={handleEdit}>
         <Edit2Icon />
       </IconButton>
+      <IconButton onClick={() => setOpen(true)}>
+        <TrashIcon />
+      </IconButton>
 
       <ApartmentModal data={_data} />
       <Modal
         handleConfirm={handleDelete}
-        question="Вы уверены, что хотите удалить?"
+        question='Вы уверены, что хотите удалить?'
         handleClose={() => setOpen(false)}
         open={open}
       />

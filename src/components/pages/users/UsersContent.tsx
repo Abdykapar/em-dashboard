@@ -110,11 +110,12 @@ export default function UsersContent({
 
   const fetchData = useCallback(
     (sort: any) => {
-      fetch({
-        data_source: value?.tab?.value,
-        search: value?.search,
-        sort
-      });
+      if (sort)
+        fetch({
+          data_source: value?.tab?.value,
+          search: value?.search,
+          sort
+        });
     },
     [fetch, value]
   );

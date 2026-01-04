@@ -31,7 +31,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     debouncedRef.current(value);
-  }, [value?.search, value?.tab]);
+  }, [value, value.search, value.tab]);
 
   // create debounced fn once
   const debouncedRef = useRef(
