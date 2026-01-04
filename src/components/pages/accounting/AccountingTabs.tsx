@@ -12,16 +12,19 @@ export default function AccountingTabs({
   setSelectedTab,
   selectedTab,
   fetch,
-  setSearch
+  setSearch,
+  dataSource
 }: {
   fetch: (data: any) => void;
   tabs: Tab[];
   selectedTab: Tab;
   setSelectedTab: (tab: Tab) => void;
   setSearch: (s: string) => void;
+  dataSource: string;
 }) {
   const fetchRef = useRef(fetch);
   const statusRef = useRef(selectedTab.value);
+  const dataSourceRef = useRef(dataSource);
 
   useEffect(() => {
     fetchRef.current = fetch;
@@ -31,10 +34,14 @@ export default function AccountingTabs({
     statusRef.current = selectedTab.value;
   }, [selectedTab.value]);
 
+  useEffect(() => {
+    dataSourceRef.current = dataSource;
+  }, [dataSource]);
+
   // create debounced fn once
   const debouncedRef = useRef(
     debounce((value: string) => {
-      fetchRef.current?.({ status: statusRef.current, search: value });
+      fetchRef.current?.({ status: statusRef.current, search: value, data_source: dataSourceRef.current });
     }, 500)
   );
 
