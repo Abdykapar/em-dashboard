@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RequestResponse } from '@/types';
 import { apiFetch } from './http';
 import { Permission } from './permission.service';
@@ -46,7 +47,7 @@ export async function updateModules({ id, ...rest }: RoleInterface): Promise<Req
   });
 }
 
-export async function createRole(body: RoleInterface): Promise<RequestResponse<RoleInterface>> {
+export async function createRole(body: any): Promise<RequestResponse<RoleInterface>> {
   return apiFetch(`accounts/roles/create/`, {
     method: 'POST',
     body: JSON.stringify(body),
