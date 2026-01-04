@@ -27,7 +27,7 @@ export default function FormikForm({
       onSubmit={handleSubmit}
     >
       {({ handleSubmit: _handleSubmit, errors }) => {
-        console.log(errors);
+        console.log('errors', errors);
         return <Form onSubmit={_handleSubmit}>{children}</Form>;
       }}
     </Formik>

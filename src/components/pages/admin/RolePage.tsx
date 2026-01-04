@@ -35,37 +35,39 @@ function RoleForm({
   handleSubmit,
   roles,
   permissions,
+  fetchRoles
 }: {
   handleSubmit: (values: RolePageProps) => void;
   roles: RoleInterface[];
   permissions: PermissionInterface[];
+  fetchRoles: () => Promise<void>;
 }) {
   return (
     <FormikForm
       init={{
-        role_id: roles[0]?.id || "",
-        role_name: "",
+        role_id: roles[0]?.id || '',
+        role_name: '',
         permissions: null,
-        extra_functions: {},
+        extra_functions: {}
       }}
       schema={schema}
       handleSubmit={handleSubmit}
     >
       <Box
         sx={{
-          display: "grid",
-          gap: "1rem",
-          gridTemplateColumns: "1fr 1fr 1fr",
+          display: 'grid',
+          gap: '1rem',
+          gridTemplateColumns: '1fr 1fr 1fr'
         }}
       >
         <Box
           sx={{
-            display: "grid",
-            gridTemplateRows: "200px auto",
-            gap: "1rem",
+            display: 'grid',
+            gridTemplateRows: '200px auto',
+            gap: '1rem'
           }}
         >
-          <NewRoleForm />
+          <NewRoleForm fetchRoles={fetchRoles} />
           <RoleList roles={roles} />
         </Box>
         <RoleSettingsForm roles={roles} permissions={permissions} />
@@ -81,16 +83,20 @@ function RolePageImpl() {
   const [loading, setLoading] = useState(false);
 
   const fetchRoles = async () => {
+    const { results } = await getList();
+    setRoles(results?.sort((a, b) => (a?.name || '').localeCompare(b?.name || '')) || []);
+  };
+
+  const fetchAll = async () => {
     setLoading(true);
     const perms = await getPermissions();
     setPermissions(perms.modules);
-    const { results } = await getList();
-    setRoles(results?.sort((a, b) => (a?.name || '').localeCompare(b?.name || '')) || []);
+    await fetchRoles();
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchRoles();
+    fetchAll();
   }, []);
 
   const handleSubmit = (values: RolePageProps) => {
@@ -98,18 +104,18 @@ function RolePageImpl() {
     updateModules({
       id: values?.role_id,
       name: values?.role_name,
-      permissions: perms.filter((i) => i),
+      permissions: perms.filter((i) => i)
     })
       .then(() => {
-        enqueueSnackbar("Роль успешно обновлена", {
-          variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+        enqueueSnackbar('Роль успешно обновлена', {
+          variant: 'success',
+          anchorOrigin: { vertical: 'top', horizontal: 'right' }
         });
       })
       .catch(() => {
-        enqueueSnackbar("Ошибка при обновлении роли", {
-          variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+        enqueueSnackbar('Ошибка при обновлении роли', {
+          variant: 'error',
+          anchorOrigin: { vertical: 'top', horizontal: 'right' }
         });
       });
   };
@@ -117,11 +123,7 @@ function RolePageImpl() {
   return loading ? (
     <RoleSkeleton />
   ) : (
-    <RoleForm
-      handleSubmit={handleSubmit}
-      roles={roles}
-      permissions={permissions}
-    />
+    <RoleForm handleSubmit={handleSubmit} roles={roles} permissions={permissions} fetchRoles={fetchRoles} />
   );
 }
 

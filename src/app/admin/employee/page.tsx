@@ -64,7 +64,6 @@ export default function page() {
               <EmailForm />
             </Stack>
 
-            {/* <FormikErrorMessage /> */}
           </FormikForm>
         </Box>
       </MainLayout>
