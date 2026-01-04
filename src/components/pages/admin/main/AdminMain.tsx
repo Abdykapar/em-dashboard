@@ -1,30 +1,55 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { TextButton } from '@/components/elements/buttons/Buttons';
+import SimplePopover from '@/components/elements/SimplePopover';
 import DefaultTable from '@/components/elements/table/DefaultTable';
 import SettingsIcon from '@/components/icons/SettingsIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { UserInterface } from '@/services/user.service';
 import theme from '@/theme';
-import { Chip } from '@mui/material';
+import { Chip, IconButton, Stack } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import React, { useMemo } from 'react';
+import { Eye } from 'lucide-react';
 
 const columns = [
   { key: 'name', title: 'ФИО', width: '200px' },
   { key: 'email', title: 'Почта', width: '260px' },
   { key: 'phone', title: 'Номер' },
   { key: 'status', title: 'Статус' },
-  { key: 'settings', title: '', width: '60px' }
+  { key: 'settings', title: '', width: '10px' },
+  { key: 'view', title: '', width: '10px' }
 ];
+
+function SettingsButton(props: React.PropsWithChildren) {
+  return (
+    <IconButton>
+      <SettingsIcon {...props} color={theme.palette.primary.main} />
+    </IconButton>
+  );
+}
+
+function Content() {
+  return (
+    <>
+      <Stack
+        sx={{
+          backgroundColor: 'background.paper',
+          borderRadius: '8px',
+          padding: '5px 0'
+        }}
+      >
+        <TextButton label='Приостоновить' />
+        <TextButton label='Возобновить' />
+        <TextButton label='Удалить' />
+      </Stack>
+    </>
+  );
+}
 
 export default function AdminMain({ data }: { data: UserInterface[] }) {
   const router = useRouter();
-
-  const handleSettings = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    console.log('settings');
-  };
 
   const rows = useMemo(
     () =>
@@ -40,20 +65,19 @@ export default function AdminMain({ data }: { data: UserInterface[] }) {
             size='small'
           />
         ),
-        settings: <SettingsIcon color={theme.palette.primary.main} onClick={handleSettings} />
+        settings: <SimplePopover Component={SettingsButton} Content={Content} />,
+        view: (
+          <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
+            <Eye style={{ stroke: theme.palette.primary.main }} />
+          </IconButton>
+        )
       })),
-    [data]
+    [data, router]
   );
 
-  const handleClick = (item: any) => {
-    router.push(`/admin/general/${item.id}`);
-  };
   return (
     <CardLayout>
-      {/* <TableHeader columns={columns} />
-      <TableContent columns={columns} rows={rows} handleClick={handleClick} /> */}
-
-      <DefaultTable columns={columns} rows={rows} handleClick={handleClick} />
+      <DefaultTable columns={columns} rows={rows} />
     </CardLayout>
   );
 }

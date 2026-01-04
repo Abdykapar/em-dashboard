@@ -3,8 +3,10 @@
 import React from 'react';
 import Notification from './Notification';
 import { Avatar } from '@mui/material';
+import { useAppSelector } from '@/store/hooks';
 
 export default function Header() {
+  const user = useAppSelector((state) => state.user.currentUser);
   return (
     <div className='em-header'>
       <div className='em-header__company'>Nurkeldi Kurulush</div>
@@ -25,7 +27,7 @@ export default function Header() {
             onClick={handleMenu}
             color='inherit'
           > */}
-          <Avatar>A</Avatar>
+          <Avatar>{user?.email?.at(0)?.toUpperCase()}</Avatar>
           {/* </IconButton> */}
           {/* <Menu
             id='menu-appbar'
