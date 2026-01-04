@@ -61,13 +61,12 @@ function SelectContent<T>({
             outline: 'none'
           }}
         >
-          <Stack>
+          <Stack sx={{ borderRadius: '8px', px: '5px' }}>
             <WhiteButton
               label={allLabel}
               sx={{
                 width: '100%',
                 borderBottom: '1px solid #e0e0e0',
-                borderTop: '1px solid #e0e0e0',
                 borderRadius: '0 !important'
               }}
               onClick={() => onSelect(null)}

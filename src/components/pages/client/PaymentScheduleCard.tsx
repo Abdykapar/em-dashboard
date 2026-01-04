@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseText, { BaseTitle } from '@/components/elements/Texts';
 import CardLayout from '@/components/layouts/CardLayout';
+import { paymentAmount } from '@/utils/helpers';
 import { Box, Stack } from '@mui/material';
 import React from 'react';
 
@@ -23,6 +24,7 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
             <th>#</th>
             <th>Дата</th>
             <th>Сумма</th>
+            <th>Оплачено</th>
             <th>Статус</th>
           </tr>
         </thead>
@@ -32,7 +34,8 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
               <tr key={index} className={checkPaymentStatus(item)}>
                 <td>{index + 1}</td>
                 <td>{item.payment_date}</td>
-                <td>{item.amount_income}</td>
+                <td>{paymentAmount(item.amount_income)}</td>
+                <td>{paymentAmount(item.amount_expense)}</td>
                 <td>{item.status === 'paid' ? 'Оплачен' : 'Не опл'}</td>
               </tr>
             ))

@@ -12,6 +12,7 @@ import PrimaryButton from "./buttons/Buttons";
 import MessagesIcon from "../icons/MessagesIcon";
 import { useClientQuery } from "@/hooks/service/useClientQuery";
 import PaymentScheduleSkeleton from "./skeletons/PaymentScheduleSkeleton";
+import { paymentAmount } from '@/utils/helpers';
 
 export default function UserInfoModal({
   openModal,
@@ -42,14 +43,14 @@ export default function UserInfoModal({
       ? Math.min((totalPaid / data.total_amount) * 100, 100).toFixed(2) + "%"
       : "0%";
     return [
-      { value1: "ФИО", value2: client?.full_name },
-      { value1: "кв2:", value2: `${client?.square_meters} кв2м` },
-      { value1: "мес. оплата:", value2: `${client?.monthly_payment} сом` },
-      { value1: "Номер:", value2: client?.phone_numbers?.join(", ") },
-      { value1: "Общая сумма:", value2: `${client?.total_amount} сом` },
-      { value1: "В процентах", value2: percentagePaid },
-      { value1: "Менеджер:", value2: client?.manager },
-      { value1: "Завершение:", value2: client?.completion_date },
+      { value1: 'ФИО', value2: client?.full_name },
+      { value1: 'кв2:', value2: `${client?.square_meters} кв2м` },
+      { value1: 'мес. оплата:', value2: paymentAmount(client?.monthly_payment) },
+      { value1: 'Номер:', value2: client?.phone_numbers?.join(', ') },
+      { value1: 'Общая сумма:', value2: paymentAmount(client?.total_amount) },
+      { value1: 'В процентах', value2: percentagePaid },
+      { value1: 'Менеджер:', value2: client?.manager },
+      { value1: 'Завершение:', value2: client?.completion_date }
     ];
   }, [
     client?.completion_date,

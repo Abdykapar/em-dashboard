@@ -7,26 +7,18 @@ import AccountingCards from "./AccountingCards";
 import AccountingTabs from "./AccountingTabs";
 import AccountingUsersList from "./AccountingUsersList";
 import { Tab } from "@/components/elements/Tabs";
-import { PAYMENT_STATUSES } from "@/utils/contstants";
-import { useClientsList } from "@/hooks/service/useClientsList";
+import { statusTabs } from '@/utils/contstants';
+import { useClientsList } from '@/hooks/service/useClientsList';
 import SelectObjects from '@/components/elements/SelectObjects';
 
-const tabs = [
-  { name: 'Просроченные', value: PAYMENT_STATUSES.OVERDUE },
-  { name: 'Оплачено', value: PAYMENT_STATUSES.PAID },
-  { name: 'Частично', value: PAYMENT_STATUSES.PARTIAL },
-  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT },
-  { name: 'Не оплачено', value: PAYMENT_STATUSES.UNPAID }
-];
-
 export default function AccountingPage() {
-  const [selectedTab, setSelectedTab] = useState<Tab>(tabs[0]);
+  const [selectedTab, setSelectedTab] = useState<Tab>(statusTabs[0]);
   const { data, fetch, isLoading, count, currentPage } = useClientsList(false);
   const [search, setSearch] = useState('');
   const [dataSource, setDataSource] = useState('');
 
   useEffect(() => {
-    fetch({ status: PAYMENT_STATUSES.OVERDUE });
+    fetch();
   }, []);
 
   const handleStatusChange = useCallback(
@@ -69,7 +61,7 @@ export default function AccountingPage() {
           <AccountingCards />
           <AccountingTabs
             selectedTab={selectedTab}
-            tabs={tabs}
+            tabs={statusTabs}
             setSelectedTab={handleStatusChange}
             fetch={fetch}
             setSearch={setSearch}

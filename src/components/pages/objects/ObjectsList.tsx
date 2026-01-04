@@ -16,12 +16,6 @@ export default function ObjectList({ Actions }: { Actions?: React.ComponentType<
       <tbody>
         {apartments?.map((a: any) => (
           <tr key={a.id}>
-            <td>
-              <Stack spacing={2}>
-                <BaseText2>Номер</BaseText2>
-                <BaseText>{a.number}</BaseText>
-              </Stack>
-            </td>
             <td width='200px'>
               <Box
                 sx={{
@@ -48,6 +42,12 @@ export default function ObjectList({ Actions }: { Actions?: React.ComponentType<
                   <BaseText>{a.room}</BaseText>
                 </Stack>
               </Box>
+            </td>
+            <td>
+              <Stack spacing={2}>
+                <BaseText2>Номер</BaseText2>
+                <BaseText>{a.number}</BaseText>
+              </Stack>
             </td>
             <td>
               <Stack spacing={2}>

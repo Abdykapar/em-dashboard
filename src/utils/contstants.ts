@@ -486,3 +486,12 @@ export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
   [PAYMENT_STATUSES.OVERPAYMENT]: "info",
   [PAYMENT_STATUSES.UNPAID]: "default",
 };
+
+export const statusTabs = [
+  { name: 'Все', value: 'all' },
+  { name: 'Просроченные', value: PAYMENT_STATUSES.OVERDUE },
+  { name: 'Оплачено', value: PAYMENT_STATUSES.PAID },
+  { name: 'Частично', value: PAYMENT_STATUSES.PARTIAL },
+  { name: 'Переплата', value: PAYMENT_STATUSES.OVERPAYMENT },
+  { name: 'Не оплачено', value: PAYMENT_STATUSES.UNPAID }
+];

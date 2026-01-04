@@ -20,7 +20,7 @@ export function useClientsList(init = true) {
     setIsLoading(true);
     setData([]);
     clientList({
-      payment_status: status,
+      payment_status: status === 'all' ? '' : status,
       limit: pageSize,
       search,
       offset: page * pageSize,

@@ -14,22 +14,25 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import UserInfoModal from "@/components/elements/UserInfoModal";
-import UsersListSlider from "@/components/elements/UsersListSlider";
-import { useAppSelector } from "@/store/hooks";
-import BaseInputForm from "@/components/elements/forms/BaseInputForm";
-import { paymentAmount } from "@/utils/helpers";
-import SinglePageContext from "@/utils/context/SinglePageContext";
+import UsersListSlider from '@/components/elements/UsersListSlider';
+import BaseInputForm from '@/components/elements/forms/BaseInputForm';
+import { paymentAmount } from '@/utils/helpers';
+import SinglePageContext from '@/utils/context/SinglePageContext';
 import SortIcon from '@/components/icons/SortIcon';
+import useSearchHook from '@/hooks/useSearchHook';
 
 function ContentHeader({ count }: { count?: number }) {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
+  const fetchSearchFunc = (params: any) => value?.fetch({ data_source: value?.tab?.value, ...params });
+  const { debouncedRef } = useSearchHook(fetchSearchFunc);
 
   const handleSearch = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setValue?.({ ...value, search: e.target.value });
+      debouncedRef.current({ search: e.target.value, page: 0 });
     },
-    [value]
+    [debouncedRef, setValue, value]
   );
 
   return (
@@ -102,7 +105,6 @@ export default function UsersContent({
   currentPage: number;
 }) {
   const [show, setShow] = useState(false);
-  const { menu } = useAppSelector((state) => state.pages.usersPage);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
@@ -114,6 +116,7 @@ export default function UsersContent({
         fetch({
           data_source: value?.tab?.value,
           search: value?.search,
+          status: value?.status?.value,
           sort
         });
     },
@@ -193,7 +196,7 @@ export default function UsersContent({
         <Stack spacing={3}>
           <ContentHeader count={count} />
 
-          {menu === 'row' ? (
+          {value?.view?.value === 'row' ? (
             <DefaultTable
               rows={rows}
               columns={columns}
