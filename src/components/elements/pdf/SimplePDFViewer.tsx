@@ -1102,36 +1102,30 @@ export default function SimplePDFViewer() {
   const [pageImages, setPageImages] = useState<PageImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [signatures, setSignatures] = useState<SignatureType[]>([]);
-  const [currentSignature, setCurrentSignature] = useState<SignaturePoint[]>(
-    []
-  );
+  const [currentSignature, setCurrentSignature] = useState<SignaturePoint[]>([]);
   const [showSignaturePad, setShowSignaturePad] = useState(false);
   const [isSignatureMode, setIsSignatureMode] = useState(false);
-  const [signaturePosition, setSignaturePosition] = useState<SignaturePosition>(
-    { x: 0, y: 0, page: 1 }
-  );
+  const [signaturePosition, setSignaturePosition] = useState<SignaturePosition>({ x: 0, y: 0, page: 1 });
   const [zoom, setZoom] = useState(1);
 
   // Load PDF.js from CDN
-  useEffect(() => {
-    const loadPdfJs = async () => {
-      if (!window.pdfjsLib) {
-        const script = document.createElement('script');
-        script.src =
-          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        script.onload = () => {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        };
-        document.head.appendChild(script);
-      }
-    };
-    loadPdfJs();
-  }, []);
+  // useEffect(() => {
+  //   const loadPdfJs = async () => {
+  //     if (!window.pdfjsLib) {
+  //       const script = document.createElement('script');
+  //       script.src =
+  //         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  //       script.onload = () => {
+  //         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+  //           'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  //       };
+  //       document.head.appendChild(script);
+  //     }
+  //   };
+  //   loadPdfJs();
+  // }, []);
 
-  const handleFileUpload = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const file = input?.files?.[0];
     if (!file || file.type !== 'application/pdf') {
@@ -1148,7 +1142,7 @@ export default function SimplePDFViewer() {
       // Load with PDF.js for rendering
       if (window.pdfjsLib) {
         const pdf: PDFDocument = await window.pdfjsLib.getDocument({
-          data: arrayBuffer,
+          data: arrayBuffer
         }).promise;
         // setPdfDoc(pdf);
         setTotalPages(pdf.numPages);
@@ -1169,8 +1163,7 @@ export default function SimplePDFViewer() {
   const loadPdfLib = async () => {
     if (!window.PDFLib) {
       const script = document.createElement('script');
-      script.src =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
       document.head.appendChild(script);
 
       return new Promise<void>((resolve) => {
@@ -1208,16 +1201,12 @@ export default function SimplePDFViewer() {
       });
 
       // Add signatures to each page
-      for (const [pageNum, pageSignatures] of Object.entries(
-        signaturesByPage
-      )) {
+      for (const [pageNum, pageSignatures] of Object.entries(signaturesByPage)) {
         const page = pages[parseInt(pageNum) - 1];
         const { width: pdfWidth, height: pdfHeight } = page.getSize();
 
         // Get the corresponding page image to calculate scaling
-        const pageImage = pageImages.find(
-          (img) => img.pageNumber === parseInt(pageNum)
-        );
+        const pageImage = pageImages.find((img) => img.pageNumber === parseInt(pageNum));
         if (!pageImage) continue;
 
         // Calculate scaling factors
@@ -1234,18 +1223,13 @@ export default function SimplePDFViewer() {
         for (const signature of pageSignatures) {
           try {
             // Convert signature to PNG and embed it
-            const signatureImageBytes = await fetch(signature.dataURL).then(
-              (res) => res.arrayBuffer()
-            );
-            const signatureImage = await signedPdfDoc.embedPng(
-              signatureImageBytes
-            );
+            const signatureImageBytes = await fetch(signature.dataURL).then((res) => res.arrayBuffer());
+            const signatureImage = await signedPdfDoc.embedPng(signatureImageBytes);
 
             // Convert display coordinates to PDF coordinates
             // Note: signature coordinates are stored in original display coordinates (before any scaling)
             const pdfX = signature.x * scaleX;
-            const pdfY =
-              pdfHeight - signature.y * scaleY - signature.height * scaleY;
+            const pdfY = pdfHeight - signature.y * scaleY - signature.height * scaleY;
             const pdfSigWidth = signature.width * scaleX;
             const pdfSigHeight = signature.height * scaleY;
 
@@ -1253,7 +1237,7 @@ export default function SimplePDFViewer() {
               x: pdfX,
               y: pdfY,
               width: pdfSigWidth,
-              height: pdfSigHeight,
+              height: pdfSigHeight
             });
           } catch (error) {
             console.error('Error adding signature to page:', error);
@@ -1294,14 +1278,14 @@ export default function SimplePDFViewer() {
 
       await page.render({
         canvasContext: context,
-        viewport: viewport,
+        viewport: viewport
       }).promise;
 
       images.push({
         pageNumber: pageNum,
         dataUrl: canvas.toDataURL(),
         width: viewport.width,
-        height: viewport.height,
+        height: viewport.height
       });
     }
     setPageImages(images);
@@ -1315,7 +1299,7 @@ export default function SimplePDFViewer() {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            height: '400px',
+            height: '400px'
           }}
         >
           <BaseText>Loading PDF...</BaseText>
@@ -1331,7 +1315,7 @@ export default function SimplePDFViewer() {
           display: 'grid',
           gridTemplateRows: 'auto 1fr auto', // Header, PdfView (flexible), Footer
           height: '80vh', // Fixed height for the entire viewer
-          gap: '1rem',
+          gap: '1rem'
         }}
       >
         <ViewerHeader
@@ -1343,7 +1327,7 @@ export default function SimplePDFViewer() {
         <Box
           sx={{
             overflow: 'hidden', // Prevent this container from scrolling
-            minHeight: 0, // Important for grid items to shrink
+            minHeight: 0 // Important for grid items to shrink
           }}
         >
           <PdfView

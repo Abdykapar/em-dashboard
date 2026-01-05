@@ -11,7 +11,10 @@ const PDFSignatureComponent = () => {
   const [signatures, setSignatures] = useState<any[]>([]);
   const [isSignatureMode, setIsSignatureMode] = useState(false);
   const [showSignaturePad, setShowSignaturePad] = useState(false);
-  const [signaturePosition, setSignaturePosition] = useState<{ x: number; y: number; page?: number }>({ x: 0, y: 0 });
+  const [signaturePosition, setSignaturePosition] = useState<{ x: number; y: number; page?: number }>({
+    x: 0,
+    y: 0
+  });
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentSignature, setCurrentSignature] = useState<any[]>([]);
   const [zoom, setZoom] = useState(1);
@@ -22,28 +25,27 @@ const PDFSignatureComponent = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load PDF.js from CDN
-  useEffect(() => {
-    const loadPdfJs = async () => {
-      if (!window.pdfjsLib) {
-        const script = document.createElement('script');
-        script.src =
-          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        script.onload = () => {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        };
-        document.head.appendChild(script);
-      }
-    };
-    loadPdfJs();
-  }, []);
+  // useEffect(() => {
+  //   const loadPdfJs = async () => {
+  //     if (!window.pdfjsLib) {
+  //       const script = document.createElement('script');
+  //       script.src =
+  //         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  //       script.onload = () => {
+  //         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+  //           'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  //       };
+  //       document.head.appendChild(script);
+  //     }
+  //   };
+  //   loadPdfJs();
+  // }, []);
 
   // Load pdf-lib for PDF manipulation
   const loadPdfLib = async () => {
     if (!window.PDFLib) {
       const script = document.createElement('script');
-      script.src =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
       document.head.appendChild(script);
 
       return new Promise<void>((resolve) => {
@@ -67,8 +69,7 @@ const PDFSignatureComponent = () => {
 
       // Load with PDF.js for rendering
       if (window.pdfjsLib) {
-        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer })
-          .promise;
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         setPdfDoc(pdf);
         setTotalPages(pdf.numPages);
         setCurrentPage(1);
@@ -97,14 +98,14 @@ const PDFSignatureComponent = () => {
 
       await page.render({
         canvasContext: context,
-        viewport: viewport,
+        viewport: viewport
       }).promise;
 
       images.push({
         pageNumber: pageNum,
         dataUrl: canvas.toDataURL(),
         width: viewport.width,
-        height: viewport.height,
+        height: viewport.height
       });
     }
     setPageImages(images);
@@ -188,7 +189,7 @@ const PDFSignatureComponent = () => {
         y: signaturePosition.y,
         page: signaturePosition.page,
         width: 200,
-        height: 100,
+        height: 100
       };
 
       setSignatures([...signatures, newSignature]);
@@ -228,18 +229,14 @@ const PDFSignatureComponent = () => {
       });
 
       // Add signatures to each page
-      for (const [pageNum, pageSignatures] of Object.entries(
-        signaturesByPage
-      )) {
+      for (const [pageNum, pageSignatures] of Object.entries(signaturesByPage)) {
         const page = pages[parseInt(pageNum) - 1];
         const { height } = page.getSize();
 
         for (const signature of pageSignatures as any[]) {
           try {
             // Convert signature to PNG and embed it
-            const signatureImageBytes = await fetch(signature.dataURL).then(
-              (res) => res.arrayBuffer()
-            );
+            const signatureImageBytes = await fetch(signature.dataURL).then((res) => res.arrayBuffer());
             const signatureImage = await pdfDoc.embedPng(signatureImageBytes);
 
             // Calculate position (PDF coordinates start from bottom-left)
@@ -250,7 +247,7 @@ const PDFSignatureComponent = () => {
               x: x,
               y: y,
               width: signature.width,
-              height: signature.height,
+              height: signature.height
             });
           } catch (error) {
             console.error('Error adding signature to page:', error);
@@ -292,25 +289,21 @@ const PDFSignatureComponent = () => {
     }
   }, [showSignaturePad]);
 
-  const currentPageImage = pageImages.find(
-    (img) => img.pageNumber === currentPage
-  );
-  const currentPageSignatures = signatures.filter(
-    (sig) => sig.page === currentPage
-  );
+  const currentPageImage = pageImages.find((img) => img.pageNumber === currentPage);
+  const currentPageSignatures = signatures.filter((sig) => sig.page === currentPage);
 
   return (
     <div
       style={{
         minHeight: '100vh',
         backgroundColor: '#f9fafb',
-        padding: '16px',
+        padding: '16px'
       }}
     >
       <div
         style={{
           maxWidth: '1280px',
-          margin: '0 auto',
+          margin: '0 auto'
         }}
       >
         <div
@@ -318,7 +311,7 @@ const PDFSignatureComponent = () => {
             backgroundColor: 'white',
             borderRadius: '8px',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-            padding: '24px',
+            padding: '24px'
           }}
         >
           {/* Header */}
@@ -327,7 +320,7 @@ const PDFSignatureComponent = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              marginBottom: '24px',
+              marginBottom: '24px'
             }}
           >
             <h1
@@ -338,7 +331,7 @@ const PDFSignatureComponent = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                margin: 0,
+                margin: 0
               }}
             >
               📄 PDF Signature Tool
@@ -348,7 +341,7 @@ const PDFSignatureComponent = () => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
+                gap: '12px'
               }}
             >
               <input
@@ -372,14 +365,10 @@ const PDFSignatureComponent = () => {
                   border: 'none',
                   cursor: loading ? 'not-allowed' : 'pointer',
                   transition: 'background-color 0.2s',
-                  opacity: loading ? 0.5 : 1,
+                  opacity: loading ? 0.5 : 1
                 }}
-                onMouseOver={(e) =>
-                  !loading && ((e.target as HTMLElement).style.backgroundColor = '#1d4ed8')
-                }
-                onMouseOut={(e) =>
-                  !loading && ((e.target as HTMLElement).style.backgroundColor = '#2563eb')
-                }
+                onMouseOver={(e) => !loading && ((e.target as HTMLElement).style.backgroundColor = '#1d4ed8')}
+                onMouseOut={(e) => !loading && ((e.target as HTMLElement).style.backgroundColor = '#2563eb')}
               >
                 📁 {loading ? 'Loading...' : 'Upload PDF'}
               </button>
@@ -398,7 +387,7 @@ const PDFSignatureComponent = () => {
                       cursor: 'pointer',
                       transition: 'background-color 0.2s',
                       backgroundColor: isSignatureMode ? '#16a34a' : '#e5e7eb',
-                      color: isSignatureMode ? 'white' : '#374151',
+                      color: isSignatureMode ? 'white' : '#374151'
                     }}
                     onMouseOver={(e) => {
                       (e.target as HTMLElement).style.backgroundColor = isSignatureMode
@@ -411,8 +400,7 @@ const PDFSignatureComponent = () => {
                         : '#e5e7eb';
                     }}
                   >
-                    ✏️{' '}
-                    {isSignatureMode ? 'Exit Signature Mode' : 'Add Signature'}
+                    ✏️ {isSignatureMode ? 'Exit Signature Mode' : 'Add Signature'}
                   </button>
 
                   <button
@@ -422,19 +410,13 @@ const PDFSignatureComponent = () => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
-                      backgroundColor:
-                        signatures.length === 0 || loading
-                          ? '#9ca3af'
-                          : '#7c3aed',
+                      backgroundColor: signatures.length === 0 || loading ? '#9ca3af' : '#7c3aed',
                       color: 'white',
                       padding: '8px 16px',
                       borderRadius: '8px',
                       border: 'none',
-                      cursor:
-                        signatures.length === 0 || loading
-                          ? 'not-allowed'
-                          : 'pointer',
-                      transition: 'background-color 0.2s',
+                      cursor: signatures.length === 0 || loading ? 'not-allowed' : 'pointer',
+                      transition: 'background-color 0.2s'
                     }}
                     onMouseOver={(e) => {
                       if (signatures.length > 0 && !loading) {
@@ -464,12 +446,10 @@ const PDFSignatureComponent = () => {
                   border: '3px solid #f3f4f6',
                   borderTop: '3px solid #2563eb',
                   borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
+                  animation: 'spin 1s linear infinite'
                 }}
               ></div>
-              <p style={{ marginTop: '8px', color: '#6b7280' }}>
-                Processing PDF...
-              </p>
+              <p style={{ marginTop: '8px', color: '#6b7280' }}>Processing PDF...</p>
               <style>
                 {`
                   @keyframes spin {
@@ -489,7 +469,7 @@ const PDFSignatureComponent = () => {
                   fontSize: '20px',
                   fontWeight: '600',
                   color: '#374151',
-                  marginBottom: '8px',
+                  marginBottom: '8px'
                 }}
               >
                 Upload a PDF to get started
@@ -497,11 +477,10 @@ const PDFSignatureComponent = () => {
               <p
                 style={{
                   color: '#6b7280',
-                  marginBottom: '24px',
+                  marginBottom: '24px'
                 }}
               >
-                Add your signature anywhere on the document and download the
-                signed PDF
+                Add your signature anywhere on the document and download the signed PDF
               </p>
               <button
                 onClick={() => fileInputRef.current?.click()}
@@ -512,11 +491,9 @@ const PDFSignatureComponent = () => {
                   borderRadius: '8px',
                   border: 'none',
                   cursor: 'pointer',
-                  transition: 'background-color 0.2s',
+                  transition: 'background-color 0.2s'
                 }}
-                onMouseOver={(e) =>
-                  ((e.target as HTMLElement).style.backgroundColor = '#1d4ed8')
-                }
+                onMouseOver={(e) => ((e.target as HTMLElement).style.backgroundColor = '#1d4ed8')}
                 onMouseOut={(e) => ((e.target as HTMLElement).style.backgroundColor = '#2563eb')}
               >
                 📁 Choose PDF File
@@ -529,7 +506,7 @@ const PDFSignatureComponent = () => {
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '24px',
+                  gap: '24px'
                 }}
               >
                 {/* PDF Controls */}
@@ -540,37 +517,32 @@ const PDFSignatureComponent = () => {
                     justifyContent: 'space-between',
                     backgroundColor: '#f3f4f6',
                     padding: '16px',
-                    borderRadius: '8px',
+                    borderRadius: '8px'
                   }}
                 >
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '16px',
+                      gap: '16px'
                     }}
                   >
                     <button
-                      onClick={() =>
-                        setCurrentPage(Math.max(1, currentPage - 1))
-                      }
+                      onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                       disabled={currentPage <= 1}
                       style={{
                         padding: '8px 12px',
-                        backgroundColor:
-                          currentPage <= 1 ? '#9ca3af' : '#2563eb',
+                        backgroundColor: currentPage <= 1 ? '#9ca3af' : '#2563eb',
                         color: 'white',
                         borderRadius: '4px',
                         border: 'none',
-                        cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
+                        cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
                       }}
                       onMouseOver={(e) => {
-                        if (currentPage > 1)
-                          (e.target as HTMLElement).style.backgroundColor = '#1d4ed8';
+                        if (currentPage > 1) (e.target as HTMLElement).style.backgroundColor = '#1d4ed8';
                       }}
                       onMouseOut={(e) => {
-                        if (currentPage > 1)
-                          (e.target as HTMLElement).style.backgroundColor = '#2563eb';
+                        if (currentPage > 1) (e.target as HTMLElement).style.backgroundColor = '#2563eb';
                       }}
                     >
                       ← Previous
@@ -580,26 +552,22 @@ const PDFSignatureComponent = () => {
                       style={{
                         fontWeight: '500',
                         color: '#374151',
-                        whiteSpace: 'nowrap',
+                        whiteSpace: 'nowrap'
                       }}
                     >
                       Page {currentPage} of {totalPages}
                     </span>
 
                     <button
-                      onClick={() =>
-                        setCurrentPage(Math.min(totalPages, currentPage + 1))
-                      }
+                      onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                       disabled={currentPage >= totalPages}
                       style={{
                         padding: '8px 12px',
-                        backgroundColor:
-                          currentPage >= totalPages ? '#9ca3af' : '#2563eb',
+                        backgroundColor: currentPage >= totalPages ? '#9ca3af' : '#2563eb',
                         color: 'white',
                         borderRadius: '4px',
                         border: 'none',
-                        cursor:
-                          currentPage >= totalPages ? 'not-allowed' : 'pointer',
+                        cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer'
                       }}
                       onMouseOver={(e) => {
                         if (currentPage < totalPages)
@@ -618,13 +586,13 @@ const PDFSignatureComponent = () => {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '16px',
+                      gap: '16px'
                     }}
                   >
                     <label
                       style={{
                         color: '#374151',
-                        fontWeight: '500',
+                        fontWeight: '500'
                       }}
                     >
                       Zoom:
@@ -636,7 +604,7 @@ const PDFSignatureComponent = () => {
                         padding: '8px 12px',
                         border: '1px solid #d1d5db',
                         borderRadius: '8px',
-                        outline: 'none',
+                        outline: 'none'
                       }}
                     >
                       <option value={0.5}>50%</option>
@@ -660,7 +628,7 @@ const PDFSignatureComponent = () => {
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                       cursor: isSignatureMode ? 'crosshair' : 'default',
                       transform: `scale(${zoom})`,
-                      transformOrigin: 'top center',
+                      transformOrigin: 'top center'
                     }}
                     onClick={handlePageClick}
                   >
@@ -672,7 +640,7 @@ const PDFSignatureComponent = () => {
                           display: 'block',
                           maxWidth: '100%',
                           width: currentPageImage.width / 2,
-                          height: currentPageImage.height / 2,
+                          height: currentPageImage.height / 2
                         }}
                       />
                     )}
@@ -685,7 +653,7 @@ const PDFSignatureComponent = () => {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        pointerEvents: 'none',
+                        pointerEvents: 'none'
                       }}
                     >
                       {currentPageSignatures.map((signature) => (
@@ -697,16 +665,14 @@ const PDFSignatureComponent = () => {
                             top: signature.y * zoom,
                             width: signature.width * zoom,
                             height: signature.height * zoom,
-                            pointerEvents: 'auto',
+                            pointerEvents: 'auto'
                           }}
                           onMouseEnter={(e) => {
-                            const button =
-                              e.currentTarget.querySelector('button');
+                            const button = e.currentTarget.querySelector('button');
                             if (button) button.style.opacity = '1';
                           }}
                           onMouseLeave={(e) => {
-                            const button =
-                              e.currentTarget.querySelector('button');
+                            const button = e.currentTarget.querySelector('button');
                             if (button) button.style.opacity = '0';
                           }}
                         >
@@ -717,7 +683,7 @@ const PDFSignatureComponent = () => {
                               width: '100%',
                               height: '100%',
                               objectFit: 'contain',
-                              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))',
+                              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))'
                             }}
                           />
                           <button
@@ -741,7 +707,7 @@ const PDFSignatureComponent = () => {
                               transition: 'opacity 0.2s',
                               fontSize: '12px',
                               border: 'none',
-                              cursor: 'pointer',
+                              cursor: 'pointer'
                             }}
                           >
                             ✕
@@ -761,7 +727,7 @@ const PDFSignatureComponent = () => {
                           bottom: 0,
                           backgroundColor: 'rgba(59, 130, 246, 0.05)',
                           border: '2px dashed #60a5fa',
-                          pointerEvents: 'none',
+                          pointerEvents: 'none'
                         }}
                       >
                         <div
@@ -774,7 +740,7 @@ const PDFSignatureComponent = () => {
                             padding: '8px 16px',
                             borderRadius: '8px',
                             fontSize: '14px',
-                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
                           }}
                         >
                           ✏️ Click anywhere to add signature
@@ -791,14 +757,14 @@ const PDFSignatureComponent = () => {
                       backgroundColor: '#eff6ff',
                       border: '1px solid #bfdbfe',
                       borderRadius: '8px',
-                      padding: '16px',
+                      padding: '16px'
                     }}
                   >
                     <h3
                       style={{
                         fontWeight: '600',
                         color: '#1e40af',
-                        marginBottom: '8px',
+                        marginBottom: '8px'
                       }}
                     >
                       📝 Signatures Added: {signatures.length}
@@ -806,7 +772,7 @@ const PDFSignatureComponent = () => {
                     <div
                       style={{
                         fontSize: '14px',
-                        color: '#1d4ed8',
+                        color: '#1d4ed8'
                       }}
                     >
                       {Object.entries(
@@ -836,7 +802,7 @@ const PDFSignatureComponent = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      zIndex: 50,
+                      zIndex: 50
                     }}
                   >
                     <div
@@ -847,8 +813,7 @@ const PDFSignatureComponent = () => {
                         maxWidth: '512px',
                         width: '100%',
                         margin: '16px',
-                        boxShadow:
-                          '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
                       }}
                     >
                       <h3
@@ -858,7 +823,7 @@ const PDFSignatureComponent = () => {
                           marginBottom: '16px',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '8px',
+                          gap: '8px'
                         }}
                       >
                         ✏️ Create Your Signature
@@ -869,7 +834,7 @@ const PDFSignatureComponent = () => {
                           border: '2px solid #d1d5db',
                           borderRadius: '8px',
                           marginBottom: '16px',
-                          backgroundColor: 'white',
+                          backgroundColor: 'white'
                         }}
                       >
                         <canvas
@@ -880,7 +845,7 @@ const PDFSignatureComponent = () => {
                             width: '100%',
                             height: '100%',
                             cursor: 'crosshair',
-                            borderRadius: '8px',
+                            borderRadius: '8px'
                           }}
                           onMouseDown={startDrawing}
                           onMouseMove={draw}
@@ -897,18 +862,17 @@ const PDFSignatureComponent = () => {
                           backgroundColor: '#eff6ff',
                           padding: '12px',
                           borderRadius: '4px',
-                          borderLeft: '4px solid #60a5fa',
+                          borderLeft: '4px solid #60a5fa'
                         }}
                       >
-                        <strong>💡 Tip:</strong> Draw your signature clearly
-                        using your mouse or touchpad. This will be permanently
-                        added to your PDF document.
+                        <strong>💡 Tip:</strong> Draw your signature clearly using your mouse or touchpad.
+                        This will be permanently added to your PDF document.
                       </div>
 
                       <div
                         style={{
                           display: 'flex',
-                          justifyContent: 'space-between',
+                          justifyContent: 'space-between'
                         }}
                       >
                         <button
@@ -923,14 +887,10 @@ const PDFSignatureComponent = () => {
                             borderRadius: '8px',
                             border: 'none',
                             cursor: 'pointer',
-                            transition: 'background-color 0.2s',
+                            transition: 'background-color 0.2s'
                           }}
-                          onMouseOver={(e) =>
-                            ((e.target as HTMLElement).style.backgroundColor = '#4b5563')
-                          }
-                          onMouseOut={(e) =>
-                            ((e.target as HTMLElement).style.backgroundColor = '#6b7280')
-                          }
+                          onMouseOver={(e) => ((e.target as HTMLElement).style.backgroundColor = '#4b5563')}
+                          onMouseOut={(e) => ((e.target as HTMLElement).style.backgroundColor = '#6b7280')}
                         >
                           🗑️ Clear
                         </button>
@@ -938,7 +898,7 @@ const PDFSignatureComponent = () => {
                         <div
                           style={{
                             display: 'flex',
-                            gap: '12px',
+                            gap: '12px'
                           }}
                         >
                           <button
@@ -954,14 +914,10 @@ const PDFSignatureComponent = () => {
                               borderRadius: '8px',
                               border: 'none',
                               cursor: 'pointer',
-                              transition: 'background-color 0.2s',
+                              transition: 'background-color 0.2s'
                             }}
-                            onMouseOver={(e) =>
-                              ((e.target as HTMLElement).style.backgroundColor = '#9ca3af')
-                            }
-                            onMouseOut={(e) =>
-                              ((e.target as HTMLElement).style.backgroundColor = '#d1d5db')
-                            }
+                            onMouseOver={(e) => ((e.target as HTMLElement).style.backgroundColor = '#9ca3af')}
+                            onMouseOut={(e) => ((e.target as HTMLElement).style.backgroundColor = '#d1d5db')}
                           >
                             Cancel
                           </button>
@@ -973,18 +929,12 @@ const PDFSignatureComponent = () => {
                               alignItems: 'center',
                               gap: '8px',
                               padding: '8px 16px',
-                              backgroundColor:
-                                currentSignature.length === 0
-                                  ? '#9ca3af'
-                                  : '#16a34a',
+                              backgroundColor: currentSignature.length === 0 ? '#9ca3af' : '#16a34a',
                               color: 'white',
                               borderRadius: '8px',
                               border: 'none',
-                              cursor:
-                                currentSignature.length === 0
-                                  ? 'not-allowed'
-                                  : 'pointer',
-                              transition: 'background-color 0.2s',
+                              cursor: currentSignature.length === 0 ? 'not-allowed' : 'pointer',
+                              transition: 'background-color 0.2s'
                             }}
                             onMouseOver={(e) => {
                               if (currentSignature.length > 0) {
