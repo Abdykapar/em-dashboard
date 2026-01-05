@@ -18,6 +18,10 @@ export default function Main() {
     [fetch]
   );
 
+  const fetchData = useCallback(() => {
+    fetch({ status: status ?? '' });
+  }, [fetch, status]);
+
   return (
     <Stack spacing={3}>
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: '1rem' }}>
@@ -47,7 +51,7 @@ export default function Main() {
         />
       </Box>
 
-      <AdminMain data={data} />
+      <AdminMain data={data} fetch={fetchData} />
     </Stack>
   );
 }

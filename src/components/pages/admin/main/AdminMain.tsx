@@ -19,8 +19,7 @@ const columns = [
   { key: 'email', title: 'Почта', width: '260px' },
   { key: 'phone', title: 'Номер' },
   { key: 'status', title: 'Статус' },
-  { key: 'settings', title: '', width: '10px' },
-  { key: 'view', title: '', width: '10px' }
+  { key: 'settings', title: '', width: '10px' }
 ];
 
 function SettingsButton(props: React.PropsWithChildren) {
@@ -31,14 +30,15 @@ function SettingsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content({ user }: { user: UserInterface }) {
+function Content({ user, fetch }: { user: UserInterface; fetch: (params?: any) => void }) {
   const { updateStatus, isLoading } = useUpdateUser();
 
   const handleStatusChange = useCallback(
-    (status: string) => {
-      updateStatus({ status }, user.id);
+    async (status: string) => {
+      await updateStatus({ status }, user.id);
+      fetch();
     },
-    [updateStatus, user.id]
+    [updateStatus, user.id, fetch]
   );
 
   return (
@@ -63,11 +63,11 @@ function Content({ user }: { user: UserInterface }) {
   );
 }
 
-function Buttons({ user }: { user: UserInterface }) {
+function Buttons({ user, fetch }: { user: UserInterface; fetch: (params?: any) => void }) {
   const router = useRouter();
   return (
     <Box sx={{ display: 'flex', gap: '0.5rem' }}>
-      <SimplePopover Component={SettingsButton} Content={() => <Content user={user} />} />
+      <SimplePopover Component={SettingsButton} Content={() => <Content user={user} fetch={fetch} />} />
       <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
         <Eye style={{ stroke: theme.palette.primary.main }} />
       </IconButton>
@@ -75,7 +75,7 @@ function Buttons({ user }: { user: UserInterface }) {
   );
 }
 
-export default function AdminMain({ data }: { data: UserInterface[] }) {
+export default function AdminMain({ data, fetch }: { data: UserInterface[]; fetch: (params?: any) => void }) {
   const rows = useMemo(
     () =>
       data.map((user: UserInterface) => ({
@@ -90,9 +90,9 @@ export default function AdminMain({ data }: { data: UserInterface[] }) {
             size='small'
           />
         ),
-        settings: <Buttons user={user} />
+        settings: <Buttons user={user} fetch={fetch} />
       })),
-    [data]
+    [data, fetch]
   );
 
   return (

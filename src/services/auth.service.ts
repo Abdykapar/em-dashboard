@@ -55,7 +55,7 @@ export async function getCurrentUser(): Promise<LoginUser> {
 }
 export async function updateUser(data: Partial<LoginUser>, id: string): Promise<LoginUser> {
   return apiFetch<LoginUser>(`accounts/${id}/update/`, {
-    method: 'PUT',
+    method: 'PATCH',
     body: JSON.stringify(data)
   });
 }

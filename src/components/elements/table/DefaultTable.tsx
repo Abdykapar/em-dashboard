@@ -48,7 +48,7 @@ export default function DefaultTable({
                 style={{ cursor: handleClick ? 'pointer' : 'default' }}
               >
                 {columns.map((c, i) => (
-                  <td key={r.name + ' cells ' + i}>{r[c.key]}</td>
+                  <td key={r.name + ' cells ' + r.id + ' ' + i}>{r[c.key]}</td>
                 ))}
               </tr>
             ))}
