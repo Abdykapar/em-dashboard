@@ -29,7 +29,7 @@ export default function UsersList({
   isLoading?: boolean;
   handleClick?: (r: DefaultTableRowType) => void;
   count?: number;
-  loadingType: string;
+  loadingType?: string;
 }) {
   const columns: DefaultTableColumnType[] = [
     { key: 'name', title: 'ФИО' },
