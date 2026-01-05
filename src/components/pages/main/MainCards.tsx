@@ -10,31 +10,31 @@ import React, { ReactNode } from "react";
 
 const cards = [
   {
-    title: "Банковский счет",
+    title: 'Банковский счет',
     Icon: <BankIcon />,
-    mainText: "34 000 000 сом",
-    date: "Обновлен: 14:45 10.02.2025",
+    mainText: '34 000 000 сом',
+    date: 'Обновлен: 14:45 10.02.2025'
   },
   {
-    title: "Касса",
+    title: 'Касса',
     Icon: <WalletIcon />,
-    mainText: "4 000 000 сом",
-    date: "Обновлен: 14:45 10.02.2025",
-    extra: "+03%",
+    mainText: '4 000 000 сом',
+    date: 'Обновлен: 14:45 10.02.2025',
+    extra: '+03%'
   },
   {
-    title: "Общие клиенты",
+    title: 'Общие клиенты',
     Icon: <PeopleIcon />,
-    mainText: "367",
-    date: "Обновлен: 14:45 10.02.2025",
-    extra: "+3",
+    mainText: '367',
+    date: 'Обновлен: 14:45 10.02.2025',
+    extra: '+3'
   },
   {
-    title: "Новые продажи",
+    title: 'Новые продажи',
     Icon: <TrendUpIcon />,
-    mainText: "15 кв",
-    date: "Обновлен: 14:45 10.02.2025",
-  },
+    mainText: '15 кв',
+    date: 'Обновлен: 14:45 10.02.2025'
+  }
 ];
 
 function MainCard({

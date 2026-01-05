@@ -36,9 +36,9 @@ export default function ObjectsPage({
           buildings: data,
           fetchBuildings: fetch,
           fetchApartments,
-          apartments,
+          apartments
         },
-        setValue,
+        setValue
       }}
     >
       {children}

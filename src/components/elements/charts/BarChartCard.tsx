@@ -9,7 +9,7 @@ export default function BarChartCard() {
   return (
     <CardLayout>
       <Stack spacing={1}>
-        <ContainerTitle title='Расходы' Icon={<TrendDownIcon />} />
+        <ContainerTitle title='Расходы' Icon={<TrendDownIcon color='var(--mui-palette-info-main)' />} />
         <SimpleBarChart />
       </Stack>
     </CardLayout>

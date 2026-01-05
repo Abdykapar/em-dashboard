@@ -27,24 +27,31 @@ export default function ObjectCard({
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <img
-            style={{
-              maxWidth: "245px",
-              objectFit: "contain",
-              maxHeight: "245px",
-            }}
-            src="https://static.vecteezy.com/system/resources/previews/055/512/413/non_2x/plan-of-studio-apartment-with-kitchen-and-bedroom-floor-plan-with-furniture-placement-color-drawing-of-the-room-interior-design-in-top-view-vector.jpg"
-          />
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          {data?.photo?.file ? (
+            <img
+              style={{
+                maxWidth: '245px',
+                objectFit: 'contain',
+                maxHeight: '245px'
+              }}
+              src={data?.photo?.file}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: '245px',
+                height: '145px',
+                backgroundColor: 'var(--mui-palette-grey-300)',
+                borderRadius: '4px'
+              }}
+            ></Box>
+          )}
         </Box>
 
-        <RowInfo
-          data={rowInfo}
-          KeyWrapper={BaseText2}
-          ValueWrapper={BaseText}
-        />
+        <RowInfo data={rowInfo} KeyWrapper={BaseText2} ValueWrapper={BaseText} />
 
-        <Box sx={{ display: "flex", gap: "1rem" }}>{Actions}</Box>
+        <Box sx={{ display: 'flex', gap: '1rem' }}>{Actions}</Box>
       </Stack>
     </CardLayout>
   );

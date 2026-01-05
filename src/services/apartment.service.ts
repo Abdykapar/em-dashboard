@@ -14,6 +14,10 @@ export interface ApartmentInterface {
   building: string;
   status: string;
   reserved_by: string;
+  photo: {
+    id: string;
+    file: string;
+  } | null;
 }
 
 export async function createApartment(

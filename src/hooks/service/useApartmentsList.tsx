@@ -18,7 +18,7 @@ export function useApartmentsList(initialize: boolean = true) {
     status?: string;
   }) => {
     setIsLoading(true);
-    apartmentsList(params)
+    apartmentsList({ ...params, status: params?.status === 'all' ? '' : params?.status })
       .then((res: any) => {
         setData(res.results);
       })

@@ -61,22 +61,32 @@ function SelectContent<T>({
             outline: 'none'
           }}
         >
-          <Stack sx={{ borderRadius: '8px', px: '5px' }}>
+          <Stack>
             <WhiteButton
               label={allLabel}
               sx={{
                 width: '100%',
-                borderBottom: '1px solid #e0e0e0',
-                borderRadius: '0 !important'
+                borderBottom: '0.5px solid var(--mui-palette-border-main)',
+                borderRadius: '0 !important',
+                borderTopLeftRadius: '8px !important',
+                borderTopRightRadius: '8px !important'
               }}
               onClick={() => onSelect(null)}
             />
             {options.length
-              ? options.map((option) => (
+              ? options.map((option, index) => (
                   <WhiteButton
                     label={getOptionLabel(option)}
                     key={getOptionId(option)}
-                    sx={{ width: '100%', borderBottom: '1px solid #e0e0e0', borderRadius: '0 !important' }}
+                    sx={{
+                      width: '100%',
+                      borderBottom: '0.5px solid var(--mui-palette-border-main)',
+                      borderRadius: '0 !important',
+                      ...(index === options.length - 1 && {
+                        borderBottomLeftRadius: '8px !important',
+                        borderBottomRightRadius: '8px !important'
+                      })
+                    }}
                     onClick={() => onSelect(option)}
                   />
                 ))

@@ -9,10 +9,7 @@ export default function LineChartCard() {
   return (
     <CardLayout>
       <Stack spacing={1}>
-        <ContainerTitle
-          title='График'
-          Icon={<PresentationIcon color='var(--mui-palette-primary-main)' />}
-        />
+        <ContainerTitle title='График' Icon={<PresentationIcon color='var(--mui-palette-info-main)' />} />
         <SimpleLineChart />
       </Stack>
     </CardLayout>

@@ -14,7 +14,7 @@ export default function Header() {
         {/* <li className='em-header__menu-item'>
           <Search />
         </li> */}
-        <li className='em-header__menu-item'>14:45</li>
+        {/* <li className='em-header__menu-item'>14:45</li> */}
         <li className='em-header__menu-item'>
           <Notification />
         </li>

@@ -41,7 +41,7 @@ export default function MainUsersList() {
       status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />,
       ac: (
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <NotificationIconV2 />
+          <NotificationIconV2 color='var(--mui-palette-info-main)' />
         </Box>
       )
     }));
@@ -62,7 +62,7 @@ export default function MainUsersList() {
           }}
         >
           <Box sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <DollarSignIcon />
+            <DollarSignIcon color='var(--mui-palette-info-main)' />
             <BaseText>Оплата Клиентов</BaseText>
           </Box>
 

@@ -55,7 +55,7 @@ function SidebarItem({
             }}
           >
             <Box sx={{ display: 'flex', gap: '1rem' }}>
-              <Icon color={active ? theme.palette.text.secondary : theme.palette.grey[100]} />
+              <Icon color={active ? 'var(--mui-palette-info-main)' : 'var(--mui-palette-grey-100)'} />
               {name}
             </Box>
 
@@ -64,7 +64,7 @@ function SidebarItem({
                 sx={{
                   transform: active ? 'rotate(270deg)' : 'rotate(180deg)',
                   path: {
-                    stroke: active ? 'var(--mui-palette-text-primary)' : 'var(--mui-palette-grey-100)'
+                    stroke: active ? 'var(--mui-palette-info-main)' : 'var(--mui-palette-grey-100)'
                   },
                   display: 'flex',
                   alignItems: 'center'

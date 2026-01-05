@@ -30,11 +30,7 @@ function ApartmentStatus() {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const params = {
         ...(value.apartmentParams ?? {}),
-        status: e.target.checked
-          ? e.target.value === "all"
-            ? ""
-            : e.target.value
-          : "",
+        status: e.target.value
       };
       setValue?.({ ...value, apartmentParams: params });
       value?.fetchApartments(params);

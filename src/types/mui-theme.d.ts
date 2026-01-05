@@ -2,27 +2,29 @@ import "@mui/material/styles";
 
 declare module "@mui/material/styles" {
   interface Palette {
-    textSecondary: Palette["primary"];
-    backgroundSecondary: Palette["primary"];
-    text3: Palette["primary"];
-    text4: Palette["primary"];
-    text5: Palette["primary"];
-    red: Palette["primary"];
-    green: Palette["primary"];
-    whiteGrey: Palette["primary"];
-    blackBlue: Palette["primary"];
+    textSecondary: Palette['primary'];
+    backgroundSecondary: Palette['primary'];
+    text3: Palette['primary'];
+    text4: Palette['primary'];
+    text5: Palette['primary'];
+    red: Palette['primary'];
+    green: Palette['primary'];
+    whiteGrey: Palette['primary'];
+    blackBlue: Palette['primary'];
+    border: Palette['primary'];
   }
 
   interface PaletteOptions {
-    textSecondary?: PaletteOptions["primary"];
-    backgroundSecondary?: PaletteOptions["primary"];
-    text3?: PaletteOptions["primary"];
-    text4?: PaletteOptions["primary"];
-    text5?: PaletteOptions["primary"];
-    red?: PaletteOptions["primary"];
-    green?: PaletteOptions["primary"];
-    whiteGrey?: PaletteOptions["primary"];
-    blackBlue?: PaletteOptions["primary"];
+    textSecondary?: PaletteOptions['primary'];
+    backgroundSecondary?: PaletteOptions['primary'];
+    text3?: PaletteOptions['primary'];
+    text4?: PaletteOptions['primary'];
+    text5?: PaletteOptions['primary'];
+    red?: PaletteOptions['primary'];
+    green?: PaletteOptions['primary'];
+    whiteGrey?: PaletteOptions['primary'];
+    blackBlue?: PaletteOptions['primary'];
+    border?: Palette['primary'];
   }
 }
 
@@ -38,5 +40,6 @@ declare module "@mui/material/styles/createPalette" {
     green: string;
     whiteGrey: string;
     blackBlue: string;
+    border: string;
   }
 }

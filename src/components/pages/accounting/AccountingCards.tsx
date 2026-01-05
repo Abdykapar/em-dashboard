@@ -10,31 +10,31 @@ import React, { ReactNode } from "react";
 
 const cards = [
   {
-    title: "Общие клиенты",
+    title: 'Общие клиенты',
     Icon: <PeopleIcon />,
-    mainText: "367",
-    extra: "+3",
-    date: "Обновлен: 14:45 10.02.2025",
+    mainText: '367',
+    extra: '+3',
+    date: 'Обновлен: 14:45 10.02.2025'
   },
   {
-    title: "Поступление",
+    title: 'Поступление',
     Icon: <WalletIcon />,
-    mainText: "4 000 000 сом",
-    date: "Должен поступить февраль",
+    mainText: '4 000 000 сом',
+    date: 'Должен поступить февраль'
   },
   {
-    title: "Оплата клиентов",
+    title: 'Оплата клиентов',
     Icon: <CoinIcon />,
-    mainText: "1 234 432 сом",
-    date: "Обновлен: 14:45 10.02.2025",
-    extra: "26%",
+    mainText: '1 234 432 сом',
+    date: 'Обновлен: 14:45 10.02.2025',
+    extra: '26%'
   },
   {
-    title: "Новые продажи",
+    title: 'Новые продажи',
     Icon: <TrendUpIcon />,
-    mainText: "15 кв",
-    date: "Обновлен: 14:45 10.02.2025",
-  },
+    mainText: '15 кв',
+    date: 'Обновлен: 14:45 10.02.2025'
+  }
 ];
 
 function AccountingCard({

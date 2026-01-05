@@ -29,24 +29,21 @@ export default function NoteBookItem({
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        padding: "1rem",
-        width: "272px",
-        backgroundColor: "#FFF59A",
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '1rem',
+        width: '272px',
+        backgroundColor: '#FFF59A',
+        height: '275px',
 
-        ...(view
-          ? { maxHeight: "80vh", overflow: "auto" }
-          : { height: "275x" }),
+        ...(view ? { maxHeight: '80vh', overflow: 'auto' } : null)
       }}
     >
       <BaseText
         sxStyle={{
-          lineHeight: "150%",
-          display: "block",
-          ...(view
-            ? { height: "100%" }
-            : { height: "200px", overflow: "auto" }),
+          lineHeight: '150%',
+          display: 'block',
+          ...(view ? { height: '100%' } : { height: '200px', overflow: 'auto' })
         }}
         props={{ onClick: handleClick }}
       >
@@ -54,7 +51,7 @@ export default function NoteBookItem({
       </BaseText>
 
       {!view && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <IconButton onClick={() => setConfirmOpen(true)}>
             <TrashIcon />
           </IconButton>
@@ -63,8 +60,8 @@ export default function NoteBookItem({
             open={confirmOpen}
             handleClose={() => setConfirmOpen(false)}
             handleConfirm={onDelete}
-            question="Вы уверены?"
-            description="Вы действительно хотите удалить эту заметку?"
+            question='Вы уверены?'
+            description='Вы действительно хотите удалить эту заметку?'
           />
         </Box>
       )}
