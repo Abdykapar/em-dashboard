@@ -21,13 +21,15 @@ export default function UsersList({
   data,
   isLoading,
   paginationProps,
-  count
+  count,
+  loadingType
 }: {
   data?: any[];
   paginationProps?: PaginationProps;
   isLoading?: boolean;
   handleClick?: (r: DefaultTableRowType) => void;
   count?: number;
+  loadingType: string;
 }) {
   const columns: DefaultTableColumnType[] = [
     { key: 'name', title: 'ФИО' },
@@ -75,6 +77,7 @@ export default function UsersList({
           handleClick={handleClick}
           isLoading={isLoading}
           paginationProps={paginationProps}
+          loadingType={loadingType}
         />
       </Stack>
     </CardLayout>

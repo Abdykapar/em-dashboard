@@ -14,11 +14,14 @@ export function useClientsList(init = true) {
     pageSize?: number;
     data_source?: string;
     sort?: string;
+    append?: boolean;
   }) => {
-    const { status, search, page = 0, pageSize = 10, data_source, sort = '' } = params ?? {};
+    const { status, search, page = 0, pageSize = 10, data_source, sort = '', append = false } = params ?? {};
     setCurrentPage(page + 1);
     setIsLoading(true);
-    setData([]);
+    if (!append) {
+      setData([]);
+    }
     clientList({
       payment_status: status === 'all' ? '' : status,
       limit: pageSize,
@@ -28,7 +31,7 @@ export function useClientsList(init = true) {
       ordering: sort
     })
       .then((res) => {
-        setData(res.results);
+        setData((prev) => (append ? [...prev, ...res.results] : res.results));
         setCount(res.count);
       })
       .finally(() => setIsLoading(false));

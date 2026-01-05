@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ReactNode } from 'react';
 import BasePagination from '../BasePagination';
-import { PaginationProps } from '@mui/material';
+import { Box, CircularProgress, PaginationProps } from '@mui/material';
 import TableSkeleton from '../skeletons/TableSkeleton';
 
 export interface DefaultTableColumnType {
@@ -19,17 +19,19 @@ export default function DefaultTable({
   rows,
   paginationProps,
   handleClick,
-  isLoading
+  isLoading,
+  loadingType = 'skeleton'
 }: {
   isLoading?: boolean;
   columns: DefaultTableColumnType[];
   rows: DefaultTableRowType[];
   paginationProps?: PaginationProps;
   handleClick?: (r: DefaultTableRowType) => void;
+  loadingType?: string;
 }) {
   return (
     <>
-      {isLoading ? (
+      {isLoading && loadingType === 'skeleton' ? (
         <TableSkeleton />
       ) : (
         <table className='default-table'>
@@ -54,6 +56,11 @@ export default function DefaultTable({
             ))}
           </tbody>
         </table>
+      )}
+      {loadingType === 'progress' && (
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <CircularProgress color='inherit' enableTrackSlot size='30px' />
+        </Box>
       )}
       {paginationProps?.count ? <BasePagination {...paginationProps} /> : null}
     </>

@@ -2,11 +2,11 @@
 import FormikForm from "@/components/elements/forms/FormikForm";
 import MainLayout from "@/components/layouts/MainLayout";
 import { Stack } from "@mui/material";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import AccountingCards from "./AccountingCards";
-import AccountingTabs from "./AccountingTabs";
-import AccountingUsersList from "./AccountingUsersList";
-import { Tab } from "@/components/elements/Tabs";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AccountingCards from './AccountingCards';
+import AccountingTabs from './AccountingTabs';
+import AccountingUsersList from './AccountingUsersList';
+import { Tab } from '@/components/elements/Tabs';
 import { statusTabs } from '@/utils/contstants';
 import { useClientsList } from '@/hooks/service/useClientsList';
 import SelectObjects from '@/components/elements/SelectObjects';
@@ -16,10 +16,39 @@ export default function AccountingPage() {
   const { data, fetch, isLoading, count, currentPage } = useClientsList(false);
   const [search, setSearch] = useState('');
   const [dataSource, setDataSource] = useState('');
+  const isFetchingRef = useRef(false);
 
   useEffect(() => {
     fetch();
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) {
+      isFetchingRef.current = false;
+    }
+  }, [isLoading]);
+
+  const loadMore = useCallback(() => {
+    if (isLoading || isFetchingRef.current) return;
+    if (!count || data.length >= count) return;
+    isFetchingRef.current = true;
+    fetch({ page: currentPage, search, status: selectedTab.value, data_source: dataSource, append: true });
+  }, [count, currentPage, data.length, dataSource, fetch, isLoading, search, selectedTab.value]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const fullHeight = document.documentElement.scrollHeight;
+
+      if (windowHeight + scrollTop >= fullHeight - 200) {
+        loadMore();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [loadMore]);
 
   const handleStatusChange = useCallback(
     (tab: Tab) => {
@@ -27,13 +56,6 @@ export default function AccountingPage() {
       fetch({ status: tab.value, search, data_source: dataSource });
     },
     [fetch, search, dataSource]
-  );
-
-  const handlePagination = useCallback(
-    (e: any, page: number) => {
-      fetch({ page: page - 1, search, status: selectedTab.value, data_source: dataSource });
-    },
-    [fetch, search, selectedTab.value, dataSource]
   );
 
   const handleSelect = useCallback(
@@ -46,11 +68,10 @@ export default function AccountingPage() {
 
   const paginationProps = useMemo(
     () => ({
-      count: Math.ceil(count / 10),
-      onChange: handlePagination,
-      page: currentPage
+      count: 0,
+      loadingType: 'bottom'
     }),
-    [count, handlePagination, currentPage]
+    []
   );
 
   return (
@@ -67,12 +88,7 @@ export default function AccountingPage() {
             setSearch={setSearch}
             dataSource={dataSource}
           />
-          <AccountingUsersList
-            count={count}
-            paginationProps={paginationProps}
-            isLoading={isLoading}
-            data={data}
-          />
+          <AccountingUsersList paginationProps={paginationProps} count={count} data={data} />
         </Stack>
       </MainLayout>
     </FormikForm>

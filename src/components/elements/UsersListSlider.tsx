@@ -11,7 +11,7 @@ export default function UsersListSlider({
 }: {
   handleClick: (user: any) => void;
   data: any[];
-  paginationProps: PaginationProps;
+  paginationProps?: PaginationProps;
 }) {
   return (
     <Stack spacing={2}>

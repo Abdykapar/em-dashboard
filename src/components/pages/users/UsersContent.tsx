@@ -12,8 +12,8 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { useCallback, useContext, useMemo, useState } from "react";
-import UserInfoModal from "@/components/elements/UserInfoModal";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import UserInfoModal from '@/components/elements/UserInfoModal';
 import UsersListSlider from '@/components/elements/UsersListSlider';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { paymentAmount } from '@/utils/helpers';
@@ -95,8 +95,7 @@ export default function UsersContent({
   data,
   count,
   isLoading,
-  fetch,
-  currentPage
+  fetch
 }: {
   data?: any;
   count?: number;
@@ -122,6 +121,51 @@ export default function UsersContent({
     },
     [fetch, value]
   );
+
+  const isFetchingRef = useRef(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      isFetchingRef.current = false;
+    }
+  }, [isLoading]);
+
+  const loadMore = useCallback(() => {
+    if (isLoading || isFetchingRef.current) return;
+    if (!count || data.length >= count) return;
+    isFetchingRef.current = true;
+    fetch({
+      data_source: value?.tab?.value,
+      search: value?.search,
+      status: value?.status?.value,
+      sort: value?.sort,
+      append: true
+    });
+  }, [
+    count,
+    data.length,
+    fetch,
+    isLoading,
+    value?.search,
+    value?.sort,
+    value?.status?.value,
+    value?.tab?.value
+  ]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const fullHeight = document.documentElement.scrollHeight;
+
+      if (windowHeight + scrollTop >= fullHeight - 200) {
+        loadMore();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [loadMore]);
 
   const handleSort = useCallback(
     (nextSort: string) => {
@@ -169,27 +213,6 @@ export default function UsersContent({
     setSelectedUser(data);
   }, []);
 
-  const handlePagination = useCallback(
-    (e: any, page: number) => {
-      fetch({
-        page: page - 1,
-        search: value?.search,
-        data_source: value?.tab?.value,
-        sort
-      });
-    },
-    [fetch, value, sort]
-  );
-
-  const paginationProps = useMemo(
-    () => ({
-      count: Math.ceil((count ?? 1) / 10),
-      onChange: handlePagination,
-      page: currentPage
-    }),
-    [count, currentPage, handlePagination]
-  );
-
   return (
     <>
       <CardLayout>
@@ -202,10 +225,10 @@ export default function UsersContent({
               columns={columns}
               isLoading={isLoading}
               handleClick={(row: DefaultTableRowType) => handleClick(row?.data)}
-              paginationProps={paginationProps}
+              loadingType='progress'
             />
           ) : (
-            <UsersListSlider paginationProps={paginationProps} data={data} handleClick={handleClick} />
+            <UsersListSlider data={data} handleClick={handleClick} />
           )}
         </Stack>
       </CardLayout>

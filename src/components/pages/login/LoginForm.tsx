@@ -27,6 +27,7 @@ const schema = yup.object({
 export default function LoginForm() {
   const navigate = useRouter();
   const dispatch = useAppDispatch();
+  const [passwordVisible, setPasswordVisible] = React.useState(false);
 
   const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>('auth', { token: '', refresh: '' });
   const [, setUser] = useLocalStorage<{
@@ -112,9 +113,10 @@ export default function LoginForm() {
                 placeholder='Enter your password'
                 SuffixIcon={EyeSlashIcon}
                 value={values.password}
-                inputProps={{ type: 'password' }}
+                inputProps={{ type: passwordVisible ? 'text' : 'password' }}
                 handleChange={handleChange}
                 name='password'
+                handleSuffixClick={() => setPasswordVisible(!passwordVisible)}
               />
 
               <PrimaryButton type='submit' label='Log in' />
