@@ -7,16 +7,15 @@ import LayerIcon from "@/components/icons/LayerIcon";
 import LockIcon, { GreenLockIcon } from "@/components/icons/LockIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Permission } from "@/services/permission.service";
-import { extraFunctionsList, PERMISSIONS_LABEL } from "@/utils/contstants";
-import { Box, Stack } from "@mui/material";
-import { useFormikContext } from "formik";
-import React, { useEffect, useMemo } from "react";
+import { useAppSelector } from '@/store/hooks';
+import { extraFunctionsList, OWNER_PERMISSIONS, PERMISSIONS_LABEL } from '@/utils/contstants';
+import { Box, Stack } from '@mui/material';
+import { useFormikContext } from 'formik';
+import React, { useEffect, useMemo } from 'react';
 
-export default function ExtraFunctions({
-  permissions,
-}: {
-  permissions?: any[];
-}) {
+export default function ExtraFunctions({ permissions }: { permissions?: any[] }) {
+  const currentUser = useAppSelector((state) => state.user.currentUser);
+
   const context = useFormikContext<{
     current: string;
     extra_functions: any;
@@ -25,7 +24,7 @@ export default function ExtraFunctions({
   const { values, setFieldValue } = context ?? {};
 
   const currentPermission = useMemo(
-    () => permissions?.find((p: any) => p?.id === values?.current) || "",
+    () => permissions?.find((p: any) => p?.id === values?.current) || '',
     [permissions, values]
   );
 
@@ -35,7 +34,7 @@ export default function ExtraFunctions({
     () =>
       currentPermission?.permissions?.map((p: Permission) => ({
         title: p.codename,
-        key: p.id,
+        key: p.id
       })) || [],
     [currentPermission]
   );
@@ -44,24 +43,20 @@ export default function ExtraFunctions({
     () =>
       extraFunctions
         .filter((p: { title: string; key: string }) => {
-          return !!PERMISSIONS_LABEL[p?.title];
+          return currentUser?.is_owner
+            ? !!PERMISSIONS_LABEL[p?.title]
+            : !OWNER_PERMISSIONS.includes(p?.title) && !!PERMISSIONS_LABEL[p?.title];
         })
         .map((p: { title: string; key: string }) => ({
           ...p,
-          title: PERMISSIONS_LABEL[p.title],
+          title: PERMISSIONS_LABEL[p.title]
         })),
-    [extraFunctions]
+    [currentUser?.is_owner, extraFunctions]
   );
 
-  const defaultExtraFunctionKey = useMemo(
-    () => extraFunctions[0]?.key ?? null,
-    [extraFunctions]
-  );
+  const defaultExtraFunctionKey = useMemo(() => extraFunctions[0]?.key ?? null, [extraFunctions]);
 
-  const defaultFilteredExtraFunctionKey = useMemo(
-    () => filteredOptions[0]?.key ?? null,
-    [filteredOptions]
-  );
+  const defaultFilteredExtraFunctionKey = useMemo(() => filteredOptions[0]?.key ?? null, [filteredOptions]);
 
   useEffect(() => {
     const code = currentPermission?.code_name;
@@ -77,18 +72,14 @@ export default function ExtraFunctions({
     const currentExtra = values?.extra_functions;
 
     // If already set, do nothing.
-    if (
-      currentExtra &&
-      currentExtra[code] !== undefined &&
-      currentExtra[code] !== null
-    ) {
+    if (currentExtra && currentExtra[code] !== undefined && currentExtra[code] !== null) {
       return;
     }
 
     // Formik's setFieldValue expects a value — pass the new object directly.
-    setFieldValue("extra_functions", {
+    setFieldValue('extra_functions', {
       ...(currentExtra || {}),
-      [code]: defaultFilteredExtraFunctionKey || defaultExtraFunctionKey,
+      [code]: defaultFilteredExtraFunctionKey || defaultExtraFunctionKey
     });
   }, [
     currentPermission?.code_name,
@@ -97,18 +88,12 @@ export default function ExtraFunctions({
     defaultFilteredExtraFunctionKey,
     setFieldValue,
     values?.extra_functions,
-    values?.permissions,
+    values?.permissions
   ]);
 
-  function Wrapper({
-    children,
-    value,
-  }: {
-    children: React.ReactNode;
-    value: string;
-  }) {
+  function Wrapper({ children, value }: { children: React.ReactNode; value: string }) {
     return (
-      <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      <Box sx={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
         {currentValue === value ? <GreenLockIcon /> : <LockIcon />}
         {children}
       </Box>
@@ -118,7 +103,7 @@ export default function ExtraFunctions({
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <ContainerTitle title="Доп функции" Icon={<LayerIcon />} />
+        <ContainerTitle title='Доп функции' Icon={<LayerIcon />} />
 
         {extraFunctionsList.includes(currentPermission?.code_name) ? (
           <RadioForm

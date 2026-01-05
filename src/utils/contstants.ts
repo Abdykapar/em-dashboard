@@ -177,55 +177,55 @@ export const PERMISSIONS = {
 };
 
 export const permissionLabels = {
-  main: "Главная",
-  accounting: "Бухгалтерия",
-  analytics: "Аналитика",
-  staff_requests: "Заявки",
-  users: "Сотрудники",
-  issues: "Задачи",
-  documents: "Документы",
-  objects: "Объекты",
-  notepads: "Блокнот",
-  chat: "Чат",
-  sales_funnels: "Воронка",
-  signatures: "На подпись",
-  rating: "Рейтинг",
-  roles: "Админ",
-  clients: "Клиенты",
-  buildings: "Объекты",
-  admin_clients: "Админ Клиенты",
-  logs: "Журнал действий",
+  main: 'Главная',
+  accounting: 'Бухгалтерия',
+  analytics: 'Аналитика',
+  staff_requests: 'Заявки',
+  users: 'Сотрудники',
+  issues: 'Задачи',
+  documents: 'Документы',
+  objects: 'Объекты',
+  notepads: 'Блокнот',
+  chat: 'Чат',
+  sales_funnels: 'Воронка',
+  signatures: 'На подпись',
+  rating: 'Рейтинг',
+  roles: 'Роли',
+  clients: 'Клиенты',
+  buildings: 'Объекты',
+  admin_clients: 'Админ Клиенты',
+  logs: 'Журнал действий'
 };
 
 export const extraFunctionPermissions = {
   [PERMISSIONS.BUILDINGS]: {
-    manage_buildings: "Бронировать & Продажа",
-    share: "Только делиться",
+    manage_buildings: 'Бронировать & Продажа',
+    share: 'Только делиться'
   },
   [PERMISSIONS.STAFF_REQUESTS]: {
-    manage_issues: "Управлять вопросами",
-    view_only: "Только просмотр",
+    manage_issues: 'Управлять вопросами',
+    view_only: 'Только просмотр'
   },
   [PERMISSIONS.USERS]: {
-    manage_users: "Управлять пользователями",
-    view_only: "Только просмотр",
+    manage_users: 'Управлять пользователями',
+    view_only: 'Только просмотр'
   },
   [PERMISSIONS.DOCUMENTS]: {
-    manage_documents: "Управлять документами",
-    view_only: "Только просмотр",
+    manage_documents: 'Управлять документами',
+    view_only: 'Только просмотр'
   },
   [PERMISSIONS.CLIENTS]: {
-    manage_clients: "Управлять клиентами",
-    view_only: "Только просмотр",
+    manage_clients: 'Управлять клиентами',
+    view_only: 'Только просмотр'
   },
   [PERMISSIONS.CHAT]: {
-    full_access: "Полный доступ",
-    view_only: "Только просмотр",
+    full_access: 'Полный доступ',
+    view_only: 'Только просмотр'
   },
   [PERMISSIONS.SALES_FUNNELS]: {
-    manage_funnels: "Управлять воронками",
-    view_only: "Только просмотр",
-  },
+    manage_funnels: 'Управлять воронками',
+    view_only: 'Только просмотр'
+  }
 };
 
 export const extraFunctionsList = [
@@ -235,26 +235,30 @@ export const extraFunctionsList = [
   PERMISSIONS.DOCUMENTS,
   PERMISSIONS.CLIENTS,
   PERMISSIONS.CHAT,
-  PERMISSIONS.SALES_FUNNELS,
+  PERMISSIONS.SALES_FUNNELS
 ];
 
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
-  full_buildings_access: "Бронировать & Продажа",
-  share_buildings: "Только делиться",
-  archive_staff_requests: "Бухгалтер",
-  manage_staff_requests: "Остальные",
-  manager: "Менеджер",
-  manage_own_clients_only: "Только свои клиенты",
-  download_documents: "Возможность скачать документы",
-  view_documents: "Только просмотр",
-  download_excel_clients: "Возможность скачать по Excel",
-  view_clients: "Только просмотр",
-  send_mailings: "Отправлять рассылки",
-  view_chat: "Только чат",
-  view_others_clients: "Видеть других клиентов",
-  view_sales_funnels: "Только свои",
-  manage_signatures: "Бухгалтер",
+  full_buildings_access: 'Бронировать & Продажа',
+  share_buildings: 'Только делиться',
+  archive_staff_requests: 'Бухгалтер',
+  manage_staff_requests: 'Остальные',
+  manager: 'Менеджер',
+  manage_own_clients_only: 'Только свои клиенты',
+  download_documents: 'Возможность скачать документы',
+  view_documents: 'Только просмотр',
+  download_excel_clients: 'Возможность скачать по Excel',
+  view_clients: 'Только просмотр',
+  send_mailings: 'Отправлять рассылки',
+  view_chat: 'Только чат',
+  view_others_clients: 'Видеть других клиентов',
+  view_sales_funnels: 'Только свои',
+  manage_signatures: 'Бухгалтер',
+  full_users_access: 'Админ',
+  manage_buildings: 'Управлять (Создать/Редактировать/Удалять)'
 };
+
+export const OWNER_PERMISSIONS = ['full_users_access'];
 
 export const PERMISSIONS_LINKS = {
   [PERMISSIONS.STAFF_REQUESTS]: "/applications",

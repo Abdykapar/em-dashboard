@@ -40,7 +40,7 @@
 }
 
 .info-card {
-  width: 272px;
+  width: 100%;
   height: 104px;
   border-radius: 8px;
   padding: 16px;
@@ -49,6 +49,7 @@
   background-color: var(--mui-palette-background-paper);
   gap: 8px;
   color: var(--mui-palette-grey-300);
+  cursor: pointer;
 
   strong {
     font-weight: 500;
@@ -137,6 +138,9 @@
 }
 
 #react-select-3-listbox {
+  background: var(--mui-palette-secondary-main);
+}
+.react-select__menu {
   background: var(--mui-palette-secondary-main);
 }
 

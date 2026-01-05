@@ -12,6 +12,9 @@ import * as yup from 'yup';
 import { useParams, useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { enqueueSnackbar } from 'notistack';
+import { useLocalStorage } from 'usehooks-ts';
+import { useAppDispatch } from '@/store/hooks';
+import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 
 const schema = yup.object({
   password: yup.string().required('Password is required'),
@@ -24,6 +27,9 @@ const schema = yup.object({
 export default function SetPasswordForm() {
   const navigate = useRouter();
   const params = useParams();
+  const [, , removeAuth] = useLocalStorage('auth', null);
+  const [, , removeUser] = useLocalStorage('user', null);
+  const dispatch = useAppDispatch();
 
   const handleSubmit = (values: any) => {
     if (!params.token) {
@@ -35,7 +41,12 @@ export default function SetPasswordForm() {
     }
     confirmPassword({ password: values.password, token: params?.token?.toString() })
       .then(() => {
-        navigate.push('/');
+        removeAuth();
+        removeUser();
+        dispatch(setCurrentUser(null));
+        dispatch(setUserModules([]));
+        dispatch(setUserRole(null));
+        navigate.push('/login');
       })
       .catch(() => {
         enqueueSnackbar('Erorr on submitting password', {

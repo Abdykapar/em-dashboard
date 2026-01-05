@@ -13,6 +13,7 @@ export interface LoginUser {
   is_owner: boolean;
   role: RoleInterface;
   is_administrator: boolean;
+  phone: string;
 }
 
 export interface CreateUser {
@@ -52,9 +53,16 @@ export async function confirmPassword(data: { password: string; token: string })
 export async function getCurrentUser(): Promise<LoginUser> {
   return apiFetch<LoginUser>('accounts/me/');
 }
-export async function updateUser(data: Partial<LoginUser>): Promise<LoginUser> {
-  return apiFetch<LoginUser>('accounts/update', {
+export async function updateUser(data: Partial<LoginUser>, id: string): Promise<LoginUser> {
+  return apiFetch<LoginUser>(`accounts/${id}/update/`, {
     method: 'PUT',
+    body: JSON.stringify(data)
+  });
+}
+
+export async function updateMe(data: Partial<LoginUser>): Promise<LoginUser> {
+  return apiFetch<LoginUser>('accounts/me/', {
+    method: 'PATCH',
     body: JSON.stringify(data)
   });
 }

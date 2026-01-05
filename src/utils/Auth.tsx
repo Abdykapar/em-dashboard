@@ -52,7 +52,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
       firstModule = selectedModules[0];
     }
 
-    const validPath = selectedModules.some((module) => {
+    const validPath = [...selectedModules, { code_name: 'settings' }].some((module) => {
       const link = PERMISSIONS_LINKS[module.code_name];
       return pathname.startsWith(link);
     });

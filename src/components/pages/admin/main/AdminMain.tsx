@@ -8,10 +8,11 @@ import SettingsIcon from '@/components/icons/SettingsIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { UserInterface } from '@/services/user.service';
 import theme from '@/theme';
-import { Chip, IconButton, Stack } from '@mui/material';
+import { Box, Chip, IconButton, Stack } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Eye } from 'lucide-react';
+import useUpdateUser from '@/hooks/service/useUpdateUser';
 
 const columns = [
   { key: 'name', title: 'ФИО', width: '200px' },
@@ -30,27 +31,51 @@ function SettingsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content() {
+function Content({ user }: { user: UserInterface }) {
+  const { updateStatus, isLoading } = useUpdateUser();
+
+  const handleStatusChange = useCallback(
+    (status: string) => {
+      updateStatus({ status }, user.id);
+    },
+    [updateStatus, user.id]
+  );
+
   return (
     <>
       <Stack
         sx={{
           backgroundColor: 'background.paper',
           borderRadius: '8px',
-          padding: '5px 0'
+          padding: '5px 0',
+          justifyContent: 'flex-start'
         }}
       >
-        <TextButton label='Приостоновить' />
-        <TextButton label='Возобновить' />
-        <TextButton label='Удалить' />
+        <TextButton
+          disabled={isLoading}
+          onClick={() => handleStatusChange('suspended')}
+          label='Приостоновить'
+        />
+        <TextButton disabled={isLoading} onClick={() => handleStatusChange('active')} label='Возобновить' />
+        <TextButton disabled={isLoading} onClick={() => handleStatusChange('archived')} label='Удалить' />
       </Stack>
     </>
   );
 }
 
-export default function AdminMain({ data }: { data: UserInterface[] }) {
+function Buttons({ user }: { user: UserInterface }) {
   const router = useRouter();
+  return (
+    <Box sx={{ display: 'flex', gap: '0.5rem' }}>
+      <SimplePopover Component={SettingsButton} Content={() => <Content user={user} />} />
+      <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
+        <Eye style={{ stroke: theme.palette.primary.main }} />
+      </IconButton>
+    </Box>
+  );
+}
 
+export default function AdminMain({ data }: { data: UserInterface[] }) {
   const rows = useMemo(
     () =>
       data.map((user: UserInterface) => ({
@@ -65,14 +90,9 @@ export default function AdminMain({ data }: { data: UserInterface[] }) {
             size='small'
           />
         ),
-        settings: <SimplePopover Component={SettingsButton} Content={Content} />,
-        view: (
-          <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
-            <Eye style={{ stroke: theme.palette.primary.main }} />
-          </IconButton>
-        )
+        settings: <Buttons user={user} />
       })),
-    [data, router]
+    [data]
   );
 
   return (

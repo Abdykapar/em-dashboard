@@ -189,7 +189,9 @@ export default function Sidebar() {
         {user?.is_owner && (
           <div className='em-sidebar__footer-item'>
             <IconButton onClick={() => handleChangeMenu(true)}>
-              <ProfileIcon />
+              <ProfileIcon
+                color={isAdminMenu ? 'var(--mui-palette-info-main)' : 'var(--mui-palette-grey-100)'}
+              />
             </IconButton>
           </div>
         )}

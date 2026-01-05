@@ -17,10 +17,7 @@ const schema = yup.object().shape({
   last_name: yup.string().required('Обязательное поле'),
   phone: yup.string().required('Обязательное поле'),
   email: yup.string().email('Неверный формат почты').required('Обязательное поле'),
-  role: yup.string().when('is_administrator', (isAdmin: any, schema: any) => {
-    return isAdmin ? schema.notRequired() : schema.required('Обязательное поле');
-  }),
-  is_administrator: yup.boolean()
+  role: yup.string().required('Обязательное поле')
 });
 
 export default function page() {

@@ -136,7 +136,7 @@ function GenericSelect<T>({
   };
 
   return (
-    <Box sx={{ display: 'flex', position: 'relative' }}>
+    <Box sx={{ display: 'flex', position: 'relative', width: '100%' }}>
       <Button
         onClick={() => setOpenModal(true)}
         className={buttonClassName}
