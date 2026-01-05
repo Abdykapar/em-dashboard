@@ -68,7 +68,7 @@ function RoleForm({
           }}
         >
           <NewRoleForm fetchRoles={fetchRoles} />
-          <RoleList roles={roles} />
+          <RoleList fetchRoles={fetchRoles} roles={roles} />
         </Box>
         <RoleSettingsForm roles={roles} permissions={permissions} />
         <ExtraFunctions permissions={permissions} />

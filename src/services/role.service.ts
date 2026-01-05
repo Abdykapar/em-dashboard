@@ -54,3 +54,10 @@ export async function createRole(body: any): Promise<RequestResponse<RoleInterfa
     auth: { token: undefined }
   });
 }
+
+export async function deleteRole(id: string): Promise<RequestResponse<RoleInterface>> {
+  return apiFetch(`accounts/roles/${id}/`, {
+    method: 'DELETE',
+    auth: { token: undefined }
+  });
+}
