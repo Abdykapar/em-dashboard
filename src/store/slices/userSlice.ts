@@ -6,6 +6,7 @@ import { ModuleInterface, UserModule } from '@/services/role.service';
 import { createSelector, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '..';
+import { PERMISSIONS } from '@/utils/contstants';
 
 interface SidebarSettings {
   isAdminMode: boolean;
@@ -55,6 +56,16 @@ export const selectSelectedModules = createSelector([selectUserModules], (module
     const allPermissions = [module.permissions?.full, ...some];
     return allPermissions.some((permission) => Boolean(permission?.value));
   });
+});
+
+export const isManager = createSelector([selectUserModules], (modules): boolean => {
+  console.log('modules', modules);
+  const manageApplication = modules.find((m) => m.code_name === PERMISSIONS.STAFF_REQUESTS);
+  const manageAccess = manageApplication?.permissions.some.find(
+    (p) => p.codename === 'manage_staff_requests'
+  );
+
+  return !!(manageAccess && manageAccess.value);
 });
 
 export const { setUserRole, setUserModules, setCurrentUser, setSidebarSettings } = userSlice.actions;

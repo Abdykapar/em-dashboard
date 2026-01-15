@@ -2,7 +2,6 @@
 'use client';
 
 import PrimaryButton from '@/components/elements/buttons/Buttons';
-import { BaseText2 } from '@/components/elements/Texts';
 import EyeSlashIcon from '@/components/icons/EyeSlashIcon';
 import SmsIcon from '@/components/icons/SmsIcon';
 import { getCurrentUser, login } from '@/services/auth.service';
@@ -121,12 +120,12 @@ export default function LoginForm() {
 
               <PrimaryButton type='submit' label='Log in' />
 
-              <BaseText2>
+              {/* <BaseText2>
                 Did you forget your password?{' '}
                 <a href='#' className='reset-password'>
                   Reset your Password
                 </a>
-              </BaseText2>
+              </BaseText2> */}
             </Stack>
           </form>
         )}

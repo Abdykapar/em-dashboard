@@ -123,16 +123,30 @@ export default function UsersContent({
   );
 
   const isFetchingRef = useRef(false);
-
+  const hasMoreRef = useRef(true);
+  const prevDataLengthRef = useRef(0);
   useEffect(() => {
     if (!isLoading) {
+      if (isFetchingRef.current && data.length === prevDataLengthRef.current) {
+        hasMoreRef.current = false;
+      }
       isFetchingRef.current = false;
+      prevDataLengthRef.current = data.length;
     }
-  }, [isLoading]);
+  }, [data.length, isLoading]);
+
+  useEffect(() => {
+    if (typeof count === 'number') {
+      hasMoreRef.current = data.length < count;
+    }
+  }, [count, data.length]);
 
   const loadMore = useCallback(() => {
-    if (isLoading || isFetchingRef.current) return;
-    if (!count || data.length >= count) return;
+    if (isLoading || isFetchingRef.current || !hasMoreRef.current) return;
+    if (typeof count === 'number' && data.length >= count) {
+      hasMoreRef.current = false;
+      return;
+    }
     isFetchingRef.current = true;
     fetch({
       data_source: value?.tab?.value,

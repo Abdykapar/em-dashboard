@@ -47,7 +47,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
         return allPermissions.some((permission) => permission.value);
       });
 
-      dispatch(setUserModules(role.modules));
+      dispatch(setUserModules(selectedModules));
 
       firstModule = selectedModules[0];
     }
