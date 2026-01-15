@@ -107,7 +107,7 @@ export default function UsersContent({
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
-  const [sort, setSort] = useState<string>('');
+  const [sort, setSort] = useState<string>("");
 
   const fetchData = useCallback(
     (sort: any) => {
@@ -136,14 +136,14 @@ export default function UsersContent({
   }, [data.length, isLoading]);
 
   useEffect(() => {
-    if (typeof count === 'number') {
+    if (typeof count === "number") {
       hasMoreRef.current = data.length < count;
     }
   }, [count, data.length]);
 
   const loadMore = useCallback(() => {
     if (isLoading || isFetchingRef.current || !hasMoreRef.current) return;
-    if (typeof count === 'number' && data.length >= count) {
+    if (typeof count === "number" && data.length >= count) {
       hasMoreRef.current = false;
       return;
     }
@@ -166,6 +166,17 @@ export default function UsersContent({
     value?.tab?.value
   ]);
 
+  const tableLoadingType = isLoading ? "progress" : "none";
+
+  useEffect(() => {
+    if (isLoading) return;
+    const fullHeight = document.documentElement.scrollHeight;
+    const windowHeight = window.innerHeight;
+    if (windowHeight >= fullHeight - 50) {
+      loadMore();
+    }
+  }, [data.length, isLoading, loadMore]);
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
@@ -177,8 +188,8 @@ export default function UsersContent({
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [loadMore]);
 
   const handleSort = useCallback(
@@ -190,10 +201,10 @@ export default function UsersContent({
   );
 
   const columns: DefaultTableColumnType[] = [
-    { key: 'full_name', title: 'ФИО' },
+    { key: "full_name", title: "ФИО" },
     {
-      key: 'total_amount',
-      title: 'Обащая сумма',
+      key: "total_amount",
+      title: "Обащая сумма",
       Wrapper: ({ children }) => (
         <Wrapper onSort={handleSort} field='total_amount' currentSort={sort}>
           {children}
@@ -201,15 +212,15 @@ export default function UsersContent({
       )
     },
     {
-      key: 'monthly_payment',
-      title: 'Эжемесячно',
+      key: "monthly_payment",
+      title: "Эжемесячно",
       Wrapper: ({ children }) => (
         <Wrapper onSort={handleSort} field='monthly_payment' currentSort={sort}>
           {children}
         </Wrapper>
       )
     },
-    { key: 'square_meters', title: 'кв2м' }
+    { key: "square_meters", title: "кв2м" }
   ];
 
   const rows: DefaultTableRowType[] = useMemo(() => {
@@ -233,16 +244,16 @@ export default function UsersContent({
         <Stack spacing={3}>
           <ContentHeader count={count} />
 
-          {value?.view?.value === 'row' ? (
+          {value?.view?.value === "row" ? (
             <DefaultTable
               rows={rows}
               columns={columns}
               isLoading={isLoading}
               handleClick={(row: DefaultTableRowType) => handleClick(row?.data)}
-              loadingType='progress'
+              loadingType={tableLoadingType}
             />
           ) : (
-            <UsersListSlider data={data} handleClick={handleClick} />
+            <UsersListSlider isLoading={isLoading} data={data} handleClick={handleClick} />
           )}
         </Stack>
       </CardLayout>

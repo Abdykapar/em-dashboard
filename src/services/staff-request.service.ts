@@ -28,6 +28,13 @@ export async function updateStaffRequest(data: object, id: string): Promise<Requ
   });
 }
 
+export async function archiveStaffRequest(id: string): Promise<RequestResponse<StaffInterface>> {
+  return apiFetch(`staff-requests/${id}/archive/`, {
+    method: "POST",
+    auth: { token: undefined }
+  });
+}
+
 export async function staffRequestList(params?: object): Promise<RequestResponse<StaffInterface>> {
   return apiFetch(`staff-requests/${params ? ObjectToQueryString(params) : ''}`);
 }

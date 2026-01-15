@@ -1,17 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { PaginationProps, Stack } from '@mui/material';
+import { Box, CircularProgress, Stack } from "@mui/material";
 import React from 'react';
-import SimpleSlider from './forms/SimpleSlider';
-import BasePagination from './BasePagination';
+import SimpleSlider from "./forms/SimpleSlider";
 
 export default function UsersListSlider({
   handleClick,
   data,
-  paginationProps
+  isLoading
 }: {
   handleClick: (user: any) => void;
   data: any[];
-  paginationProps?: PaginationProps;
+  isLoading?: boolean;
 }) {
   return (
     <Stack spacing={2}>
@@ -31,7 +30,11 @@ export default function UsersListSlider({
           />
         ))}
 
-      <BasePagination {...paginationProps} />
+      {isLoading && (
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <CircularProgress color='inherit' enableTrackSlot size='30px' />
+        </Box>
+      )}
     </Stack>
   );
 }

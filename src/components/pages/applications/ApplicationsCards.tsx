@@ -12,24 +12,26 @@ import Edit2Icon from '@/components/icons/Edit2Icon';
 import SearchIcon from '@/components/icons/SearchIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { Box, IconButton, Stack } from '@mui/material';
-import React, { ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import ApplicationCreateModal from './ApplicationCreateModal';
-import useModalHook from '@/hooks/useModalHook';
-import { useApplicationList } from '@/hooks/service/useApplicationList';
-import { APPLICATION_STATUSES } from '@/utils/contstants';
-import { useAppSelector } from '@/store/hooks';
-import { isManager } from '@/store/slices/userSlice';
-import { FormatNumberWithSpaces } from '@/utils/helpers';
-import ClipboardTick from '@/components/icons/ClipboardTick';
-import ClipboardClose from '@/components/icons/ClipboardClose';
-import moment from 'moment';
-import SinglePageContext from '@/utils/context/SinglePageContext';
-import ArrowRight2Icon from '@/components/icons/ArrowRight2Icon';
-import BaseTextAreaForm from '@/components/elements/forms/BaseTextAreaForm';
-import { updateStaffRequest } from '@/services/staff-request.service';
-import { enqueueSnackbar } from 'notistack';
-import handleApiError from '@/utils/handleApiError';
-import ArrowLeft2Icon from '@/components/icons/ArrowLeft2Icon';
+import React, { ReactNode, useContext, useMemo, useState } from "react";
+import ApplicationCreateModal from "./ApplicationCreateModal";
+import useModalHook from "@/hooks/useModalHook";
+import { useApplicationList } from "@/hooks/service/useApplicationList";
+import { APPLICATION_STATUSES } from "@/utils/contstants";
+import { useAppSelector } from "@/store/hooks";
+import { isAccountant, isManager } from "@/store/slices/userSlice";
+import { FormatNumberWithSpaces } from "@/utils/helpers";
+import ClipboardTick from "@/components/icons/ClipboardTick";
+import ClipboardClose from "@/components/icons/ClipboardClose";
+import moment from "moment";
+import SinglePageContext from "@/utils/context/SinglePageContext";
+import ArrowRight2Icon from "@/components/icons/ArrowRight2Icon";
+import BaseTextAreaForm from "@/components/elements/forms/BaseTextAreaForm";
+import ArrowLeft2Icon from "@/components/icons/ArrowLeft2Icon";
+import ArchiveIcon from "@/components/icons/ArchiveIcon";
+import useApplicationStatus from "@/hooks/service/useApplicationStatus";
+import GreenCircleCheck from "@/components/icons/GreenCircleCheck";
+import PrintIcon from "@/components/icons/PrintIcon";
+import ShareIcon from "@/components/icons/ShareIcon";
 
 interface Application {
   id: string;
@@ -41,32 +43,32 @@ interface Application {
 }
 
 function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }) {
-  const formatDate = useMemo(() => moment(item.created, 'YYYY-MM-DD').format('DD.MM.YYYY'), [item.created]);
+  const formatDate = useMemo(() => moment(item.created, "YYYY-MM-DD").format("DD.MM.YYYY"), [item.created]);
   const [open, setOpen] = useState(false);
 
   return (
-    <Stack spacing={2} sx={{ padding: '16px', backgroundColor: 'grey.200', borderRadius: '8px' }}>
+    <Stack spacing={2} sx={{ padding: "16px", backgroundColor: "grey.200", borderRadius: "8px" }}>
       <BaseTitle>{item.name}</BaseTitle>
       <BaseText>{item.description}</BaseText>
 
-      <BaseTitle sxStyle={{ color: 'green.main' }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
+      <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
       <UserAvatar title='Мирлан Русланов' />
 
       {open ? (
         <BaseTextAreaForm
           label=''
-          inputProps={{ style: { backgroundColor: 'var(--mui-palette-background-paper)' } }}
+          inputProps={{ style: { backgroundColor: "var(--mui-palette-background-paper)" } }}
         />
       ) : null}
 
       <Box
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between"
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: "flex", alignItems: "center" }}>
           <Actions item={item} setOpen={setOpen} />
         </Box>
 
@@ -93,12 +95,12 @@ function ApplicationCard({
 }) {
   return (
     <CardLayout>
-      <Stack spacing={2}>
+      <Stack spacing={2} sx={{ height: "100%" }}>
         <Box
           sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between"
           }}
         >
           <ContainerTitle title={title} Icon={Icon} base />
@@ -114,22 +116,23 @@ function ApplicationCard({
         <Stack
           spacing={2}
           sx={{
-            height: search ? '66vh' : '73vh',
-            overflow: 'auto',
-            pr: '10px',
+            flex: 1,
+            minHeight: 0,
+            overflow: "auto",
+            pr: "10px",
             // Firefox
-            scrollbarWidth: 'thin',
+            scrollbarWidth: "thin",
             scrollbarColor: `grey.200 grey.100`,
             // Webkit (Chrome, Edge, Safari)
-            '&::-webkit-scrollbar': {
-              width: '8px'
+            "&::-webkit-scrollbar": {
+              width: "8px"
             },
-            '&::-webkit-scrollbar-track': {
-              backgroundColor: 'grey.100',
+            "&::-webkit-scrollbar-track": {
+              backgroundColor: "grey.100",
               borderRadius: 1
             },
-            '&::-webkit-scrollbar-thumb': {
-              backgroundColor: 'grey.200',
+            "&::-webkit-scrollbar-thumb": {
+              backgroundColor: "grey.200",
               borderRadius: 1
             }
           }}
@@ -147,7 +150,7 @@ function AddApplication() {
   const { setOpen, Modal } = useModalHook(ApplicationCreateModal);
   return (
     <>
-      <Box sx={{ display: 'flex' }}>
+      <Box sx={{ display: "flex" }}>
         <PrimaryButton onClick={() => setOpen(true)} label='Новая заявка' />
       </Box>
       <Modal />
@@ -177,31 +180,13 @@ function SuperuserActions({
   setOpen: (v: boolean) => void;
   type: string;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
   const context = useContext(SinglePageContext);
   const { value } = context ?? {};
 
-  const handleStatus = useCallback(
-    (status: string) => {
-      setIsLoading(true);
-      updateStaffRequest({ status }, item.id)
-        .then(() => {
-          enqueueSnackbar('Заявка успешно обновлена', {
-            variant: 'success',
-            anchorOrigin: { vertical: 'top', horizontal: 'right' }
-          });
-          value?.fetchApplications();
-        })
-        .catch((err) => {
-          handleApiError(err);
-        })
-        .finally(() => setIsLoading(false));
-    },
-    [item.id, value]
-  );
+  const { handleStatus, isLoading } = useApplicationStatus(item, value?.fetchApplication);
 
   switch (type) {
-    case 'pending':
+    case "pending":
       return (
         <>
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
@@ -215,7 +200,7 @@ function SuperuserActions({
           </IconButton>
         </>
       );
-    case 'approved':
+    case "approved":
       return (
         <>
           <IconButton onClick={() => setOpen(true)}>
@@ -226,7 +211,7 @@ function SuperuserActions({
           </IconButton>
         </>
       );
-    case 'rejected':
+    case "rejected":
       return (
         <>
           <IconButton onClick={() => setOpen(true)}>
@@ -234,6 +219,66 @@ function SuperuserActions({
           </IconButton>
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}>
             <ArrowLeft2Icon />
+          </IconButton>
+        </>
+      );
+  }
+
+  return (
+    <>
+      <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+        <ClipboardTick />
+      </IconButton>
+      <IconButton onClick={() => setOpen(true)}>
+        <Edit2Icon />
+      </IconButton>
+      <IconButton onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}>
+        <ClipboardClose />
+      </IconButton>
+    </>
+  );
+}
+
+function AccountantActions({
+  item,
+  setOpen,
+  type
+}: {
+  item: Application;
+  setOpen: (v: boolean) => void;
+  type: string;
+}) {
+  const context = useContext(SinglePageContext);
+  const { value } = context ?? {};
+
+  const { handleStatus, handleArchive, isLoading } = useApplicationStatus(item, value?.fetchApplication);
+
+  switch (type) {
+    case "approved":
+      return (
+        <>
+          <IconButton disabled={isLoading} onClick={handleArchive}>
+            <GreenCircleCheck />
+          </IconButton>
+          <IconButton>
+            <PrintIcon />
+          </IconButton>
+          <IconButton>
+            <ShareIcon />
+          </IconButton>
+        </>
+      );
+    case "archived":
+      return (
+        <>
+          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+            <ArrowLeft2Icon />
+          </IconButton>
+          <IconButton>
+            <PrintIcon />
+          </IconButton>
+          <IconButton>
+            <ShareIcon />
           </IconButton>
         </>
       );
@@ -270,7 +315,7 @@ function ManagerCards() {
   return (
     <Stack spacing={2}>
       <AddApplication />
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', height: '60vh' }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationCard
           data={pending}
           title='В ожидании'
@@ -311,7 +356,7 @@ function SuperuserCards() {
   );
   return (
     <Stack spacing={2}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', height: '60vh' }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationCard
           title='Утвержденные заявки'
           subtitle={`${approved.length} док`}
@@ -338,9 +383,44 @@ function SuperuserCards() {
   );
 }
 
+function AccountantCards() {
+  const context = useContext(SinglePageContext);
+  const { value } = context ?? {};
+  const data = useMemo(() => value?.data ?? {}, [value?.data]);
+  const archived = useMemo(
+    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.ARCHIVED),
+    [data]
+  );
+  const approved = useMemo(
+    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.APPROVED),
+    [data]
+  );
+  return (
+    <Stack spacing={2}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", height: "60vh" }}>
+        <ApplicationCard
+          title='Утвержденные заявки'
+          subtitle={`${approved.length} док`}
+          data={approved}
+          Icon={<ClipboardTick />}
+          Actions={(props: any) => <AccountantActions {...props} type='approved' />}
+        />
+        <ApplicationCard
+          data={archived}
+          title='Архив'
+          subtitle={`${archived.length} док`}
+          Icon={<ArchiveIcon />}
+          Actions={(props: any) => <AccountantActions {...props} type='archived' />}
+        />
+      </Box>
+    </Stack>
+  );
+}
+
 export default function ApplicationsCards() {
   const { data, fetch } = useApplicationList();
   const isManagerProdaj = useAppSelector(isManager);
+  const accountantUser = useAppSelector(isAccountant);
   const user = useAppSelector((state) => state.user.currentUser);
   const [value, setValue] = useState<any>(null);
 
@@ -357,6 +437,7 @@ export default function ApplicationsCards() {
     >
       <Box>{isManagerProdaj ? <ManagerCards /> : null}</Box>
       {user?.is_owner ? <SuperuserCards /> : null}
+      {accountantUser ? <AccountantCards /> : null}
     </SinglePageContext.Provider>
   );
 }

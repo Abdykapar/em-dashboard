@@ -152,13 +152,13 @@ export default function Sidebar() {
       </div>
 
       <div className='em-sidebar__menu'>
-        {isAdminMenu && (
+        {isAdminMenu ? (
           <Box sx={{ display: 'flex' }}>
             <IconButton onClick={() => handleChangeMenu(false)}>
               <ArrowLeft />
             </IconButton>
           </Box>
-        )}
+        ) : null}
         {filteredMenus.map(({ name, Icon, href, key, children }, index) => (
           <SidebarItem
             key={`${href}` + index}

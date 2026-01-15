@@ -59,13 +59,18 @@ export const selectSelectedModules = createSelector([selectUserModules], (module
 });
 
 export const isManager = createSelector([selectUserModules], (modules): boolean => {
-  console.log('modules', modules);
   const manageApplication = modules.find((m) => m.code_name === PERMISSIONS.STAFF_REQUESTS);
   const manageAccess = manageApplication?.permissions.some.find(
-    (p) => p.codename === 'manage_staff_requests'
+    (p) => p.codename === "manage_staff_requests"
   );
 
   return !!(manageAccess && manageAccess.value);
+});
+
+export const isAccountant = createSelector([selectUserModules], (modules): boolean => {
+  const manageApplication = modules.find((m) => m.code_name === PERMISSIONS.STAFF_REQUESTS);
+
+  return !!manageApplication?.permissions.full?.value;
 });
 
 export const { setUserRole, setUserModules, setCurrentUser, setSidebarSettings } = userSlice.actions;

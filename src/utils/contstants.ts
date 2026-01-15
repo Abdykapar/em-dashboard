@@ -241,7 +241,7 @@ export const extraFunctionsList = [
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_buildings_access: 'Бронировать & Продажа',
   share_buildings: 'Только делиться',
-  archive_staff_requests: 'Бухгалтер',
+  full_staff_requests_access: 'Бухгалтер',
   manage_staff_requests: 'Остальные',
   manager: 'Менеджер',
   manage_own_clients_only: 'Только свои клиенты',

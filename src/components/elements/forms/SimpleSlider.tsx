@@ -2,7 +2,7 @@
 
 import { Box, Slider, Stack } from '@mui/material';
 import React from 'react';
-import { BaseText2 } from '../Texts';
+import BaseText from "../Texts";
 
 const styles = {
   '.MuiSlider-markLabel': {
@@ -45,27 +45,27 @@ export default function SimpleSlider({
   handleClick?: () => void;
 }) {
   return (
-    <Stack onClick={handleClick} sx={{ cursor: handleClick ? 'pointer' : 'default' }}>
+    <Stack onClick={handleClick} sx={{ cursor: handleClick ? "pointer" : "default" }}>
       <Box
         sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          position: 'relative'
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          position: "relative"
         }}
       >
-        <BaseText2>{firstMark}</BaseText2>
-        <BaseText2
+        <BaseText>{firstMark}</BaseText>
+        <BaseText
           sxStyle={{
-            left: Math.min(Math.max(midTrack?.position ?? 0, 1), 85) + '%',
-            position: 'absolute',
-            transform: 'translateX(-50%)',
-            top: (midTrack?.position ?? 0) < 25 ? '-15px' : '0'
+            left: Math.min(Math.max(midTrack?.position ?? 0, 1), 85) + "%",
+            position: "absolute",
+            transform: "translateX(-50%)",
+            top: (midTrack?.position ?? 0) < 25 ? "-15px" : "0"
           }}
         >
           {midTrack?.label}
-        </BaseText2>
-        <BaseText2>{lastMark}</BaseText2>
+        </BaseText>
+        <BaseText>{lastMark}</BaseText>
       </Box>
       <Slider
         min={min}
