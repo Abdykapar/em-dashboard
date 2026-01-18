@@ -41,10 +41,11 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
   const isFormData = init.body instanceof FormData;
   if (!headers.has('Content-Type') && !isFormData) headers.set('Content-Type', 'application/json');
 
-  const pathname = window.location.pathname;
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  const shouldAttachAuth =
+    token && (pathname ? !NOT_NEEDED_TOKEN_LINKS.some((l) => pathname.startsWith(l)) : true);
 
-  if (token && !NOT_NEEDED_TOKEN_LINKS.some((l) => pathname.startsWith(l)))
-    headers.set('Authorization', `Bearer ${token}`);
+  if (shouldAttachAuth) headers.set('Authorization', `Bearer ${token}`);
 
   const res = await fetch(url, {
     ...init,
@@ -61,9 +62,13 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
     }
     if (res.status === 401) {
       console.log('Unauthorized access detected in apiFetch', res, detail);
-      localStorage.removeItem('auth');
-      localStorage.removeItem('user');
-      window.location.replace('/login');
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('auth');
+        localStorage.removeItem('user');
+        window.location.replace('/login');
+      } else {
+        throw new ApiError(res.status, res.statusText, detail);
+      }
     } else throw new ApiError(res.status, res.statusText, detail);
   }
 
