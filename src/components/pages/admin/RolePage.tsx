@@ -105,7 +105,10 @@ function RolePageImpl() {
     selectedPerms.forEach((s) => {
       const extra = EXTRA_PERMISSIONS_NEEDED[s.code_name];
       if (extra) {
-        extraAccess.push(...extra);
+        extra.forEach((r) => {
+          const cur = permissions.find((p) => p.code_name === r);
+          if (cur) extraAccess.push(cur.id);
+        });
       }
     });
 
