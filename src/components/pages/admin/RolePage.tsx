@@ -8,15 +8,12 @@ import RoleList from "./RoleList";
 import RoleSettingsForm from "./RoleSettingsForm";
 import ExtraFunctions from "./ExtraFunctions";
 import { getList, RoleInterface, updateModules } from "@/services/role.service";
-import {
-  getPermissions,
-  Permission,
-  PermissionInterface,
-} from "@/services/permission.service";
+import { getPermissions, PermissionInterface } from "@/services/permission.service";
 import * as yup from "yup";
 import FormikForm from "@/components/elements/forms/FormikForm";
 import { enqueueSnackbar } from "notistack";
 import RoleSkeleton from "@/components/elements/skeletons/RoleSkeleton";
+import { EXTRA_PERMISSIONS_NEEDED } from "@/utils/contstants";
 
 const schema = yup.object({
   role_name: yup.string(),
@@ -29,6 +26,7 @@ interface RolePageProps {
   extra_functions: object;
   role_id: string;
   role_name: string;
+  permissions: Record<string, boolean>;
 }
 
 function RoleForm({
@@ -100,22 +98,32 @@ function RolePageImpl() {
   }, []);
 
   const handleSubmit = (values: RolePageProps) => {
-    const perms = Object.values(values?.extra_functions ?? {}) as Permission[];
+    const perms = Object.values(values?.extra_functions ?? {}) as string[];
+
+    const extraAccess: string[] = [];
+    const selectedPerms = permissions.filter((perm: PermissionInterface) => values?.permissions[perm.id]);
+    selectedPerms.forEach((s) => {
+      const extra = EXTRA_PERMISSIONS_NEEDED[s.code_name];
+      if (extra) {
+        extraAccess.push(...extra);
+      }
+    });
+
     updateModules({
       id: values?.role_id,
       name: values?.role_name,
-      permissions: perms.filter((i) => i)
+      permissions: [...perms.filter((i) => i), ...extraAccess]
     })
       .then(() => {
-        enqueueSnackbar('Роль успешно обновлена', {
-          variant: 'success',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Роль успешно обновлена", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       })
       .catch(() => {
-        enqueueSnackbar('Ошибка при обновлении роли', {
-          variant: 'error',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Ошибка при обновлении роли", {
+          variant: "error",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       });
   };

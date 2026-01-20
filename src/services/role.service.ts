@@ -8,6 +8,11 @@ export interface RoleInterface {
   name?: string;
   permissions: Permission[];
 }
+export interface RoleBody {
+  id: string;
+  name?: string;
+  permissions: string[];
+}
 
 interface ModulePermission {
   some: Permission[];
@@ -39,9 +44,9 @@ export async function getRoleModules(id: string): Promise<ModuleInterface> {
   return apiFetch(`accounts/roles/${id}/permissions/modules/`);
 }
 
-export async function updateModules({ id, ...rest }: RoleInterface): Promise<RequestResponse<RoleInterface>> {
+export async function updateModules({ id, ...rest }: RoleBody): Promise<RequestResponse<RoleInterface>> {
   return apiFetch(`accounts/roles/${id}/permissions/update`, {
-    method: 'PATCH',
+    method: "PATCH",
     body: JSON.stringify(rest),
     auth: { token: undefined }
   });
