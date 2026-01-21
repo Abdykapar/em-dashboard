@@ -146,14 +146,14 @@ export default function Sidebar() {
     <div className='em-sidebar'>
       <div className='em-sidebar__logo-wrapper'>
         <div className='em-sidebar__logo'>EM16</div>
-        <IconButton>
+        {/* <IconButton>
           <ArrowLeft />
-        </IconButton>
+        </IconButton> */}
       </div>
 
       <div className='em-sidebar__menu'>
         {isAdminMenu ? (
-          <Box sx={{ display: 'flex' }}>
+          <Box sx={{ display: "flex" }}>
             <IconButton onClick={() => handleChangeMenu(false)}>
               <ArrowLeft />
             </IconButton>
@@ -177,9 +177,9 @@ export default function Sidebar() {
           </IconButton>
         </div>
         <div className='em-sidebar__footer-item'>
-          <IconButton onClick={() => route.push('/settings')}>
+          <IconButton onClick={() => route.push("/settings")}>
             <SettingsIcon
-              color={isActive('settings') ? theme.palette.text.secondary : theme.palette.grey[100]}
+              color={isActive("settings") ? theme.palette.text.secondary : theme.palette.grey[100]}
             />
           </IconButton>
         </div>
@@ -190,7 +190,7 @@ export default function Sidebar() {
           <div className='em-sidebar__footer-item'>
             <IconButton onClick={() => handleChangeMenu(true)}>
               <ProfileIcon
-                color={isAdminMenu ? 'var(--mui-palette-info-main)' : 'var(--mui-palette-grey-100)'}
+                color={isAdminMenu ? "var(--mui-palette-info-main)" : "var(--mui-palette-grey-100)"}
               />
             </IconButton>
           </div>

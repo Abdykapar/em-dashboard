@@ -1,23 +1,27 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import BaseText, { BaseTitle } from '@/components/elements/Texts';
-import CardLayout from '@/components/layouts/CardLayout';
-import { paymentAmount } from '@/utils/helpers';
-import { Box, Stack } from '@mui/material';
-import React from 'react';
+import BaseText, { BaseTitle } from "@/components/elements/Texts";
+import CardLayout from "@/components/layouts/CardLayout";
+import { paymentAmount } from "@/utils/helpers";
+import { Box, Stack } from "@mui/material";
+import moment from "moment";
+import React from "react";
 
 export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: any[] }) {
   const checkPaymentStatus = (data: any) => {
     const { status, payment_date } = data;
     const currentDate = new Date();
     const paymentDate = new Date(payment_date);
-    if (status === 'paid') return 'green';
-    if (currentDate > paymentDate) return 'red';
-    return '';
+    if (status === "paid") return "green";
+    if (currentDate > paymentDate) return "red";
+    return "";
+  };
+
+  const formatDate = (date: string) => {
+    return moment(date, "YYYY-MM-DD").format("DD.MM.YYYY");
   };
 
   return (
-    <Box sx={{ display: 'block', maxHeight: '70vh', overflowY: 'auto', marginTop: '1rem' }}>
+    <Box sx={{ display: "block", maxHeight: "70vh", overflowY: "auto", marginTop: "1rem" }}>
       <table className='payment-schedule-table'>
         <thead>
           <tr>
@@ -33,15 +37,15 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
             paymentSchedule.map((item, index) => (
               <tr key={index} className={checkPaymentStatus(item)}>
                 <td>{index + 1}</td>
-                <td>{item.payment_date}</td>
+                <td>{formatDate(item.payment_date)}</td>
                 <td>{paymentAmount(item.amount_income)}</td>
                 <td>{paymentAmount(item.amount_expense)}</td>
-                <td>{item.status === 'paid' ? 'Оплачен' : 'Не опл'}</td>
+                <td>{item.status === "paid" ? "Оплачен" : "Не опл"}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4} style={{ textAlign: 'center' }}>
+              <td colSpan={4} style={{ textAlign: "center" }}>
                 Нет данных
               </td>
             </tr>
@@ -58,9 +62,9 @@ export default function PaymentScheduleCard({ data }: { data: any }) {
       <Stack spacing={2}>
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center"
           }}
         >
           <BaseTitle>График оплаты</BaseTitle>

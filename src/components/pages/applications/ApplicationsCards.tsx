@@ -55,7 +55,15 @@ function CommentArea({ comment }: { comment: string }) {
   );
 }
 
-function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }) {
+export function ApplicationItem({
+  item,
+  Actions,
+  handleClick
+}: {
+  item: Application;
+  Actions?: any;
+  handleClick?: () => void;
+}) {
   const formatDate = useMemo(() => moment(item.created, "YYYY-MM-DD").format("DD.MM.YYYY"), [item.created]);
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState(item.comment ?? "");
@@ -80,7 +88,16 @@ function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }
   }, [comment, item.id]);
 
   return (
-    <Stack spacing={2} sx={{ padding: "16px", backgroundColor: "grey.200", borderRadius: "8px" }}>
+    <Stack
+      onClick={handleClick}
+      spacing={2}
+      sx={{
+        padding: "16px",
+        backgroundColor: "grey.200",
+        borderRadius: "8px",
+        ...(!!handleClick ? { cursor: "pointer" } : null)
+      }}
+    >
       <BaseTitle>{item.name}</BaseTitle>
       <BaseText>{item.description}</BaseText>
       {open ? (

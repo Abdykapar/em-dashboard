@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { staffRequestList } from '@/services/staff-request.service';
-// import { APPLICATION_STATUSES } from "@/utils/contstants";
-
+import { staffRequestList } from "@/services/staff-request.service";
 import { useCallback, useEffect, useState } from "react";
 
 export function useApplicationList(initialize: boolean = true) {
@@ -10,10 +8,6 @@ export function useApplicationList(initialize: boolean = true) {
   const [currentPage, setCurrentPage] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [hasPrev, setHasPrev] = useState(false);
-  // const [pending, setPending] = useState([]);
-  // const [archived, setArchived] = useState([]);
-  // const [rejected, setRejected] = useState([]);
-  // const [approved, setApproved] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getData = useCallback(
@@ -38,19 +32,6 @@ export function useApplicationList(initialize: boolean = true) {
       })
         .then((res: any) => {
           setCurrentPage(page + 1);
-
-          // if (params?.status == APPLICATION_STATUSES.APPROVED) {
-          //   setApproved(res.results);
-          // }
-          // if (params?.status == APPLICATION_STATUSES.REJECTED) {
-          //   setRejected(res.results);
-          // }
-          // if (params?.status == APPLICATION_STATUSES.ARCHIVED) {
-          //   setArchived(res.results);
-          // }
-          // if (params?.status == APPLICATION_STATUSES.PENDING) {
-          //   setPending(res.results);
-          // }
           setData((prev) => (append ? [...prev, ...res.results] : res.results));
           setHasNext(!!res.next);
           setHasPrev(!!res.prev);
