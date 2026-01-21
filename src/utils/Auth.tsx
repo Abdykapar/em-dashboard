@@ -35,29 +35,30 @@ export default function Auth({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    let firstModule = selectedModules[0];
+    let modulesForCheck = selectedModules;
+    let firstModule = modulesForCheck[0];
 
-    if (selectedModules.length === 0) {
-      const role = await getRoleModules(currentUser?.role?.id ?? '');
+    if (modulesForCheck.length === 0) {
+      const role = await getRoleModules(currentUser?.role?.id ?? "");
 
       dispatch(setUserRole(role));
 
-      const selectedModules = role.modules.filter((module) => {
+      const nextSelectedModules = role.modules.filter((module) => {
         const allPermissions = [module.permissions.full, ...module.permissions.some];
         return allPermissions.some((permission) => permission.value);
       });
 
-      dispatch(setUserModules(selectedModules));
+      dispatch(setUserModules(nextSelectedModules));
 
-      firstModule = selectedModules[0];
+      modulesForCheck = nextSelectedModules;
+      firstModule = nextSelectedModules[0];
     }
 
-    const validPath = [...selectedModules, { code_name: 'settings' }].some((module) => {
+    const validPath = [...modulesForCheck, { code_name: "settings" }].some((module) => {
       const link = PERMISSIONS_LINKS[module.code_name];
-      return pathname.startsWith(link);
+      return link ? pathname.startsWith(link) : false;
     });
-
-    if (!validPath) {
+    if (!validPath && firstModule?.code_name) {
       navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
   }, [dispatch, navigate, pathname, selectedModules, user]);

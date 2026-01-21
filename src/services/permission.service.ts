@@ -22,3 +22,7 @@ export interface PermissionInterface {
 export async function getPermissions(): Promise<PermissionResponse> {
   return apiFetch<PermissionResponse>('accounts/permissions/');
 }
+
+export async function getSystemPermissions(): Promise<PermissionResponse> {
+  return apiFetch<PermissionResponse>("accounts/system/permissions/");
+}

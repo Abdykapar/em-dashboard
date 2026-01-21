@@ -1,14 +1,15 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import MainLayout from "@/components/layouts/MainLayout";
 import { Box } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import NewRoleForm from "./NewRoleForm";
 import RoleList from "./RoleList";
 import RoleSettingsForm from "./RoleSettingsForm";
 import ExtraFunctions from "./ExtraFunctions";
-import { getList, RoleInterface, updateModules } from "@/services/role.service";
-import { getPermissions, PermissionInterface } from "@/services/permission.service";
+import { getList, getRoleModules, RoleInterface, updateModules, UserModule } from "@/services/role.service";
+import { getPermissions, Permission, PermissionInterface } from "@/services/permission.service";
 import * as yup from "yup";
 import FormikForm from "@/components/elements/forms/FormikForm";
 import { enqueueSnackbar } from "notistack";
@@ -19,7 +20,7 @@ const schema = yup.object({
   role_name: yup.string(),
   role_id: yup.string(),
   permissions: yup.object(),
-  extra_functions: yup.object(),
+  extra_functions: yup.object()
 });
 
 interface RolePageProps {
@@ -40,11 +41,23 @@ function RoleForm({
   permissions: PermissionInterface[];
   fetchRoles: () => Promise<void>;
 }) {
+  const [roleModules, setRoleModules] = useState<Record<string, UserModule[]>>({});
+
+  const fetchRoleModules = useCallback(
+    async (id: string) => {
+      const m = await getRoleModules(id);
+      setRoleModules({ ...roleModules, [id]: m.modules });
+
+      return m;
+    },
+    [roleModules]
+  );
+
   return (
     <FormikForm
       init={{
-        role_id: roles[0]?.id || '',
-        role_name: '',
+        role_id: roles[0]?.id || "",
+        role_name: "",
         permissions: null,
         extra_functions: {}
       }}
@@ -53,23 +66,28 @@ function RoleForm({
     >
       <Box
         sx={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: '1fr 1fr 1fr'
+          display: "grid",
+          gap: "1rem",
+          gridTemplateColumns: "1fr 1fr 1fr"
         }}
       >
         <Box
           sx={{
-            display: 'grid',
-            gridTemplateRows: '200px auto',
-            gap: '1rem'
+            display: "grid",
+            gridTemplateRows: "200px auto",
+            gap: "1rem"
           }}
         >
           <NewRoleForm fetchRoles={fetchRoles} />
           <RoleList fetchRoles={fetchRoles} roles={roles} />
         </Box>
-        <RoleSettingsForm roles={roles} permissions={permissions} />
-        <ExtraFunctions permissions={permissions} />
+        <RoleSettingsForm
+          roleModules={roleModules}
+          fetchRoleModules={fetchRoleModules}
+          roles={roles}
+          permissions={permissions}
+        />
+        <ExtraFunctions roleModules={roleModules} />
       </Box>
     </FormikForm>
   );
@@ -82,7 +100,7 @@ function RolePageImpl() {
 
   const fetchRoles = async () => {
     const { results } = await getList();
-    setRoles(results?.sort((a, b) => (a?.name || '').localeCompare(b?.name || '')) || []);
+    setRoles(results?.sort((a, b) => (a?.name || "").localeCompare(b?.name || "")) || []);
   };
 
   const fetchAll = async () => {
@@ -101,13 +119,16 @@ function RolePageImpl() {
     const perms = Object.values(values?.extra_functions ?? {}) as string[];
 
     const extraAccess: string[] = [];
-    const selectedPerms = permissions.filter((perm: PermissionInterface) => values?.permissions[perm.id]);
+    const selectedPerms = permissions.filter((p) => values?.permissions[p.id]);
+    const allPerms: Permission[] = selectedPerms.flatMap((p) => p.permissions ?? []);
     selectedPerms.forEach((s) => {
       const extra = EXTRA_PERMISSIONS_NEEDED[s.code_name];
       if (extra) {
         extra.forEach((r) => {
-          const cur = permissions.find((p) => p.code_name === r);
-          if (cur) extraAccess.push(cur.id);
+          const cur = allPerms.find((p: Permission) => p.codename === r);
+          if (cur && !extraAccess.includes(cur.id)) {
+            extraAccess.push(cur.id);
+          }
         });
       }
     });

@@ -15,6 +15,7 @@ interface SidebarSettings {
 interface UserState {
   role: ModuleInterface | null;
   modules: UserModule[];
+  allModules: UserModule[];
   currentUser: LoginUser | null;
   sidebarSettings: SidebarSettings | null;
 }
@@ -24,12 +25,13 @@ const user = typeof window !== 'undefined' ? localStorage?.getItem('user') : nul
 const initialState: UserState = {
   role: null,
   modules: [],
+  allModules: [],
   currentUser: user ? JSON.parse(user) : null,
   sidebarSettings: null
 };
 
 const userSlice = createSlice({
-  name: 'user',
+  name: "user",
   initialState,
   reducers: {
     setUserRole(state, action: PayloadAction<ModuleInterface | null>) {
@@ -37,6 +39,9 @@ const userSlice = createSlice({
     },
     setUserModules(state, action: PayloadAction<UserModule[]>) {
       state.modules = action.payload;
+    },
+    setAllModules(state, action: PayloadAction<UserModule[]>) {
+      state.allModules = action.payload;
     },
     setCurrentUser(state, action: PayloadAction<LoginUser | null>) {
       state.currentUser = action.payload;
@@ -73,5 +78,6 @@ export const isAccountant = createSelector([selectUserModules], (modules): boole
   return !!manageApplication?.permissions.full?.value;
 });
 
-export const { setUserRole, setUserModules, setCurrentUser, setSidebarSettings } = userSlice.actions;
+export const { setUserRole, setUserModules, setAllModules, setCurrentUser, setSidebarSettings } =
+  userSlice.actions;
 export default userSlice.reducer;

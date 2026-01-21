@@ -23,6 +23,7 @@ export interface UserModule {
   id: string;
   name: string;
   code_name: string;
+  has_none_access: boolean;
   permissions: ModulePermission;
 }
 export interface Module {
@@ -42,6 +43,10 @@ export async function getList(): Promise<RequestResponse<RoleInterface>> {
 
 export async function getRoleModules(id: string): Promise<ModuleInterface> {
   return apiFetch(`accounts/roles/${id}/permissions/modules/`);
+}
+
+export async function getRolePermissions(id: string): Promise<RoleInterface> {
+  return apiFetch(`accounts/roles/${id}/permissions/`);
 }
 
 export async function updateModules({ id, ...rest }: RoleBody): Promise<RequestResponse<RoleInterface>> {

@@ -7,28 +7,36 @@ import LayerIcon from "@/components/icons/LayerIcon";
 import LockIcon, { GreenLockIcon } from "@/components/icons/LockIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Permission } from "@/services/permission.service";
+import { UserModule } from "@/services/role.service";
 import { useAppSelector } from '@/store/hooks';
 import { extraFunctionsList, OWNER_PERMISSIONS, PERMISSIONS_LABEL } from '@/utils/contstants';
 import { Box, Stack } from '@mui/material';
 import { useFormikContext } from 'formik';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo } from "react";
 
-export default function ExtraFunctions({ permissions }: { permissions?: any[] }) {
+export default function ExtraFunctions({ roleModules }: { roleModules: Record<string, UserModule[]> }) {
   const currentUser = useAppSelector((state) => state.user.currentUser);
 
   const context = useFormikContext<{
     current: string;
     extra_functions: any;
     permissions: any;
+    role_id: string;
   }>();
   const { values, setFieldValue } = context ?? {};
 
-  const currentPermission = useMemo(
-    () => permissions?.find((p: any) => p?.id === values?.current) || '',
-    [permissions, values]
-  );
+  console.log("roleModules", roleModules, values.current);
 
-  const currentValue = values?.extra_functions?.[currentPermission?.code_name];
+  const currentPermission = useMemo(() => {
+    if (!values?.current || !values?.role_id) return null;
+    const r = roleModules[values.role_id].find((r) => r.id === values.current);
+
+    return r ? { ...r, permissions: [r.permissions.full, ...r.permissions.some] } : null;
+  }, [roleModules, values]);
+
+  const currentValue = currentPermission?.code_name
+    ? values?.extra_functions?.[currentPermission.code_name]
+    : undefined;
 
   const extraFunctions = useMemo(
     () =>
@@ -61,7 +69,7 @@ export default function ExtraFunctions({ permissions }: { permissions?: any[] })
   useEffect(() => {
     const code = currentPermission?.code_name;
     const id = currentPermission?.id;
-    if (!code) return;
+    if (!code || !id) return;
 
     if (!values?.permissions?.[id] && values?.extra_functions?.[code]) {
       setFieldValue(`permissions.${id}`, true);
@@ -77,7 +85,7 @@ export default function ExtraFunctions({ permissions }: { permissions?: any[] })
     }
 
     // Formik's setFieldValue expects a value — pass the new object directly.
-    setFieldValue('extra_functions', {
+    setFieldValue("extra_functions", {
       ...(currentExtra || {}),
       [code]: defaultFilteredExtraFunctionKey || defaultExtraFunctionKey
     });
@@ -93,7 +101,7 @@ export default function ExtraFunctions({ permissions }: { permissions?: any[] })
 
   function Wrapper({ children, value }: { children: React.ReactNode; value: string }) {
     return (
-      <Box sx={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+      <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         {currentValue === value ? <GreenLockIcon /> : <LockIcon />}
         {children}
       </Box>
@@ -105,9 +113,9 @@ export default function ExtraFunctions({ permissions }: { permissions?: any[] })
       <Stack spacing={2}>
         <ContainerTitle title='Доп функции' Icon={<LayerIcon />} />
 
-        {extraFunctionsList.includes(currentPermission?.code_name) ? (
+        {currentPermission?.code_name && extraFunctionsList.includes(currentPermission.code_name) ? (
           <RadioForm
-            name={`[extra_functions.${currentPermission?.code_name}]`}
+            name={`[extra_functions.${currentPermission.code_name}]`}
             options={filteredOptions}
             Wrapper={Wrapper}
           />
