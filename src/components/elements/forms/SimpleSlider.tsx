@@ -57,10 +57,8 @@ export default function SimpleSlider({
         <BaseText>{firstMark}</BaseText>
         <BaseText
           sxStyle={{
-            left: Math.min(Math.max(midTrack?.position ?? 0, 1), 85) + "%",
-            position: "absolute",
-            transform: "translateX(-50%)",
-            top: (midTrack?.position ?? 0) < 25 ? "-15px" : "0"
+            left: Math.min(Math.max(midTrack?.position ?? 0, 32), 75) + "%",
+            position: "absolute"
           }}
         >
           {midTrack?.label}

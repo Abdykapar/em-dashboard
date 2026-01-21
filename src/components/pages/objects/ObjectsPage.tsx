@@ -16,7 +16,7 @@ export default function ObjectsPage({
   useEffect(() => {
     if (!value?.tab && data) {
       const first: any = data?.[0];
-      const tab = { name: first.name, value: first.id };
+      const tab = { name: first?.name, value: first?.id };
       setValue({
         ...value,
         tab: first ? tab : null,

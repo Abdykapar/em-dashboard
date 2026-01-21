@@ -32,6 +32,9 @@ import GreenCircleCheck from "@/components/icons/GreenCircleCheck";
 import PrintIcon from "@/components/icons/PrintIcon";
 import ApplicationsList from "./ApplicationsList";
 import { useApplicationList } from "@/hooks/service/useApplicationList";
+import { updateStaffRequest } from "@/services/staff-request.service";
+import { enqueueSnackbar } from "notistack";
+import handleApiError from "@/utils/handleApiError";
 
 interface Application {
   id: string;
@@ -40,26 +43,59 @@ interface Application {
   price: number;
   quantity: number;
   created: string;
+  comment: string;
+  requested_by: any;
+}
+
+function CommentArea({ comment }: { comment: string }) {
+  return (
+    <Box sx={{ p: "0.5rem", backgroundColor: "var(--mui-palette-background-paper)", borderRadius: "8px" }}>
+      <BaseText>{comment}</BaseText>
+    </Box>
+  );
 }
 
 function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }) {
   const formatDate = useMemo(() => moment(item.created, "YYYY-MM-DD").format("DD.MM.YYYY"), [item.created]);
   const [open, setOpen] = useState(false);
+  const [comment, setComment] = useState(item.comment ?? "");
+
+  const userName = useMemo(
+    () => [item?.requested_by.first_name, item?.requested_by.last_name].filter((i) => i).join(" "),
+    [item]
+  );
+
+  const saveComment = useCallback(() => {
+    return updateStaffRequest({ comment }, item.id)
+      .then((res) => {
+        enqueueSnackbar("Заявка успешно обновлена", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
+        });
+        return res;
+      })
+      .catch((err) => {
+        handleApiError(err);
+      });
+  }, [comment, item.id]);
 
   return (
     <Stack spacing={2} sx={{ padding: "16px", backgroundColor: "grey.200", borderRadius: "8px" }}>
       <BaseTitle>{item.name}</BaseTitle>
       <BaseText>{item.description}</BaseText>
-
-      <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
-      <UserAvatar title='Мирлан Русланов' />
-
       {open ? (
         <BaseTextAreaForm
           label=''
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
           inputProps={{ style: { backgroundColor: "var(--mui-palette-background-paper)" } }}
         />
+      ) : comment ? (
+        <CommentArea comment={comment} />
       ) : null}
+      <BaseText>{item.quantity} штук</BaseText>
+      <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
+      <UserAvatar title={userName} />
 
       <Box
         sx={{
@@ -70,7 +106,7 @@ function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }
       >
         {Actions ? (
           <Box sx={{ display: "flex", alignItems: "center" }}>
-            <Actions item={item} setOpen={setOpen} />
+            <Actions item={item} setOpen={setOpen} open={open} saveComment={saveComment} />
           </Box>
         ) : null}
 
@@ -195,6 +231,8 @@ function ManagerActions({
 function SuperuserActions({
   item,
   setOpen,
+  saveComment,
+  open,
   type,
   setApprovedData,
   setPendingData,
@@ -206,6 +244,8 @@ function SuperuserActions({
   setApprovedData: any;
   setPendingData: any;
   setRejectedData: any;
+  open: boolean;
+  saveComment: any;
 }) {
   const { handleStatus, isLoading } = useApplicationStatus(
     item,
@@ -214,6 +254,40 @@ function SuperuserActions({
     setRejectedData
   );
 
+  const handleSaveComment = useCallback(async () => {
+    const data = await saveComment();
+    setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+    setOpen(false);
+  }, [saveComment, setPendingData, setOpen]);
+
+  const handleApprovedComment = useCallback(async () => {
+    const data = await saveComment();
+    setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+    setOpen(false);
+  }, [saveComment, setApprovedData, setOpen]);
+
+  const handleRejectedComment = useCallback(async () => {
+    const data = await saveComment();
+    setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+    setOpen(false);
+  }, [saveComment, setOpen, setRejectedData]);
+
+  const CommentSection = ({ handleSave }: { handleSave: any }) => {
+    return (
+      <>
+        {open ? (
+          <IconButton onClick={handleSave}>
+            <GreenCircleCheck />
+          </IconButton>
+        ) : (
+          <IconButton onClick={() => setOpen(true)}>
+            <Edit2Icon />
+          </IconButton>
+        )}
+      </>
+    );
+  };
+
   switch (type) {
     case "pending":
       return (
@@ -221,9 +295,7 @@ function SuperuserActions({
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
             <ClipboardTick />
           </IconButton>
-          <IconButton onClick={() => setOpen(true)}>
-            <Edit2Icon />
-          </IconButton>
+          <CommentSection handleSave={handleSaveComment} />
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}>
             <ClipboardClose />
           </IconButton>
@@ -232,9 +304,7 @@ function SuperuserActions({
     case "approved":
       return (
         <>
-          <IconButton onClick={() => setOpen(true)}>
-            <Edit2Icon />
-          </IconButton>
+          <CommentSection handleSave={handleApprovedComment} />
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}>
             <ArrowRight2Icon />
           </IconButton>
@@ -243,9 +313,7 @@ function SuperuserActions({
     case "rejected":
       return (
         <>
-          <IconButton onClick={() => setOpen(true)}>
-            <Edit2Icon />
-          </IconButton>
+          <CommentSection handleSave={handleRejectedComment} />
           <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}>
             <ArrowLeft2Icon />
           </IconButton>

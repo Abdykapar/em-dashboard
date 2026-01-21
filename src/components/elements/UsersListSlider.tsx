@@ -2,6 +2,7 @@
 import { Box, CircularProgress, Stack } from "@mui/material";
 import React from 'react';
 import SimpleSlider from "./forms/SimpleSlider";
+import { FormatNumberWithSpaces } from "@/utils/helpers";
 
 export default function UsersListSlider({
   handleClick,
@@ -21,9 +22,9 @@ export default function UsersListSlider({
             value={user.paid_amount_percentage}
             handleClick={() => handleClick(user)}
             firstMark={user.full_name}
-            lastMark={`${user.total_amount} 100%`}
+            lastMark={`${FormatNumberWithSpaces(user.total_amount)} 100%`}
             midTrack={{
-              label: `${user.sum_of_amount_expense} ${user.paid_amount_percentage}%`,
+              label: `${FormatNumberWithSpaces(user.sum_of_amount_expense)} ${user.paid_amount_percentage}%`,
               position: user.paid_amount_percentage
             }}
             disabled
