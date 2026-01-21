@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import PrimaryButton from '@/components/elements/buttons/Buttons';
+import PrimaryButton, { WhiteButton } from "@/components/elements/buttons/Buttons";
 import ContainerTitle from '@/components/elements/ContainerTitle';
 import FormikForm from '@/components/elements/forms/FormikForm';
 import InputForm from '@/components/elements/forms/InputForm';
@@ -15,7 +15,6 @@ import { Box, IconButton, Stack } from '@mui/material';
 import React, { ReactNode, useContext, useMemo, useState } from "react";
 import ApplicationCreateModal from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
-import { useApplicationList } from "@/hooks/service/useApplicationList";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
 import { useAppSelector } from "@/store/hooks";
 import { isAccountant, isManager } from "@/store/slices/userSlice";
@@ -32,6 +31,7 @@ import useApplicationStatus from "@/hooks/service/useApplicationStatus";
 import GreenCircleCheck from "@/components/icons/GreenCircleCheck";
 import PrintIcon from "@/components/icons/PrintIcon";
 import ShareIcon from "@/components/icons/ShareIcon";
+import ApplicationsList from "./ApplicationsList";
 
 interface Application {
   id: string;
@@ -78,24 +78,28 @@ function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }
   );
 }
 
-function ApplicationCard({
+export function ApplicationCard({
   title,
   Icon,
   subtitle,
   search,
   data,
-  Actions
+  Actions,
+  loadMore,
+  hasNext
 }: {
   title: string;
   Icon: ReactNode;
   subtitle: string;
   search?: boolean;
-  data: Application[];
+  data: any;
   Actions?: any;
+  loadMore?: () => void;
+  hasNext?: boolean;
 }) {
   return (
     <CardLayout>
-      <Stack spacing={2} sx={{ height: "100%" }}>
+      <Stack spacing={2}>
         <Box
           sx={{
             display: "flex",
@@ -141,6 +145,12 @@ function ApplicationCard({
             <ApplicationItem key={d.id} item={d} Actions={Actions} />
           ))}
         </Stack>
+
+        {hasNext ? (
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            <WhiteButton onClick={loadMore} label='Загрузить ещё' />
+          </Box>
+        ) : null}
       </Stack>
     </CardLayout>
   );
@@ -158,15 +168,16 @@ function AddApplication() {
   );
 }
 
-function ManagerActions({ item }: { item: Application }) {
+function ManagerActions({ item, fetchData }: { item: Application; fetchData: () => void }) {
   const { setOpen, Modal } = useModalHook(ApplicationCreateModal);
+
   return (
     <>
       <IconButton onClick={() => setOpen(true)}>
         <Edit2Icon />
       </IconButton>
 
-      <Modal data={item} />
+      <Modal data={item} fetchData={fetchData} />
     </>
   );
 }
@@ -300,39 +311,20 @@ function AccountantActions({
 }
 
 function ManagerCards() {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-  const data = useMemo(() => value?.data ?? {}, [value?.data]);
-  const pending = useMemo(() => data?.filter((i: any) => i.status === APPLICATION_STATUSES.PENDING), [data]);
-  const approved = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.APPROVED),
-    [data]
-  );
-  const rejected = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.REJECTED),
-    [data]
-  );
   return (
     <Stack spacing={2}>
       <AddApplication />
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
-        <ApplicationCard
-          data={pending}
+        <ApplicationsList
+          status={APPLICATION_STATUSES.PENDING}
           title='В ожидании'
-          subtitle={`${pending.length} док`}
           Icon={<ClipboardText />}
           Actions={ManagerActions}
         />
-        <ApplicationCard
-          title='Утвержден'
-          subtitle={`${approved.length} док`}
-          data={approved}
-          Icon={<ClipboardTick />}
-        />
-        <ApplicationCard
+        <ApplicationsList status={APPLICATION_STATUSES.APPROVED} title='Утвержден' Icon={<ClipboardTick />} />
+        <ApplicationsList
+          status={APPLICATION_STATUSES.REJECTED}
           title='Отклонен'
-          subtitle={`${rejected.length} док`}
-          data={rejected}
           Icon={<ClipboardClose />}
           Actions={ManagerActions}
         />
@@ -342,39 +334,24 @@ function ManagerCards() {
 }
 
 function SuperuserCards() {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-  const data = useMemo(() => value?.data ?? {}, [value?.data]);
-  const pending = useMemo(() => data?.filter((i: any) => i.status === APPLICATION_STATUSES.PENDING), [data]);
-  const approved = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.APPROVED),
-    [data]
-  );
-  const rejected = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.REJECTED),
-    [data]
-  );
   return (
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
-        <ApplicationCard
+        <ApplicationsList
           title='Утвержденные заявки'
-          subtitle={`${approved.length} док`}
-          data={approved}
+          status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
           Actions={(props: any) => <SuperuserActions {...props} type='approved' />}
         />
-        <ApplicationCard
-          data={pending}
+        <ApplicationsList
           title='Новые заявки'
-          subtitle={`${pending.length} док`}
+          status={APPLICATION_STATUSES.PENDING}
           Icon={<ClipboardText />}
           Actions={(props: any) => <SuperuserActions {...props} type='pending' />}
         />
-        <ApplicationCard
+        <ApplicationsList
           title='Отклонен'
-          subtitle={`${rejected.length} док`}
-          data={rejected}
+          status={APPLICATION_STATUSES.REJECTED}
           Icon={<ClipboardClose />}
           Actions={(props: any) => <SuperuserActions {...props} type='rejected' />}
         />
@@ -384,31 +361,19 @@ function SuperuserCards() {
 }
 
 function AccountantCards() {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-  const data = useMemo(() => value?.data ?? {}, [value?.data]);
-  const archived = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.ARCHIVED),
-    [data]
-  );
-  const approved = useMemo(
-    () => data?.filter((i: any) => i.status === APPLICATION_STATUSES.APPROVED),
-    [data]
-  );
+
   return (
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", height: "60vh" }}>
-        <ApplicationCard
+        <ApplicationsList
           title='Утвержденные заявки'
-          subtitle={`${approved.length} док`}
-          data={approved}
+          status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
           Actions={(props: any) => <AccountantActions {...props} type='approved' />}
         />
-        <ApplicationCard
-          data={archived}
+        <ApplicationsList
           title='Архив'
-          subtitle={`${archived.length} док`}
+          status={APPLICATION_STATUSES.ARCHIVED}
           Icon={<ArchiveIcon />}
           Actions={(props: any) => <AccountantActions {...props} type='archived' />}
         />
@@ -418,7 +383,6 @@ function AccountantCards() {
 }
 
 export default function ApplicationsCards() {
-  const { data, fetch } = useApplicationList();
   const isManagerProdaj = useAppSelector(isManager);
   const accountantUser = useAppSelector(isAccountant);
   const user = useAppSelector((state) => state.user.currentUser);
@@ -427,11 +391,7 @@ export default function ApplicationsCards() {
   return (
     <SinglePageContext.Provider
       value={{
-        value: {
-          ...value,
-          data,
-          fetchApplications: fetch
-        },
+        value,
         setValue
       }}
     >

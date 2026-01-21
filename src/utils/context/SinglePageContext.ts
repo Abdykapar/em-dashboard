@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 
 type ContextType = {
   value: any;
@@ -9,3 +9,5 @@ type ContextType = {
 const SinglePageContext = createContext<ContextType>(null);
 
 export default SinglePageContext;
+
+export const useSinglePageContext = () => useContext(SinglePageContext);
