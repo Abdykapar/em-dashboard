@@ -1,5 +1,5 @@
 import PrimaryButton from "@/components/elements/buttons/Buttons";
-import TextAreaForm from "@/components/elements/forms/TextAreaForm";
+import BaseTextAreaForm from "@/components/elements/forms/BaseTextAreaForm";
 import { BaseTitle } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CloseSquare from "@/components/icons/CloseSquare";
@@ -37,7 +37,7 @@ export default function NoteBookFormModal({
                 display: "flex",
                 alignItems: "center",
                 gap: "1rem",
-                justifyContent: "space-between",
+                justifyContent: "space-between"
               }}
             >
               <BaseTitle>Новая заметка</BaseTitle>
@@ -48,23 +48,17 @@ export default function NoteBookFormModal({
             </Box>
 
             <Stack spacing={2}>
-              <TextAreaForm
+              <BaseTextAreaForm
                 fullWidth
-                label="Комментарии:"
-                placeholder="Напишите что нибудь"
+                label='Комментарии:'
+                placeholder='Напишите что нибудь'
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
               />
             </Stack>
 
-            <Box
-              sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}
-            >
-              <PrimaryButton
-                label="Сохранить"
-                sx={{ width: "150px" }}
-                type="submit"
-              />
+            <Box sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
+              <PrimaryButton label='Сохранить' sx={{ width: "150px" }} type='submit' />
             </Box>
           </Stack>
         </form>

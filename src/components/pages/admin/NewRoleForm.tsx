@@ -39,8 +39,8 @@ export default function NewRoleForm({ fetchRoles }: { fetchRoles: () => Promise<
           name='new_role'
         />
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <PrimaryButton onClick={handleSubmit} label='Добавить' sx={{ maxWidth: '150px' }} />;
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <PrimaryButton onClick={handleSubmit} label='Добавить' sx={{ maxWidth: "150px" }} />
         </Box>
       </Stack>
     </CardLayout>

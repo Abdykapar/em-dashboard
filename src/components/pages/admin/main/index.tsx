@@ -24,28 +24,28 @@ export default function Main() {
 
   return (
     <Stack spacing={3}>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: '1rem' }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-start", gap: "1rem" }}>
         <InfoCard
-          active={status === 'all' || status === null}
-          handleClick={() => handleStatusChange('all')}
+          active={status === "all" || status === null}
+          handleClick={() => handleStatusChange("all")}
           status='Пользователи'
           count={63}
         />
         <InfoCard
-          active={status === 'active'}
-          handleClick={() => handleStatusChange('active')}
+          active={status === "active"}
+          handleClick={() => handleStatusChange("active")}
           status='Активные'
           count={34}
         />
         <InfoCard
-          active={status === 'suspended'}
-          handleClick={() => handleStatusChange('suspended')}
+          active={status === "suspended"}
+          handleClick={() => handleStatusChange("suspended")}
           status='Приостановленные'
           count={24}
         />
         <InfoCard
-          active={status === 'archived'}
-          handleClick={() => handleStatusChange('archived')}
+          active={status === "archived"}
+          handleClick={() => handleStatusChange("archived")}
           status='Удаленные'
           count={4}
         />
