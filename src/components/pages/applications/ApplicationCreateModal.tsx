@@ -5,10 +5,8 @@ import InputForm from '@/components/elements/forms/InputForm';
 import TextAreaForm from '@/components/elements/forms/TextAreaForm';
 import { BigText } from '@/components/elements/Texts';
 import TransitionModal from '@/components/elements/TransitionModal';
-import CardLayout from '@/components/layouts/CardLayout';
-import { useApplicationList } from "@/hooks/service/useApplicationList";
+import CardLayout from "@/components/layouts/CardLayout";
 import { createStaffRequest, updateStaffRequest } from "@/services/staff-request.service";
-import { APPLICATION_STATUSES } from "@/utils/contstants";
 import handleApiError from '@/utils/handleApiError';
 import { Box, Stack } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
@@ -25,14 +23,17 @@ const schema = yup.object().shape({
 export default function ApplicationCreateModal({
   openModal,
   setOpenModal,
-  data
+  data,
+  setPendingData,
+  fetchPending
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
   data: any;
+  setPendingData: any;
+  fetchPending: () => void;
 }) {
   const [isLoading, setLoading] = useState(false);
-  const { fetch } = useApplicationList(false);
   const initData = useMemo(
     () => ({
       name: data?.name ?? "",
@@ -54,7 +55,7 @@ export default function ApplicationCreateModal({
           });
           setOpenModal(false);
           resetForm();
-          fetch({ status: body.status });
+          setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...body, id: data.id } : d)));
         })
         .catch((err) => {
           handleApiError(err);
@@ -70,7 +71,7 @@ export default function ApplicationCreateModal({
           });
           setOpenModal(false);
           resetForm();
-          fetch({ status: APPLICATION_STATUSES.PENDING });
+          fetchPending();
         })
         .catch((err) => {
           handleApiError(err);

@@ -12,7 +12,7 @@ import Edit2Icon from '@/components/icons/Edit2Icon';
 import SearchIcon from '@/components/icons/SearchIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { Box, IconButton, Stack } from '@mui/material';
-import React, { ReactNode, useContext, useMemo, useState } from "react";
+import React, { ReactNode, useCallback, useMemo, useState } from "react";
 import ApplicationCreateModal from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
@@ -30,8 +30,8 @@ import ArchiveIcon from "@/components/icons/ArchiveIcon";
 import useApplicationStatus from "@/hooks/service/useApplicationStatus";
 import GreenCircleCheck from "@/components/icons/GreenCircleCheck";
 import PrintIcon from "@/components/icons/PrintIcon";
-import ShareIcon from "@/components/icons/ShareIcon";
 import ApplicationsList from "./ApplicationsList";
+import { useApplicationList } from "@/hooks/service/useApplicationList";
 
 interface Application {
   id: string;
@@ -68,9 +68,11 @@ function ApplicationItem({ item, Actions }: { item: Application; Actions?: any }
           justifyContent: "space-between"
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-          <Actions item={item} setOpen={setOpen} />
-        </Box>
+        {Actions ? (
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <Actions item={item} setOpen={setOpen} />
+          </Box>
+        ) : null}
 
         <BaseTextSmall>{formatDate}</BaseTextSmall>
       </Box>
@@ -156,19 +158,27 @@ export function ApplicationCard({
   );
 }
 
-function AddApplication() {
+function AddApplication({ fetchPending }: { fetchPending: () => void }) {
   const { setOpen, Modal } = useModalHook(ApplicationCreateModal);
   return (
     <>
       <Box sx={{ display: "flex" }}>
         <PrimaryButton onClick={() => setOpen(true)} label='Новая заявка' />
       </Box>
-      <Modal />
+      <Modal fetchPending={fetchPending} />
     </>
   );
 }
 
-function ManagerActions({ item, fetchData }: { item: Application; fetchData: () => void }) {
+function ManagerActions({
+  item,
+  setPendingData,
+  fetchPending
+}: {
+  item: Application;
+  setPendingData: any;
+  fetchPending: () => void;
+}) {
   const { setOpen, Modal } = useModalHook(ApplicationCreateModal);
 
   return (
@@ -177,7 +187,7 @@ function ManagerActions({ item, fetchData }: { item: Application; fetchData: () 
         <Edit2Icon />
       </IconButton>
 
-      <Modal data={item} fetchData={fetchData} />
+      <Modal data={item} setPendingData={setPendingData} fetchPending={fetchPending} />
     </>
   );
 }
@@ -185,16 +195,24 @@ function ManagerActions({ item, fetchData }: { item: Application; fetchData: () 
 function SuperuserActions({
   item,
   setOpen,
-  type
+  type,
+  setApprovedData,
+  setPendingData,
+  setRejectedData
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
   type: string;
+  setApprovedData: any;
+  setPendingData: any;
+  setRejectedData: any;
 }) {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-
-  const { handleStatus, isLoading } = useApplicationStatus(item, value?.fetchApplication);
+  const { handleStatus, isLoading } = useApplicationStatus(
+    item,
+    setApprovedData,
+    setPendingData,
+    setRejectedData
+  );
 
   switch (type) {
     case "pending":
@@ -253,16 +271,24 @@ function SuperuserActions({
 function AccountantActions({
   item,
   setOpen,
-  type
+  type,
+  setApprovedData,
+  setArchivedData
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
   type: string;
+  fetchData: () => void;
+  setApprovedData: (data: any) => void;
+  setArchivedData: (data: any) => void;
 }) {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-
-  const { handleStatus, handleArchive, isLoading } = useApplicationStatus(item, value?.fetchApplication);
+  const { handleStatus, handleArchive, isLoading } = useApplicationStatus(
+    item,
+    setApprovedData,
+    null,
+    null,
+    setArchivedData
+  );
 
   switch (type) {
     case "approved":
@@ -274,23 +300,23 @@ function AccountantActions({
           <IconButton>
             <PrintIcon />
           </IconButton>
-          <IconButton>
+          {/* <IconButton>
             <ShareIcon />
-          </IconButton>
+          </IconButton> */}
         </>
       );
     case "archived":
       return (
         <>
-          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+          {/* <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
             <ArrowLeft2Icon />
-          </IconButton>
+          </IconButton> */}
           <IconButton>
             <PrintIcon />
           </IconButton>
-          <IconButton>
+          {/* <IconButton>
             <ShareIcon />
-          </IconButton>
+          </IconButton> */}
         </>
       );
   }
@@ -311,22 +337,66 @@ function AccountantActions({
 }
 
 function ManagerCards() {
+  const { fetch, data, currentPage, hasNext } = useApplicationList(false);
+  const {
+    fetch: fetchPending,
+    data: pending,
+    currentPage: pendingPage,
+    hasNext: pendingHasNext,
+    setData: setPendingData
+  } = useApplicationList(false);
+  const {
+    fetch: fetchRejected,
+    data: rejected,
+    currentPage: rejectedPage,
+    hasNext: rejectedHasNext
+  } = useApplicationList(false);
+
+  const fetchApproved = useCallback(
+    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch]
+  );
+  const fetchPendingData = useCallback(
+    (params?: any) => fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
+    [fetchPending]
+  );
+  const fetchRejectedData = useCallback(
+    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
+    [fetchRejected]
+  );
   return (
     <Stack spacing={2}>
-      <AddApplication />
+      <AddApplication fetchPending={fetchPendingData} />
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationsList
           status={APPLICATION_STATUSES.PENDING}
           title='В ожидании'
           Icon={<ClipboardText />}
-          Actions={ManagerActions}
+          Actions={(props: any) => (
+            <ManagerActions {...props} type='approved' setPendingData={setPendingData} />
+          )}
+          fetch={fetchPendingData}
+          currentPage={pendingPage}
+          hasNext={pendingHasNext}
+          data={pending}
         />
-        <ApplicationsList status={APPLICATION_STATUSES.APPROVED} title='Утвержден' Icon={<ClipboardTick />} />
+        <ApplicationsList
+          fetch={fetchApproved}
+          currentPage={currentPage}
+          hasNext={hasNext}
+          data={data}
+          status={APPLICATION_STATUSES.APPROVED}
+          title='Утвержден'
+          Icon={<ClipboardTick />}
+        />
         <ApplicationsList
           status={APPLICATION_STATUSES.REJECTED}
           title='Отклонен'
           Icon={<ClipboardClose />}
-          Actions={ManagerActions}
+          fetch={fetchRejectedData}
+          currentPage={rejectedPage}
+          hasNext={rejectedHasNext}
+          data={rejected}
         />
       </Box>
     </Stack>
@@ -334,6 +404,35 @@ function ManagerCards() {
 }
 
 function SuperuserCards() {
+  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
+  const {
+    fetch: fetchPending,
+    data: pending,
+    currentPage: pendingPage,
+    hasNext: pendingHasNext,
+    setData: setPendingData
+  } = useApplicationList(false);
+  const {
+    fetch: fetchRejected,
+    data: rejected,
+    currentPage: rejectedPage,
+    hasNext: rejectedHasNext,
+    setData: setRejectedData
+  } = useApplicationList(false);
+
+  const fetchApproved = useCallback(
+    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch]
+  );
+  const fetchPendingData = useCallback(
+    (params: any) => fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
+    [fetchPending]
+  );
+  const fetchRejectedData = useCallback(
+    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
+    [fetchRejected]
+  );
+    
   return (
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
@@ -341,19 +440,55 @@ function SuperuserCards() {
           title='Утвержденные заявки'
           status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
-          Actions={(props: any) => <SuperuserActions {...props} type='approved' />}
+          Actions={(props: any) => (
+            <SuperuserActions
+              {...props}
+              type='approved'
+              setApprovedData={setData}
+              setPendingData={setPendingData}
+              setRejectedData={setRejectedData}
+            />
+          )}
+          fetch={fetchApproved}
+          currentPage={currentPage}
+          hasNext={hasNext}
+          data={data}
         />
         <ApplicationsList
           title='Новые заявки'
           status={APPLICATION_STATUSES.PENDING}
           Icon={<ClipboardText />}
-          Actions={(props: any) => <SuperuserActions {...props} type='pending' />}
+          Actions={(props: any) => (
+            <SuperuserActions
+              {...props}
+              type='pending'
+              setApprovedData={setData}
+              setPendingData={setPendingData}
+              setRejectedData={setRejectedData}
+            />
+          )}
+          fetch={fetchPendingData}
+          currentPage={pendingPage}
+          hasNext={pendingHasNext}
+          data={pending}
         />
         <ApplicationsList
           title='Отклонен'
           status={APPLICATION_STATUSES.REJECTED}
           Icon={<ClipboardClose />}
-          Actions={(props: any) => <SuperuserActions {...props} type='rejected' />}
+          Actions={(props: any) => (
+            <SuperuserActions
+              {...props}
+              type='rejected'
+              setApprovedData={setData}
+              setPendingData={setPendingData}
+              setRejectedData={setRejectedData}
+            />
+          )}
+          fetch={fetchRejectedData}
+          currentPage={rejectedPage}
+          hasNext={rejectedHasNext}
+          data={rejected}
         />
       </Box>
     </Stack>
@@ -361,7 +496,22 @@ function SuperuserCards() {
 }
 
 function AccountantCards() {
-
+  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
+  const fetchApproved = useCallback(
+    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch]
+  );
+  const {
+    fetch: fetchArchive,
+    data: archived,
+    currentPage: archivedPage,
+    hasNext: archivedHasNext,
+    setData: setArchivedData
+  } = useApplicationList(false);
+  const fetchArchived = useCallback(
+    (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
+    [fetchArchive]
+  );
   return (
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", height: "60vh" }}>
@@ -369,13 +519,28 @@ function AccountantCards() {
           title='Утвержденные заявки'
           status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
-          Actions={(props: any) => <AccountantActions {...props} type='approved' />}
+          Actions={(props: any) => (
+            <AccountantActions
+              {...props}
+              type='approved'
+              setApprovedData={setData}
+              setArchivedData={setArchivedData}
+            />
+          )}
+          fetch={fetchApproved}
+          currentPage={currentPage}
+          hasNext={hasNext}
+          data={data}
         />
         <ApplicationsList
           title='Архив'
           status={APPLICATION_STATUSES.ARCHIVED}
           Icon={<ArchiveIcon />}
           Actions={(props: any) => <AccountantActions {...props} type='archived' />}
+          fetch={fetchArchived}
+          currentPage={archivedPage}
+          hasNext={archivedHasNext}
+          data={archived}
         />
       </Box>
     </Stack>

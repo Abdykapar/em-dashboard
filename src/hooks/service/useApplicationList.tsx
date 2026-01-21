@@ -66,5 +66,5 @@ export function useApplicationList(initialize: boolean = true) {
     if (initialize) getData();
   }, [getData, initialize]);
 
-  return { data, fetch: getData, isLoading, currentPage, hasNext, hasPrev };
+  return { data, fetch: getData, isLoading, currentPage, hasNext, hasPrev, setData };
 }

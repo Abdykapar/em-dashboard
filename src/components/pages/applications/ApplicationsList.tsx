@@ -1,42 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ElementType, ReactElement, useCallback, useEffect } from "react";
-import { useApplicationList } from "@/hooks/service/useApplicationList";
 import { ApplicationCard } from "./ApplicationsCards";
-// import { APPLICATION_STATUSES } from "@/utils/contstants";
 
 export default function ApplicationsList({
-  status,
   title,
   Icon,
-  Actions
+  Actions,
+  fetch,
+  hasNext,
+  currentPage,
+  data
 }: {
   status: string;
   title: string;
   Icon: ReactElement;
   Actions?: ElementType;
+  hasNext: boolean;
+  currentPage: number;
+  data: any;
+  fetch: (params?: any) => void;
 }) {
-  const { fetch, data, currentPage, hasNext } = useApplicationList(false);
-  const fetchData = useCallback(() => fetch({ status }), [status, fetch]);
-
   const loadMore = useCallback(() => {
-    fetch({ status, append: true, page: currentPage + 1 });
-  }, []);
-
-  //   const data = useMemo(() => {
-  //     switch (status) {
-  //       case APPLICATION_STATUSES.APPROVED:
-  //         return approved;
-  //       case APPLICATION_STATUSES.PENDING:
-  //         return pending;
-  //       case APPLICATION_STATUSES.ARCHIVED:
-  //         return archived;
-  //       case APPLICATION_STATUSES.REJECTED:
-  //         return rejected;
-  //     }
-  //   }, [approved, archived, pending, rejected, status]);
+    fetch({ append: true, page: currentPage + 1 });
+  }, [currentPage, fetch]);
 
   useEffect(() => {
-    fetchData();
+    fetch?.();
   }, []);
 
   return (
@@ -47,7 +36,7 @@ export default function ApplicationsList({
       Icon={Icon}
       hasNext={hasNext}
       loadMore={loadMore}
-      Actions={Actions ? (props: any) => <Actions {...props} fetchData={fetchData} /> : undefined}
+      Actions={Actions ? (props: any) => <Actions {...props} /> : undefined}
     />
   );
 }
