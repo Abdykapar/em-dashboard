@@ -255,7 +255,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   view_sales_funnels: "Только свои",
   manage_signatures: "Бухгалтер",
   full_users_access: "Админ",
-  manage_buildings: "Управлять (Создать/Редактировать/Удалять)"
+  manage_buildings: "Админ"
 };
 
 export const OWNER_PERMISSIONS = ["full_users_access"];

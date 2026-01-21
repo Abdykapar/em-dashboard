@@ -1,35 +1,63 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PrimaryButton from "@/components/elements/buttons/Buttons";
 import DatePickerForm from "@/components/elements/forms/DatePickerForm";
+import FormikForm from "@/components/elements/forms/FormikForm";
 import TextAreaForm from "@/components/elements/forms/TextAreaForm";
 import { BaseTitle } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CloseSquare from "@/components/icons/CloseSquare";
 import CardLayout from "@/components/layouts/CardLayout";
+import { reserveApartment } from "@/services/apartment.service";
 import { Box, IconButton, Stack } from "@mui/material";
+import moment from "moment";
+import { enqueueSnackbar } from "notistack";
 import React from "react";
+import * as yup from "yup";
+
+const schema = yup.object().shape({
+  reserved_comment: yup.string().required("Обязательное поле"),
+  reserved_at: yup.string().required("Обязательное поле")
+});
 
 export default function ObjectBookModal({
   openModal,
   setOpenModal,
+  data
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
+  data: any;
 }) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (body: any) => {
+    const content = {
+      ...body,
+      reserved_at: moment(body.reserved_at).format("YYYY-MM-DD")
+    };
+    reserveApartment(content, data.id)
+      .then(() => {
+        enqueueSnackbar("Квартира успешно обновлена", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
+        });
+      })
+      .catch((err) => console.log(err));
     setOpenModal(false);
   };
   return (
     <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
       <CardLayout>
-        <form onSubmit={handleSubmit}>
+        <FormikForm
+          schema={schema}
+          init={{ reserved_comment: "", reserved_at: "" }}
+          handleSubmit={handleSubmit}
+        >
           <Stack spacing={2}>
             <Box
               sx={{
                 display: "flex",
                 alignItems: "center",
                 gap: "1rem",
-                justifyContent: "space-between",
+                justifyContent: "space-between"
               }}
             >
               <BaseTitle>Бронирование</BaseTitle>
@@ -41,24 +69,19 @@ export default function ObjectBookModal({
 
             <Stack spacing={2}>
               <TextAreaForm
+                name='reserved_comment'
                 fullWidth
                 label='Комментарии:'
                 placeholder='Напишите что нибудь'
               />
-              <DatePickerForm />
+              <DatePickerForm name='reserved_at' />
             </Stack>
 
-            <Box
-              sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}
-            >
-              <PrimaryButton
-                label='Забронировать'
-                sx={{ width: "150px" }}
-                type='submit'
-              />
+            <Box sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
+              <PrimaryButton label='Забронировать' sx={{ width: "150px" }} type='submit' />
             </Box>
           </Stack>
-        </form>
+        </FormikForm>
       </CardLayout>
     </TransitionModal>
   );

@@ -75,7 +75,15 @@ function Buttons({ user, fetch }: { user: UserInterface; fetch: (params?: any) =
   );
 }
 
-export default function AdminMain({ data, fetch }: { data: UserInterface[]; fetch: (params?: any) => void }) {
+export default function AdminMain({
+  data,
+  fetch,
+  paginationProps
+}: {
+  data: UserInterface[];
+  fetch: (params?: any) => void;
+  paginationProps: any;
+}) {
   const rows = useMemo(
     () =>
       data.map((user: UserInterface) => ({
@@ -85,8 +93,8 @@ export default function AdminMain({ data, fetch }: { data: UserInterface[]; fetc
         phone: user.phone,
         status: (
           <Chip
-            label={user.status === 'active' ? 'Активен' : 'Не активен'}
-            color={user.status === 'active' ? 'success' : 'error'}
+            label={user.status === "active" ? "Активен" : "Не активен"}
+            color={user.status === "active" ? "success" : "error"}
             size='small'
           />
         ),
@@ -97,7 +105,7 @@ export default function AdminMain({ data, fetch }: { data: UserInterface[]; fetc
 
   return (
     <CardLayout>
-      <DefaultTable columns={columns} rows={rows} />
+      <DefaultTable columns={columns} rows={rows} paginationProps={paginationProps} />
     </CardLayout>
   );
 }

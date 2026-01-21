@@ -1,13 +1,14 @@
-'use client';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 
-import InfoCard from '@/components/elements/cards/InfoCard';
-import { Box, Stack } from '@mui/material';
-import React, { useCallback } from 'react';
-import AdminMain from './AdminMain';
-import { useUsersQuery } from '@/hooks/service/useUsersQuery';
+import InfoCard from "@/components/elements/cards/InfoCard";
+import { Box, Stack } from "@mui/material";
+import React, { useCallback, useMemo } from "react";
+import AdminMain from "./AdminMain";
+import { useUsersQuery } from "@/hooks/service/useUsersQuery";
 
 export default function Main() {
-  const { data, fetch } = useUsersQuery();
+  const { data, fetch, count } = useUsersQuery();
   const [status, setStatus] = React.useState<string | null>(null);
 
   const handleStatusChange = useCallback(
@@ -19,8 +20,23 @@ export default function Main() {
   );
 
   const fetchData = useCallback(() => {
-    fetch({ status: status ?? '' });
+    fetch({ status: status ?? "" });
   }, [fetch, status]);
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({ page: page - 1 });
+    },
+    [fetch]
+  );
+
+  const paginationProps = useMemo(
+    () => ({
+      count: Math.ceil(count / 10),
+      onChange: handlePagination
+    }),
+    [count, handlePagination]
+  );
 
   return (
     <Stack spacing={3}>
@@ -51,7 +67,7 @@ export default function Main() {
         />
       </Box>
 
-      <AdminMain data={data} fetch={fetchData} />
+      <AdminMain data={data} fetch={fetchData} paginationProps={paginationProps} />
     </Stack>
   );
 }

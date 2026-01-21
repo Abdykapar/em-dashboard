@@ -13,7 +13,10 @@ export interface ApartmentInterface {
   area: number;
   building: string;
   status: string;
-  reserved_by: string;
+  reserved_by: {
+    first_name: string;
+    last_name: string;
+  };
   photo: {
     id: string;
     file: string;
@@ -38,6 +41,24 @@ export async function updateApartment(
     method: "PATCH",
     body: JSON.stringify(data),
     auth: { token: undefined },
+  });
+}
+
+export async function reserveApartment(
+  data: object,
+  id: string
+): Promise<RequestResponse<ApartmentInterface>> {
+  return apiFetch(`buildings/apartments/${id}/reserve/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    auth: { token: undefined }
+  });
+}
+
+export async function soldApartment(id: string): Promise<RequestResponse<ApartmentInterface>> {
+  return apiFetch(`buildings/apartments/${id}/mark-as-sold/`, {
+    method: "PATCH",
+    auth: { token: undefined }
   });
 }
 

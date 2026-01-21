@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IconButton, Stack } from "@mui/material";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { ObjectsTabs } from "./ObjectMenu";
 import ObjectFilterCard from "./ObjectFilterCard";
 import ObjectListControl from "./ObjectListControl";
@@ -11,6 +11,8 @@ import SimplePopover from "@/components/elements/SimplePopover";
 import { TextButton } from "@/components/elements/buttons/Buttons";
 import ObjectBookModal from "./ObjectBookModal";
 import ObjectsPage from "./ObjectsPage";
+import { soldApartment } from "@/services/apartment.service";
+import { enqueueSnackbar } from "notistack";
 
 function DotsButton(props: React.PropsWithChildren) {
   return (
@@ -20,30 +22,41 @@ function DotsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content() {
+function Content({ data }: { data: any }) {
   const [open, setOpen] = useState(false);
+
+  const handleSold = useCallback(() => {
+    soldApartment(data.id)
+      .then(() => {
+        enqueueSnackbar("Квартира успешно обновлена", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
+        });
+      })
+      .catch((err) => console.log(err));
+  }, [data.id]);
   return (
     <>
       <Stack
         sx={{
           backgroundColor: "background.paper",
           borderRadius: "8px",
-          padding: "5px 0",
+          padding: "5px 0"
         }}
       >
-        <TextButton label="Забронировать" onClick={() => setOpen(true)} />
-        <TextButton label="Продано" />
+        <TextButton label='Забронировать' onClick={() => setOpen(true)} />
+        <TextButton label='Продано' onClick={handleSold} />
       </Stack>
 
-      <ObjectBookModal openModal={open} setOpenModal={setOpen} />
+      <ObjectBookModal openModal={open} setOpenModal={setOpen} data={data} />
     </>
   );
 }
 
-const Actions = () => {
+const Actions = ({ data }: { data?: any }) => {
   return (
     <>
-      <SimplePopover Component={DotsButton} Content={Content} />
+      <SimplePopover Component={DotsButton} Content={() => <Content data={data} />} />
       <IconButton>
         <ExportIcon />
       </IconButton>
@@ -57,7 +70,7 @@ export default function ObjectsView() {
       <Stack spacing={2}>
         <ObjectsTabs />
         <ObjectFilterCard />
-        <ObjectListControl Actions={Actions} />
+        <ObjectListControl Actions={(params) => <Actions {...params} />} />
       </Stack>
     </ObjectsPage>
   );
