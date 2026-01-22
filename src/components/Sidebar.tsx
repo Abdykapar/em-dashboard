@@ -3,7 +3,7 @@
 import { Box, IconButton } from '@mui/material';
 import React, { ElementType, useCallback, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
-import { ADMIN_LINKS, menuItems, OWNER_LINKS } from '@/utils/contstants';
+import { ADMIN_LINKS, menuItems, OWNER_LINKS, PERMISSIONS } from "@/utils/contstants";
 import LogoutIcon from './icons/LogoutIcon';
 import SettingsIcon from './icons/SettingsIcon';
 import ProfileIcon from './icons/ProfileIcon';
@@ -109,6 +109,14 @@ export default function Sidebar() {
   const validPath = useCallback(
     (path: string) =>
       selectedModules.some((module) => {
+        if (module.code_name === PERMISSIONS.BUILDINGS) {
+          return module.permissions?.some?.find((i) => i.codename === "manage_buildings")?.value &&
+            path === "objects"
+            ? true
+            : module.permissions?.full?.value && path === "buildings"
+              ? true
+              : false;
+        }
         return path === module.code_name;
       }),
     [selectedModules]
@@ -122,7 +130,9 @@ export default function Sidebar() {
       return menuItems.filter((item) => OWNER_LINKS.includes(`/${item.href}`));
     } else if (user?.is_administrator)
       return menuItems.filter((item) => ADMIN_LINKS.includes(`/${item.href}`));
-    return menuItems.filter((item) => validPath(item.key));
+    return menuItems.filter((item) => {
+      return validPath(item.key);
+    });
   }, [isAdminMenu, user?.is_administrator, user?.is_owner, validPath]);
 
   const handleLogout = () => {

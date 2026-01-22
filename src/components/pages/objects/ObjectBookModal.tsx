@@ -11,7 +11,7 @@ import { reserveApartment } from "@/services/apartment.service";
 import { Box, IconButton, Stack } from "@mui/material";
 import moment from "moment";
 import { enqueueSnackbar } from "notistack";
-import React from "react";
+import React, { useState } from "react";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
@@ -28,11 +28,13 @@ export default function ObjectBookModal({
   setOpenModal: (open: boolean) => void;
   data: any;
 }) {
+  const [loading, setLoading] = useState(false);
   const handleSubmit = (body: any) => {
     const content = {
       ...body,
       reserved_at: moment(body.reserved_at).format("YYYY-MM-DD")
     };
+    setLoading(true);
     reserveApartment(content, data.id)
       .then(() => {
         enqueueSnackbar("Квартира успешно обновлена", {
@@ -40,7 +42,8 @@ export default function ObjectBookModal({
           anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       })
-      .catch((err) => console.log(err));
+      .catch((err) => console.log(err))
+      .finally(() => setLoading(false));
     setOpenModal(false);
   };
   return (
@@ -78,7 +81,7 @@ export default function ObjectBookModal({
             </Stack>
 
             <Box sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
-              <PrimaryButton label='Забронировать' sx={{ width: "150px" }} type='submit' />
+              <PrimaryButton loading={loading} label='Забронировать' sx={{ width: "150px" }} type='submit' />
             </Box>
           </Stack>
         </FormikForm>

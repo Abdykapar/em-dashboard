@@ -7,7 +7,7 @@ import { selectSelectedModules, setUserModules, setUserRole } from '@/store/slic
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
-import { ADMIN_LINKS, OWNER_LINKS, PERMISSIONS_LINKS } from './contstants';
+import { ADMIN_LINKS, OWNER_LINKS, PERMISSIONS, PERMISSIONS_LINKS } from "./contstants";
 
 export default function Auth({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -54,12 +54,25 @@ export default function Auth({ children }: { children: React.ReactNode }) {
       firstModule = nextSelectedModules[0];
     }
 
+    console.log("modulesForCheck", modulesForCheck);
+
     const validPath = [...modulesForCheck, { code_name: "settings" }].some((module) => {
       const link = PERMISSIONS_LINKS[module.code_name];
       return link ? pathname.startsWith(link) : false;
     });
-    if (!validPath && firstModule?.code_name) {
-      navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
+
+    console.log("validPath", validPath);
+
+    if (!validPath) {
+      if (
+        modulesForCheck.some(
+          (i) =>
+            i.code_name === "buildings" &&
+            i.permissions?.some?.find((s) => s.codename === "manage_buildings")?.value
+        )
+      ) {
+        navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
+      } else if (firstModule?.code_name) navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
   }, [dispatch, navigate, pathname, selectedModules, user]);
 

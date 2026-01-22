@@ -24,8 +24,10 @@ function DotsButton(props: React.PropsWithChildren) {
 
 function Content({ data }: { data: any }) {
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleSold = useCallback(() => {
+    setLoading(true);
     soldApartment(data.id)
       .then(() => {
         enqueueSnackbar("Квартира успешно обновлена", {
@@ -33,7 +35,8 @@ function Content({ data }: { data: any }) {
           anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       })
-      .catch((err) => console.log(err));
+      .catch((err) => console.log(err))
+      .finally(() => setLoading(false));
   }, [data.id]);
   return (
     <>
@@ -45,7 +48,7 @@ function Content({ data }: { data: any }) {
         }}
       >
         <TextButton label='Забронировать' onClick={() => setOpen(true)} />
-        <TextButton label='Продано' onClick={handleSold} />
+        <TextButton loading={loading} label='Продано' onClick={handleSold} />
       </Stack>
 
       <ObjectBookModal openModal={open} setOpenModal={setOpen} data={data} />

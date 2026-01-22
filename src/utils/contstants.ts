@@ -159,7 +159,7 @@ export const PERMISSIONS = {
   USERS: "users",
   ISSUES: "issues",
   DOCUMENTS: "documents",
-  OBJECTS: "buildings",
+  OBJECTS: "objects",
   NOTEPADS: "notepads",
   CHAT: "chat",
   SALES_FUNNELS: "sales_funnels",
@@ -239,8 +239,8 @@ export const extraFunctionsList = [
 ];
 
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
-  full_buildings_access: "Бронировать & Продажа",
-  share_buildings: "Только делиться",
+  full_buildings_access: "Админ",
+  // share_buildings: "Только делиться",
   full_staff_requests_access: "Бухгалтер",
   manage_staff_requests: "Остальные",
   manager: "Менеджер",
@@ -255,7 +255,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   view_sales_funnels: "Только свои",
   manage_signatures: "Бухгалтер",
   full_users_access: "Админ",
-  manage_buildings: "Админ"
+  manage_buildings: "Менеджер продаж"
 };
 
 export const OWNER_PERMISSIONS = ["full_users_access"];
@@ -273,6 +273,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.RATING]: "/rating",
   [PERMISSIONS.ROLES]: "/admin",
   [PERMISSIONS.OBJECTS]: "/objects",
+  [PERMISSIONS.BUILDINGS]: "/buildings",
   [PERMISSIONS.NOTEPADS]: "/notebook",
   [PERMISSIONS.ANALYTICS]: "/analytics",
   [PERMISSIONS.ACCOUNTING]: "/accounting",
@@ -345,16 +346,16 @@ export const menuItems = [
         href: "admin/general"
       },
       {
-        href: "admin/employee",
-        code: "full_users_access",
-        key: "admin/employee",
-        name: "Новый Сотрудник"
-      },
-      {
         key: "admin/role",
         code: "full_roles_access",
         href: "admin/role",
         name: "Роли"
+      },
+      {
+        href: "admin/employee",
+        code: "full_users_access",
+        key: "admin/employee",
+        name: "Новый Сотрудник"
       }
     ]
   },
@@ -404,7 +405,7 @@ export const menuItems = [
     Icon: ObjectsIcon
   },
   {
-    key: "admin-object",
+    key: PERMISSIONS.BUILDINGS,
     href: "buildings",
     name: "Объекты",
     Icon: ObjectsIcon
@@ -468,7 +469,7 @@ export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
   PERMISSIONS_LINKS[PERMISSIONS.CHAT],
   PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
-  "/buildings"
+  PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS]
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = ["/user/setup-password/"];
@@ -516,5 +517,34 @@ export const APPLICATION_STATUSES = {
 export const EXTRA_PERMISSIONS_NEEDED = {
   [PERMISSIONS.MAIN]: ["full_clients_access"],
   [PERMISSIONS.ACCOUNTING]: ["full_clients_access"],
-  [PERMISSIONS.ANALYTICS]: ["full_clients_access"]
+  [PERMISSIONS.ANALYTICS]: ["full_clients_access"],
+  [PERMISSIONS.BUILDINGS]: [
+    "full_documents_access",
+    "manage_apartments",
+    "mark_apartments_as_sold",
+    "view_apartments"
+  ]
+};
+
+export const PERMISSION_ACCESSES = {
+  [PERMISSIONS.STAFF_REQUESTS]: "full_staff_requests_access",
+  [PERMISSIONS.EMPLOYEE]: "/employee",
+  [PERMISSIONS.DOCUMENTS]: "/documents",
+  [PERMISSIONS.CLIENTS]: "/clients",
+  [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
+  [PERMISSIONS.OWNER_CLIENTS]: "/users",
+  [PERMISSIONS.CHAT]: "/chat",
+  [PERMISSIONS.SALES_FUNNELS]: "/funnel",
+  [PERMISSIONS.SIGNATURES]: "/signature",
+  [PERMISSIONS.RATING]: "/rating",
+  [PERMISSIONS.ROLES]: "/admin",
+  [PERMISSIONS.OBJECTS]: "/objects",
+  [PERMISSIONS.NOTEPADS]: "/notebook",
+  [PERMISSIONS.ANALYTICS]: "/analytics",
+  [PERMISSIONS.ACCOUNTING]: "/accounting",
+  [PERMISSIONS.MAIN]: "/main",
+  [PERMISSIONS.GENERAL]: "/general",
+  [PERMISSIONS.SETTINGS]: "/settings",
+  [PERMISSIONS.JOURNAL]: "/journal",
+  [PERMISSIONS.ISSUES]: "/tasks"
 };

@@ -18,14 +18,17 @@ export default function NoteBookFormModal({
   refetch?: () => void;
 }) {
   const [comment, setComment] = React.useState<string>("");
+  const [loading, setLoading] = React.useState(false);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    create({ description: comment }).then(() => {
-      setComment("");
-      setOpenModal(false);
-      refetch?.();
-    });
+    setLoading(true);
+    create({ description: comment })
+      .then(() => {
+        setComment("");
+        setOpenModal(false);
+        refetch?.();
+      })
+      .finally(() => setLoading(false));
   };
   return (
     <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
@@ -58,7 +61,7 @@ export default function NoteBookFormModal({
             </Stack>
 
             <Box sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
-              <PrimaryButton label='Сохранить' sx={{ width: "150px" }} type='submit' />
+              <PrimaryButton loading={loading} label='Сохранить' sx={{ width: "150px" }} type='submit' />
             </Box>
           </Stack>
         </form>

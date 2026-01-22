@@ -271,29 +271,37 @@ function SuperuserActions({
     setRejectedData
   );
 
+  const [loading, setLoading] = useState(false);
+
   const handleSaveComment = useCallback(async () => {
+    setLoading(true);
     const data = await saveComment();
     setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
     setOpen(false);
+    setLoading(false);
   }, [saveComment, setPendingData, setOpen]);
 
   const handleApprovedComment = useCallback(async () => {
+    setLoading(true);
     const data = await saveComment();
     setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
     setOpen(false);
+    setLoading(false);
   }, [saveComment, setApprovedData, setOpen]);
 
   const handleRejectedComment = useCallback(async () => {
+    setLoading(true);
     const data = await saveComment();
     setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
     setOpen(false);
+    setLoading(false);
   }, [saveComment, setOpen, setRejectedData]);
 
   const CommentSection = ({ handleSave }: { handleSave: any }) => {
     return (
       <>
         {open ? (
-          <IconButton onClick={handleSave}>
+          <IconButton loading={loading} onClick={handleSave}>
             <GreenCircleCheck />
           </IconButton>
         ) : (
@@ -309,11 +317,19 @@ function SuperuserActions({
     case "pending":
       return (
         <>
-          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}
+          >
             <ClipboardTick />
           </IconButton>
           <CommentSection handleSave={handleSaveComment} />
-          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}>
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}
+          >
             <ClipboardClose />
           </IconButton>
         </>
@@ -322,7 +338,11 @@ function SuperuserActions({
       return (
         <>
           <CommentSection handleSave={handleApprovedComment} />
-          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}>
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+          >
             <ArrowRight2Icon />
           </IconButton>
         </>
@@ -331,7 +351,11 @@ function SuperuserActions({
       return (
         <>
           <CommentSection handleSave={handleRejectedComment} />
-          <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}>
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+          >
             <ArrowLeft2Icon />
           </IconButton>
         </>

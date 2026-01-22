@@ -46,6 +46,7 @@ function Content() {
 
 const Actions = ({ data }: { data?: any }) => {
   const [copy, setCopy] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { setOpen: setOpenApartment, Modal: ApartmentModal } = useModalHook(ApartmentCreateModal);
   const { setOpen, Modal, open } = useModalHook(ConfirmModal);
   const context = useContext(SinglePageContext);
@@ -63,20 +64,22 @@ const Actions = ({ data }: { data?: any }) => {
   }, [data, setOpenApartment]);
 
   const handleDelete = useCallback(() => {
+    setIsDeleting(true);
     deleteApartment(data.id)
       .then(() => {
-        enqueueSnackbar('Квартира успешно удалено', {
-          variant: 'success',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Квартира успешно удалено", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
         value?.fetchApartments(value?.apartmentParams);
       })
       .catch((err) =>
         enqueueSnackbar(err, {
-          variant: 'error',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+          variant: "error",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         })
-      );
+      )
+      .finally(() => setIsDeleting(false));
   }, [data.id, value]);
 
   return (
@@ -98,6 +101,7 @@ const Actions = ({ data }: { data?: any }) => {
         question='Вы уверены, что хотите удалить?'
         handleClose={() => setOpen(false)}
         open={open}
+        isDeleting={isDeleting}
       />
     </>
   );

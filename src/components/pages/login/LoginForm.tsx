@@ -13,7 +13,7 @@ import { useLocalStorage } from 'usehooks-ts';
 import { useRouter } from 'next/navigation';
 import BaseInputForm from '@/components/elements/forms/BaseInputForm';
 import { getRoleModules } from '@/services/role.service';
-import { ADMIN_LINKS, PERMISSIONS_LINKS } from '@/utils/contstants';
+import { ADMIN_LINKS, PERMISSIONS, PERMISSIONS_LINKS } from "@/utils/contstants";
 import { setCurrentUser, setUserModules, setUserRole } from '@/store/slices/userSlice';
 import { useAppDispatch } from '@/store/hooks';
 import { enqueueSnackbar } from 'notistack';
@@ -61,7 +61,9 @@ export default function LoginForm() {
           const firstModule = role.modules[0];
 
           if (PERMISSIONS_LINKS[firstModule.code_name]) {
-            navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
+            if (firstModule?.permissions?.some?.some((i) => i.codename === "manage_buildings")) {
+              navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
+            } else navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
           }
         }
       })

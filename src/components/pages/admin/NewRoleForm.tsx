@@ -11,21 +11,25 @@ import React, { useState } from 'react';
 
 export default function NewRoleForm({ fetchRoles }: { fetchRoles: () => Promise<void> }) {
   const [name, setName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const handleSubmit = () => {
+    setIsLoading(true);
     createRole({ name, permissions: [] })
       .then(() => {
-        enqueueSnackbar('Роль успешно создан', {
-          variant: 'success',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Роль успешно создан", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
         fetchRoles();
+        setName("");
       })
       .catch(() => {
-        enqueueSnackbar('Ошибка при создание', {
-          variant: 'error',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Ошибка при создание", {
+          variant: "error",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
-      });
+      })
+      .finally(() => setIsLoading(false));
   };
   return (
     <CardLayout>
@@ -40,7 +44,12 @@ export default function NewRoleForm({ fetchRoles }: { fetchRoles: () => Promise<
         />
 
         <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <PrimaryButton onClick={handleSubmit} label='Добавить' sx={{ maxWidth: "150px" }} />
+          <PrimaryButton
+            loading={isLoading}
+            onClick={handleSubmit}
+            label='Добавить'
+            sx={{ maxWidth: "150px" }}
+          />
         </Box>
       </Stack>
     </CardLayout>

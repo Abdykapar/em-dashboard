@@ -11,27 +11,29 @@ import React from "react";
 
 export default function RoleList({
   roles,
-  fetchRoles
+  fetchRoles,
+  loading
 }: {
   roles: RoleInterface[];
   fetchRoles: () => Promise<void>;
+  loading: boolean;
 }) {
   return (
     <CardLayout>
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          height: '100%'
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          height: "100%"
         }}
       >
-        <Stack sx={{ display: 'flex', gap: '1rem' }}>
+        <Stack sx={{ display: "flex", gap: "1rem" }}>
           <ContainerTitle title='Роли' Icon={<UserIcon />} />
 
           <ListForm fetchRoles={fetchRoles} listItems={roles} name='role_id' />
         </Stack>
-        <GreenButton type='submit' label='Сохранить' sx={{ width: '150px' }} />
+        <GreenButton loading={loading} type='submit' label='Сохранить' sx={{ width: "150px" }} />
       </Box>
     </CardLayout>
   );

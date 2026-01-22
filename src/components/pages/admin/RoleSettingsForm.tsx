@@ -95,8 +95,6 @@ export default function RoleSettingsForm({
   }>();
   const { values, setFieldValue } = context ?? {};
 
-  console.log("values", values);
-
   const init = useCallback(async () => {
     if (values?.role_id) {
       let modules: UserModule[] = roleModules[values.role_id];
@@ -109,7 +107,6 @@ export default function RoleSettingsForm({
 
       const selectedModules = modules.filter((m) => !m.has_none_access);
       const extraFunctions: any = {};
-      console.log("selectedModules", selectedModules);
       selectedModules.forEach((s) => {
         const selected = s?.permissions?.full?.value
           ? s?.permissions?.full?.id

@@ -63,6 +63,7 @@ export default function ApartmentCreateModal({
   const { value } = context ?? {};
   const [image, setImage] = useState<File | null>(null);
   const { uploadFile } = useHandleFiles();
+  const [loading, setLoading] = useState(false);
 
   const initData = useMemo(
     () => ({
@@ -84,6 +85,7 @@ export default function ApartmentCreateModal({
   );
 
   const handleSubmit = async (body: any, { resetForm }: any) => {
+    setLoading(true);
     if (image) {
       const res = await uploadFile(image);
       if (res && res.id) body.photo = res.id;
@@ -92,9 +94,9 @@ export default function ApartmentCreateModal({
       if (data.photo) deleteDocument(data.photo);
       updateApartment(body, data.id)
         .then(() => {
-          enqueueSnackbar('Квартира успешно обновлена', {
-            variant: 'success',
-            anchorOrigin: { vertical: 'top', horizontal: 'right' }
+          enqueueSnackbar("Квартира успешно обновлена", {
+            variant: "success",
+            anchorOrigin: { vertical: "top", horizontal: "right" }
           });
           setOpenModal(false);
           resetForm();
@@ -102,13 +104,14 @@ export default function ApartmentCreateModal({
         })
         .catch((err) => {
           handleApiError(err);
-        });
+        })
+        .finally(() => setLoading(false));
     } else
       createApartment(body)
         .then(() => {
-          enqueueSnackbar('Квартира успешно создан', {
-            variant: 'success',
-            anchorOrigin: { vertical: 'top', horizontal: 'right' }
+          enqueueSnackbar("Квартира успешно создан", {
+            variant: "success",
+            anchorOrigin: { vertical: "top", horizontal: "right" }
           });
           setOpenModal(false);
           resetForm();
@@ -116,7 +119,8 @@ export default function ApartmentCreateModal({
         })
         .catch((err) => {
           handleApiError(err);
-        });
+        })
+        .finally(() => setLoading(false));
   };
 
   const handleImage = useCallback(async (images: File[]) => {
@@ -130,52 +134,45 @@ export default function ApartmentCreateModal({
           schema={schema}
           init={initData}
           handleSubmit={(...props) => {
-            console.log('props', ...props);
+            console.log("props", ...props);
             handleSubmit(...props);
           }}
         >
           <Stack spacing={2}>
             <Box
               sx={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '1rem'
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "1rem"
               }}
             >
               <UploadImageForm handleImage={handleImage} />
 
               <Stack spacing={2}>
-                <InputForm label='Комнат' name='room' inputProps={{ type: 'number' }} />
+                <InputForm label='Комнат' name='room' inputProps={{ type: "number" }} />
                 <FloorSelector buildings={value?.buildings ?? []} />
 
-                <InputForm label='Цена' inputProps={{ type: 'number' }} name='price' />
+                <InputForm label='Цена' inputProps={{ type: "number" }} name='price' />
                 <InputForm label='Подъезд' name='entrance' />
               </Stack>
               <Stack spacing={2}>
                 <SelectForm label='Объект' name='building' options={buildings} />
-                <InputForm label='Номер квартиры' name='number' inputProps={{ type: 'number' }} />
+                <InputForm label='Номер квартиры' name='number' inputProps={{ type: "number" }} />
                 <InputForm label='Блок' name='block' />
-                <InputForm label='кв2м' name='area' inputProps={{ type: 'number' }} />
+                <InputForm label='кв2м' name='area' inputProps={{ type: "number" }} />
               </Stack>
             </Box>
 
             <Box
               sx={{
-                display: 'flex',
-                gap: '1rem',
-                justifyContent: 'flex-end',
-                pt: '1rem'
+                display: "flex",
+                gap: "1rem",
+                justifyContent: "flex-end",
+                pt: "1rem"
               }}
             >
-              <PrimaryButton label='Сохранить' sx={{ width: '150px' }} type='submit' />
-              <SecondaryButton onClick={() => setOpenModal(false)} label='Отмена' sx={{ width: '150px' }} />
-              {/* {data && (
-                <RedButton
-                  label="Удалить"
-                  onClick={handleDelete}
-                  sx={{ width: "150px" }}
-                />
-              )} */}
+              <PrimaryButton loading={loading} label='Сохранить' sx={{ width: "150px" }} type='submit' />
+              <SecondaryButton onClick={() => setOpenModal(false)} label='Отмена' sx={{ width: "150px" }} />
             </Box>
           </Stack>
         </FormikForm>

@@ -23,7 +23,8 @@ export default function ObjectsPage({
         apartmentParams: {
           ...(value?.apartmentParams ?? {}),
           building: tab.value,
-        },
+          status: "all"
+        }
       });
       fetchApartments({ ...value?.apartmentParams, building: tab.value });
     }

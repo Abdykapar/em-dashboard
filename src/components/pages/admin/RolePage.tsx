@@ -34,12 +34,14 @@ function RoleForm({
   handleSubmit,
   roles,
   permissions,
-  fetchRoles
+  fetchRoles,
+  loading
 }: {
   handleSubmit: (values: RolePageProps) => void;
   roles: RoleInterface[];
   permissions: PermissionInterface[];
   fetchRoles: () => Promise<void>;
+  loading: boolean;
 }) {
   const [roleModules, setRoleModules] = useState<Record<string, UserModule[]>>({});
 
@@ -79,7 +81,7 @@ function RoleForm({
           }}
         >
           <NewRoleForm fetchRoles={fetchRoles} />
-          <RoleList fetchRoles={fetchRoles} roles={roles} />
+          <RoleList loading={loading} fetchRoles={fetchRoles} roles={roles} />
         </Box>
         <RoleSettingsForm
           roleModules={roleModules}
@@ -97,6 +99,7 @@ function RolePageImpl() {
   const [roles, setRoles] = useState<RoleInterface[]>([]);
   const [permissions, setPermissions] = useState<PermissionInterface[]>([]);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const fetchRoles = async () => {
     const { results } = await getList();
@@ -133,6 +136,8 @@ function RolePageImpl() {
       }
     });
 
+    setSaving(true);
+
     updateModules({
       id: values?.role_id,
       name: values?.role_name,
@@ -149,13 +154,20 @@ function RolePageImpl() {
           variant: "error",
           anchorOrigin: { vertical: "top", horizontal: "right" }
         });
-      });
+      })
+      .finally(() => setSaving(false));
   };
 
   return loading ? (
     <RoleSkeleton />
   ) : (
-    <RoleForm handleSubmit={handleSubmit} roles={roles} permissions={permissions} fetchRoles={fetchRoles} />
+    <RoleForm
+      loading={saving}
+      handleSubmit={handleSubmit}
+      roles={roles}
+      permissions={permissions}
+      fetchRoles={fetchRoles}
+    />
   );
 }
 
