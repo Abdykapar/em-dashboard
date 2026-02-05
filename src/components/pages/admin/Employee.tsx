@@ -63,7 +63,7 @@ export default function Employee({
           anchorOrigin: { vertical: "top", horizontal: "right" },
         });
         onClose?.();
-      } catch (error: any) {
+      } catch {
         enqueueSnackbar("Ошибка при обновлении", {
           variant: "error",
           anchorOrigin: { vertical: "top", horizontal: "right" },
