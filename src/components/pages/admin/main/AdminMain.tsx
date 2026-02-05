@@ -1,25 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client';
+"use client";
 
-import { TextButton } from '@/components/elements/buttons/Buttons';
-import SimplePopover from '@/components/elements/SimplePopover';
-import DefaultTable from '@/components/elements/table/DefaultTable';
-import SettingsIcon from '@/components/icons/SettingsIcon';
-import CardLayout from '@/components/layouts/CardLayout';
-import { UserInterface } from '@/services/user.service';
-import theme from '@/theme';
-import { Box, Chip, IconButton, Stack } from '@mui/material';
-import { useRouter } from 'next/navigation';
-import React, { useCallback, useMemo } from 'react';
-import { Eye } from 'lucide-react';
-import useUpdateUser from '@/hooks/service/useUpdateUser';
+import { TextButton } from "@/components/elements/buttons/Buttons";
+import SimplePopover from "@/components/elements/SimplePopover";
+import DefaultTable from "@/components/elements/table/DefaultTable";
+import SettingsIcon from "@/components/icons/SettingsIcon";
+import CardLayout from "@/components/layouts/CardLayout";
+import { UserInterface } from "@/services/user.service";
+import theme from "@/theme";
+import { Box, Chip, IconButton, Stack } from "@mui/material";
+import { useRouter } from "next/navigation";
+import React, { useCallback, useMemo, useState } from "react";
+import { Eye } from "lucide-react";
+import useUpdateUser from "@/hooks/service/useUpdateUser";
+import EmployeeEditModal from "../EmployeeEditModal";
+import Edit2Icon from "@/components/icons/Edit2Icon";
 
 const columns = [
-  { key: 'name', title: 'ФИО', width: '200px' },
-  { key: 'email', title: 'Почта', width: '260px' },
-  { key: 'phone', title: 'Номер' },
-  { key: 'status', title: 'Статус' },
-  { key: 'settings', title: '', width: '10px' }
+  { key: "name", title: "ФИО", width: "200px" },
+  { key: "email", title: "Почта", width: "260px" },
+  { key: "phone", title: "Номер" },
+  { key: "status", title: "Статус" },
+  { key: "settings", title: "", width: "10px" },
 ];
 
 function SettingsButton(props: React.PropsWithChildren) {
@@ -30,7 +32,13 @@ function SettingsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content({ user, fetch }: { user: UserInterface; fetch: (params?: any) => void }) {
+function Content({
+  user,
+  fetch,
+}: {
+  user: UserInterface;
+  fetch: (params?: any) => void;
+}) {
   const { updateStatus, isLoading } = useUpdateUser();
 
   const handleStatusChange = useCallback(
@@ -45,40 +53,72 @@ function Content({ user, fetch }: { user: UserInterface; fetch: (params?: any) =
     <>
       <Stack
         sx={{
-          backgroundColor: 'background.paper',
-          borderRadius: '8px',
-          padding: '5px 0',
-          justifyContent: 'flex-start'
+          backgroundColor: "background.paper",
+          borderRadius: "8px",
+          padding: "5px 0",
+          justifyContent: "flex-start",
         }}
       >
         <TextButton
           disabled={isLoading}
-          onClick={() => handleStatusChange('suspended')}
-          label='Приостоновить'
+          onClick={() => handleStatusChange("suspended")}
+          label="Приостоновить"
         />
-        <TextButton disabled={isLoading} onClick={() => handleStatusChange('active')} label='Возобновить' />
-        <TextButton disabled={isLoading} onClick={() => handleStatusChange('archived')} label='Удалить' />
+        <TextButton
+          disabled={isLoading}
+          onClick={() => handleStatusChange("active")}
+          label="Возобновить"
+        />
+        <TextButton
+          disabled={isLoading}
+          onClick={() => handleStatusChange("archived")}
+          label="Удалить"
+        />
       </Stack>
     </>
   );
 }
 
-function Buttons({ user, fetch }: { user: UserInterface; fetch: (params?: any) => void }) {
+function Buttons({
+  user,
+  fetch,
+}: {
+  user: UserInterface;
+  fetch: (params?: any) => void;
+}) {
   const router = useRouter();
+  const [show, setShow] = useState(false);
+  const handleClose = () => {
+    setShow(false);
+    fetch();
+  };
   return (
-    <Box sx={{ display: 'flex', gap: '0.5rem' }}>
-      <SimplePopover Component={SettingsButton} Content={() => <Content user={user} fetch={fetch} />} />
-      <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
-        <Eye style={{ stroke: theme.palette.primary.main }} />
-      </IconButton>
-    </Box>
+    <>
+      <Box sx={{ display: "flex", gap: "0.5rem" }}>
+        <SimplePopover
+          Component={SettingsButton}
+          Content={() => <Content user={user} fetch={fetch} />}
+        />
+        <IconButton onClick={() => router.push(`/admin/general/${user.id}`)}>
+          <Eye style={{ stroke: theme.palette.primary.main }} />
+        </IconButton>
+        <IconButton onClick={() => setShow(true)}>
+          <Edit2Icon />
+        </IconButton>
+      </Box>
+      <EmployeeEditModal
+        openModal={show}
+        setOpenModal={handleClose}
+        data={user}
+      />
+    </>
   );
 }
 
 export default function AdminMain({
   data,
   fetch,
-  paginationProps
+  paginationProps,
 }: {
   data: UserInterface[];
   fetch: (params?: any) => void;
@@ -95,17 +135,21 @@ export default function AdminMain({
           <Chip
             label={user.status === "active" ? "Активен" : "Не активен"}
             color={user.status === "active" ? "success" : "error"}
-            size='small'
+            size="small"
           />
         ),
-        settings: <Buttons user={user} fetch={fetch} />
+        settings: <Buttons user={user} fetch={fetch} />,
       })),
     [data, fetch]
   );
 
   return (
     <CardLayout>
-      <DefaultTable columns={columns} rows={rows} paginationProps={paginationProps} />
+      <DefaultTable
+        columns={columns}
+        rows={rows}
+        paginationProps={paginationProps}
+      />
     </CardLayout>
   );
 }
