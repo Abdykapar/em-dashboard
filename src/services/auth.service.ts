@@ -1,6 +1,6 @@
 // write here auth services like login, logout, register, etc.
-import { apiFetch } from './http';
-import { RoleInterface } from './role.service';
+import { apiFetch } from "./http";
+import { RoleInterface } from "./role.service";
 
 export interface LoginResponse {
   token: string;
@@ -24,66 +24,78 @@ export interface CreateUser {
   phone: string;
 }
 
-export async function login(email: string, password: string): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>('accounts/login/', {
-    method: 'POST',
+export async function login(
+  email: string,
+  password: string,
+): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>("accounts/login/", {
+    method: "POST",
     body: JSON.stringify({ email, password }),
-    auth: false
+    auth: false,
   });
 }
 
 export async function logout(): Promise<void> {
-  return apiFetch('accounts/logout', { method: 'POST' });
+  return apiFetch("accounts/logout", { method: "POST" });
 }
 
 export async function create(data: CreateUser): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>('accounts/create/', {
-    method: 'POST',
-    body: JSON.stringify(data)
+  return apiFetch<LoginResponse>("accounts/create/", {
+    method: "POST",
+    body: JSON.stringify(data),
   });
 }
 
-export async function confirmPassword(data: { password: string; token: string }): Promise<void> {
-  return apiFetch('accounts/password/confirm/', {
-    method: 'POST',
-    body: JSON.stringify(data)
+export async function confirmPassword(data: {
+  password: string;
+  token: string;
+}): Promise<void> {
+  return apiFetch("accounts/password/confirm/", {
+    method: "POST",
+    body: JSON.stringify(data),
   });
 }
 
 export async function getCurrentUser(): Promise<LoginUser> {
-  return apiFetch<LoginUser>('accounts/me/');
+  return apiFetch<LoginUser>("accounts/me/");
 }
-export async function updateUser(data: Partial<LoginUser>, id: string): Promise<LoginUser> {
+export async function updateUser(
+  data: Partial<LoginUser>,
+  id: string,
+): Promise<LoginUser> {
   return apiFetch<LoginUser>(`accounts/${id}/update/`, {
-    method: 'PATCH',
-    body: JSON.stringify(data)
+    method: "PATCH",
+    body: JSON.stringify(data),
   });
 }
 
 export async function updateMe(data: Partial<LoginUser>): Promise<LoginUser> {
-  return apiFetch<LoginUser>('accounts/me/', {
-    method: 'PATCH',
-    body: JSON.stringify(data)
+  return apiFetch<LoginUser>("accounts/me/", {
+    method: "PATCH",
+    body: JSON.stringify(data),
   });
 }
 
-export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
-  return apiFetch('accounts/change-password', {
-    method: 'POST',
-    body: JSON.stringify({ oldPassword, newPassword })
+export async function changePassword(
+  oldPassword: string,
+  newPassword: string,
+): Promise<void> {
+  return apiFetch("accounts/change-password", {
+    method: "POST",
+    body: JSON.stringify({ oldPassword, newPassword }),
   });
 }
 
-export async function verifyEmail(token: string): Promise<void> {
-  return apiFetch('accounts/verify-email', {
-    method: 'POST',
-    body: JSON.stringify({ token })
+export async function reset(email: string): Promise<void> {
+  return apiFetch("accounts/password/reset/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
   });
 }
 
 export async function resendVerificationEmail(email: string): Promise<void> {
-  return apiFetch('accounts/resend-verification', {
-    method: 'POST',
-    body: JSON.stringify({ email })
+  return apiFetch("accounts/resend-verification", {
+    method: "POST",
+    body: JSON.stringify({ email }),
   });
 }
