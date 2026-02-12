@@ -26,7 +26,7 @@ import {
 import { useAppDispatch } from "@/store/hooks";
 import { enqueueSnackbar } from "notistack";
 import { BaseText2 } from "@/components/elements/Texts";
-import { Link } from "lucide-react";
+import Link from "next/link";
 
 const schema = yup.object({
   email: yup
