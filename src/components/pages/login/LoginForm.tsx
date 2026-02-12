@@ -26,6 +26,7 @@ import {
 import { useAppDispatch } from "@/store/hooks";
 import { enqueueSnackbar } from "notistack";
 import { BaseText2 } from "@/components/elements/Texts";
+import { Link } from "lucide-react";
 
 const schema = yup.object({
   email: yup
@@ -152,9 +153,9 @@ export default function LoginForm() {
 
               <BaseText2>
                 Did you forget your password?{" "}
-                <a href="/reset-password" className="reset-password">
+                <Link href="/reset-password" className="reset-password">
                   Reset your Password
-                </a>
+                </Link>
               </BaseText2>
             </Stack>
           </form>
