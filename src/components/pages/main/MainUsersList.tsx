@@ -35,13 +35,19 @@ export default function MainUsersList() {
       id: item.id,
       name: item.full_name,
       date: <CompletionDate date={item.completion_date} />,
-      phone: item.phone_numbers?.join(', '),
+      phone: item.phone_numbers?.join(", "),
       payment: paymentAmount(item.monthly_payment),
       data: item,
-      status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />,
+      status: (
+        <PaymentStatus
+          status={item.payment_status}
+          count={item.overdue_status_count}
+          frequency={item.payment_frequency}
+        />
+      ),
       ac: (
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <NotificationIconV2 color='var(--mui-palette-info-main)' />
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <NotificationIconV2 color="var(--mui-palette-info-main)" />
         </Box>
       )
     }));

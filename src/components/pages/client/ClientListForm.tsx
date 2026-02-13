@@ -29,11 +29,17 @@ export default function ClientListForm() {
   const rows = useMemo(() => {
     return data.map((item) => ({
       manager: item?.manager,
-      phone: item.phone_numbers?.join(', '),
+      phone: item.phone_numbers?.join(", "),
       client: item.full_name,
       email: item.email,
       id: item.id,
-      status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />
+      status: (
+        <PaymentStatus
+          status={item.payment_status}
+          count={item.overdue_status_count}
+          frequency={item.payment_frequency}
+        />
+      )
     }));
   }, [data]);
 

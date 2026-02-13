@@ -34,22 +34,35 @@ const getPlural = (
   return many;
 };
 
-export function OverdueCount(days?: number | null): string {
-  if (days === null || days === undefined || Number.isNaN(Number(days)))
-    return "";
+export function OverdueCount(count: number | null | undefined, frequency: string): string {
+  if (count === null || count === undefined || Number.isNaN(Number(count))) return "";
 
-  const totalDays = Math.max(0, Math.floor(Number(days)));
+  let totalDays = 0;
+  if (frequency === "День") {
+    totalDays = count;
+  } else if (frequency === "Месяц") {
+    totalDays = count * 30;
+  } else if (frequency === "Квартал") {
+    totalDays = count * 90;
+  } else if (frequency === "Год") {
+    totalDays = count * 365;
+  }
 
   if (totalDays < 30) {
     return `${totalDays} ${getPlural(totalDays, "д", "д", "д")}`;
   }
 
-  const months = Math.floor(totalDays / 30);
-  if (months < 12) {
+  if (totalDays < 90) {
+    const months = Math.floor(totalDays / 30);
     return `${months} ${getPlural(months, "м", "м", "м")}`;
   }
 
-  const years = Math.floor(months / 12);
+  if (totalDays < 365) {
+    const quarters = Math.floor(totalDays / 90);
+    return `${quarters} ${getPlural(quarters, "кв", "кв", "кв")}`;
+  }
+
+  const years = Math.floor(totalDays / 365);
   return `${years} ${getPlural(years, "г", "г", "л")}`;
 }
 

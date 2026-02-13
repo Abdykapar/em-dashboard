@@ -6,17 +6,14 @@ import React from "react";
 export default function PaymentStatus({
   status,
   count,
+  frequency
 }: {
   status: string;
   count: number;
+  frequency?: string;
 }) {
   return status === PAYMENT_STATUSES.PAID ? (
-    <Chip
-      label="Оплачено"
-      size="small"
-      color="success"
-      sx={{ fontSize: "0.75rem", fontWeight: 500 }}
-    />
+    <Chip label="Оплачено" size="small" color="success" sx={{ fontSize: "0.75rem", fontWeight: 500 }} />
   ) : status === PAYMENT_STATUSES.PARTIAL ? (
     <Chip
       label="Частично оплачено"
@@ -26,25 +23,15 @@ export default function PaymentStatus({
     />
   ) : status === PAYMENT_STATUSES.OVERDUE ? (
     <Chip
-      label={`Просрочено +${OverdueCount(count)}`}
+      label={`Просрочено +${OverdueCount(count, frequency || "")}`}
       size="small"
       color="error"
       sx={{ fontSize: "0.75rem", fontWeight: 500 }}
     />
   ) : status === PAYMENT_STATUSES.OVERPAYMENT ? (
-    <Chip
-      label="Переплата"
-      size="small"
-      color="info"
-      sx={{ fontSize: "0.75rem", fontWeight: 500 }}
-    />
+    <Chip label="Переплата" size="small" color="info" sx={{ fontSize: "0.75rem", fontWeight: 500 }} />
   ) : status === PAYMENT_STATUSES.UNPAID ? (
-    <Chip
-      label="Не оплачено"
-      size="small"
-      color="default"
-      sx={{ fontSize: "0.75rem", fontWeight: 500 }}
-    />
+    <Chip label="Не оплачено" size="small" color="default" sx={{ fontSize: "0.75rem", fontWeight: 500 }} />
   ) : (
     status
   );

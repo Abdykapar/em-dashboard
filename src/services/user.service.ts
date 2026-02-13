@@ -28,6 +28,7 @@ export interface ClientInterface extends UserInterface {
   payment_schedules: any[];
   payment_status: string;
   overdue_status_count: number;
+  payment_frequency: string;
 }
 
 export async function usersList(
