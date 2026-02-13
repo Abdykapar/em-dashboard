@@ -52,14 +52,9 @@ export function OverdueCount(count: number | null | undefined, frequency: string
     return `${totalDays} ${getPlural(totalDays, "д", "д", "д")}`;
   }
 
-  if (totalDays < 90) {
+  if (totalDays < 365) {
     const months = Math.floor(totalDays / 30);
     return `${months} ${getPlural(months, "м", "м", "м")}`;
-  }
-
-  if (totalDays < 365) {
-    const quarters = Math.floor(totalDays / 90);
-    return `${quarters} ${getPlural(quarters, "кв", "кв", "кв")}`;
   }
 
   const years = Math.floor(totalDays / 365);
