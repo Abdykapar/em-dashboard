@@ -428,12 +428,12 @@ export const menuItems = [
     name: "Воронка",
     Icon: FilterIcon
   },
-  // {
-  //   key: PERMISSIONS.SIGNATURES,
-  //   href: 'signature',
-  //   name: 'На подпись',
-  //   Icon: EditIcon
-  // },
+  {
+    key: PERMISSIONS.SIGNATURES,
+    href: "signature",
+    name: "На подпись",
+    Icon: EditIcon
+  },
   {
     href: "rating",
     key: PERMISSIONS.RATING,
@@ -454,7 +454,7 @@ export const OWNER_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.NOTEPADS],
   // PERMISSIONS_LINKS[PERMISSIONS.CHAT],
   // PERMISSIONS_LINKS[PERMISSIONS.SALES_FUNNELS],
-  // PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
+  PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
   // PERMISSIONS_LINKS[PERMISSIONS.RATING],
   PERMISSIONS_LINKS[PERMISSIONS.GENERAL],
   PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS],

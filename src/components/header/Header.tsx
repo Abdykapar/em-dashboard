@@ -2,8 +2,9 @@
 
 import React from 'react';
 import Notification from './Notification';
-import { Avatar } from '@mui/material';
+import { Avatar, Box } from "@mui/material";
 import { useAppSelector } from '@/store/hooks';
+import LinearLoader from "../elements/LinearLoader";
 
 export default function Header() {
   const user = useAppSelector((state) => state.user.currentUser);
@@ -44,6 +45,10 @@ export default function Header() {
           {/* </Menu> */}
         </li>
       </ul>
+
+      <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <LinearLoader />
+      </Box>
     </div>
   );
 }
