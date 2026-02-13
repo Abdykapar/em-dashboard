@@ -2,24 +2,24 @@
 
 import React from 'react';
 import Notification from './Notification';
-import { Avatar, Box } from "@mui/material";
+import { Avatar } from "@mui/material";
 import { useAppSelector } from '@/store/hooks';
-import LinearLoader from "../elements/LinearLoader";
+// import LinearLoader from "../elements/LinearLoader";
 
 export default function Header() {
   const user = useAppSelector((state) => state.user.currentUser);
   return (
-    <div className='em-header'>
-      <div className='em-header__company'>Nurkeldi Kurulush</div>
-      <ul className='em-header__menus'>
+    <div className="em-header">
+      <div className="em-header__company">Nurkeldi Kurulush</div>
+      <ul className="em-header__menus">
         {/* <li className='em-header__menu-item'>
           <Search />
         </li> */}
         {/* <li className='em-header__menu-item'>14:45</li> */}
-        <li className='em-header__menu-item'>
+        <li className="em-header__menu-item">
           <Notification />
         </li>
-        <li className='em-header__menu-item'>
+        <li className="em-header__menu-item">
           {/* <IconButton
             size='large'
             aria-label='account of current user'
@@ -46,9 +46,9 @@ export default function Header() {
         </li>
       </ul>
 
-      <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+      {/* <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
         <LinearLoader />
-      </Box>
+      </Box> */}
     </div>
   );
 }
