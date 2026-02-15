@@ -12,7 +12,6 @@ import { deleteDocument } from "@/services/document.service";
 import { createStaffRequest, updateStaffRequest } from "@/services/staff-request.service";
 import handleApiError from '@/utils/handleApiError';
 import { Box, IconButton, Stack, styled } from "@mui/material";
-import Image from "next/image";
 import { enqueueSnackbar } from 'notistack';
 import React, { useMemo, useState } from "react";
 import * as yup from 'yup';
@@ -44,7 +43,15 @@ export function FilePreview({ link, handleDelete }: { link: string; handleDelete
           <CloseSquare color="var(--mui-palette-grey-300)" />
         </IconButton>
       )}
-      <Image src={link} width={152} height={164} style={{ objectFit: "contain" }} alt="Uploaded image" />
+
+      <img
+        style={{
+          maxWidth: "152px",
+          objectFit: "contain",
+          maxHeight: "164px"
+        }}
+        src={link}
+      />
     </Box>
   );
 }
