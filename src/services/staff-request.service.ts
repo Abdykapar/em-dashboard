@@ -35,6 +35,13 @@ export async function archiveStaffRequest(id: string): Promise<RequestResponse<S
   });
 }
 
+export async function awaitingStaffRequest(id: string): Promise<RequestResponse<StaffInterface>> {
+  return apiFetch(`staff-requests/${id}/awaiting-approve/`, {
+    method: "POST",
+    auth: { token: undefined }
+  });
+}
+
 export async function staffRequestList(params?: object): Promise<RequestResponse<StaffInterface>> {
   return apiFetch(`staff-requests/${params ? ObjectToQueryString(params) : ''}`);
 }

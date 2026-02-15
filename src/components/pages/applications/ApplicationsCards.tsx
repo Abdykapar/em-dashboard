@@ -17,8 +17,8 @@ import ApplicationCreateModal from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
 import { useAppSelector } from "@/store/hooks";
-import { isAccountant, isManager } from "@/store/slices/userSlice";
-import { FormatNumberWithSpaces } from "@/utils/helpers";
+import { isAccountant, isManager, isProrab } from "@/store/slices/userSlice";
+import { FormatNumberWithSpaces, JoinStrings } from "@/utils/helpers";
 import ClipboardTick from "@/components/icons/ClipboardTick";
 import ClipboardClose from "@/components/icons/ClipboardClose";
 import moment from "moment";
@@ -45,6 +45,8 @@ interface Application {
   created: string;
   comment: string;
   requested_by: any;
+  logs: any[];
+  status: string;
 }
 
 function CommentArea({ comment }: { comment: string }) {
@@ -52,6 +54,19 @@ function CommentArea({ comment }: { comment: string }) {
     <Box sx={{ p: "0.5rem", backgroundColor: "var(--mui-palette-background-paper)", borderRadius: "8px" }}>
       <BaseText>{comment}</BaseText>
     </Box>
+  );
+}
+
+function Users({ users }: { users: any[] }) {
+  return (
+    <Stack spacing={1}>
+      {users.map((user) => (
+        <Box key={user.name} sx={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <UserAvatar title={user.name} />
+          {!!user?.role ? <BaseText2>{`(${user?.role})`}</BaseText2> : null}
+        </Box>
+      ))}
+    </Stack>
   );
 }
 
@@ -68,10 +83,27 @@ export function ApplicationItem({
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState(item.comment ?? "");
 
-  const userName = useMemo(
-    () => [item?.requested_by.first_name, item?.requested_by.last_name].filter((i) => i).join(" "),
-    [item]
-  );
+  const users = useMemo(() => {
+    const userName = JoinStrings([item?.requested_by.first_name, item?.requested_by.last_name]);
+    const arr = [{ name: userName, role: item.requested_by?.role }];
+    const prorab = item?.logs?.findLast((l: any) => l.action === "awaiting_approval");
+    if (
+      prorab &&
+      [APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, APPLICATION_STATUSES.APPROVED].includes(item.status)
+    ) {
+      arr.push({
+        name: JoinStrings([prorab?.user_name, prorab?.user_last_name]),
+        role: prorab?.user_role?.name
+      });
+    }
+    return arr;
+  }, [
+    item?.logs,
+    item.requested_by.first_name,
+    item.requested_by.last_name,
+    item.requested_by?.role,
+    item.status
+  ]);
 
   const saveComment = useCallback(() => {
     return updateStaffRequest({ comment }, item.id)
@@ -102,7 +134,7 @@ export function ApplicationItem({
       <BaseText>{item.description}</BaseText>
       {open ? (
         <BaseTextAreaForm
-          label=''
+          label=""
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           inputProps={{ style: { backgroundColor: "var(--mui-palette-background-paper)" } }}
@@ -112,7 +144,7 @@ export function ApplicationItem({
       ) : null}
       <BaseText>{item.quantity} штук</BaseText>
       <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
-      <UserAvatar title={userName} />
+      <Users users={users} />
 
       <Box
         sx={{
@@ -245,56 +277,84 @@ function ManagerActions({
   );
 }
 
-function SuperuserActions({
+function ProrabActions({
   item,
   setOpen,
   saveComment,
   open,
   type,
-  setApprovedData,
   setPendingData,
-  setRejectedData
+  setRejectedData,
+  setAwaitingData
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
   type: string;
-  setApprovedData: any;
   setPendingData: any;
   setRejectedData: any;
+  setAwaitingData?: any;
   open: boolean;
   saveComment: any;
 }) {
-  const { handleStatus, isLoading } = useApplicationStatus(
+  const { handleStatus, isLoading, handleAwaiting } = useApplicationStatus(
     item,
-    setApprovedData,
+    () => {},
     setPendingData,
-    setRejectedData
+    setRejectedData,
+    () => {},
+    setAwaitingData
   );
 
   const [loading, setLoading] = useState(false);
 
+  const handleAwaitingApproval = useCallback(() => {
+    try {
+      setLoading(true);
+      handleAwaiting();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [handleAwaiting]);
+
   const handleSaveComment = useCallback(async () => {
-    setLoading(true);
-    const data = await saveComment();
-    setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
-    setOpen(false);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
   }, [saveComment, setPendingData, setOpen]);
 
-  const handleApprovedComment = useCallback(async () => {
-    setLoading(true);
-    const data = await saveComment();
-    setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
-    setOpen(false);
-    setLoading(false);
-  }, [saveComment, setApprovedData, setOpen]);
+  const handleAwaitingComment = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setAwaitingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [saveComment, setAwaitingData, setOpen]);
 
   const handleRejectedComment = useCallback(async () => {
-    setLoading(true);
-    const data = await saveComment();
-    setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
-    setOpen(false);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
   }, [saveComment, setOpen, setRejectedData]);
 
   const CommentSection = ({ handleSave }: { handleSave: any }) => {
@@ -315,6 +375,137 @@ function SuperuserActions({
 
   switch (type) {
     case "pending":
+      return (
+        <>
+          <IconButton loading={isLoading} disabled={isLoading} onClick={handleAwaitingApproval}>
+            <ClipboardTick />
+          </IconButton>
+          <CommentSection handleSave={handleSaveComment} />
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}
+          >
+            <ClipboardClose />
+          </IconButton>
+        </>
+      );
+    case "awaiting_approval":
+      return (
+        <>
+          <CommentSection handleSave={handleAwaitingComment} />
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+          >
+            <ArrowRight2Icon />
+          </IconButton>
+        </>
+      );
+    case "rejected":
+      return (
+        <>
+          <CommentSection handleSave={handleRejectedComment} />
+          <IconButton
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+          >
+            <ArrowLeft2Icon />
+          </IconButton>
+        </>
+      );
+  }
+}
+
+function SuperuserActions({
+  item,
+  setOpen,
+  saveComment,
+  open,
+  type,
+  setApprovedData,
+  setAwaitingApprovalData,
+  setRejectedData
+}: {
+  item: Application;
+  setOpen: (v: boolean) => void;
+  type: string;
+  setApprovedData: any;
+  setAwaitingApprovalData: any;
+  setRejectedData: any;
+  open: boolean;
+  saveComment: any;
+}) {
+  const { handleStatus, isLoading } = useApplicationStatus(
+    item,
+    setApprovedData,
+    null,
+    setRejectedData,
+    null,
+    setAwaitingApprovalData
+  );
+
+  const [loading, setLoading] = useState(false);
+
+  const handleSaveComment = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setAwaitingApprovalData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [saveComment, setAwaitingApprovalData, setOpen]);
+
+  const handleApprovedComment = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [saveComment, setApprovedData, setOpen]);
+
+  const handleRejectedComment = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await saveComment();
+      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [saveComment, setOpen, setRejectedData]);
+
+  const CommentSection = ({ handleSave }: { handleSave: any }) => {
+    return (
+      <>
+        {open ? (
+          <IconButton loading={loading} onClick={handleSave}>
+            <GreenCircleCheck />
+          </IconButton>
+        ) : (
+          <IconButton onClick={() => setOpen(true)}>
+            <Edit2Icon />
+          </IconButton>
+        )}
+      </>
+    );
+  };
+
+  switch (type) {
+    case "awaiting_approval":
       return (
         <>
           <IconButton
@@ -341,7 +532,7 @@ function SuperuserActions({
           <IconButton
             loading={isLoading}
             disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+            onClick={() => handleStatus(APPLICATION_STATUSES.AWAITING_FOR_APPROVAL)}
           >
             <ArrowRight2Icon />
           </IconButton>
@@ -354,7 +545,7 @@ function SuperuserActions({
           <IconButton
             loading={isLoading}
             disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
+            onClick={() => handleStatus(APPLICATION_STATUSES.AWAITING_FOR_APPROVAL)}
           >
             <ArrowLeft2Icon />
           </IconButton>
@@ -512,7 +703,7 @@ function ManagerCards() {
   );
 }
 
-function SuperuserCards() {
+function ProrabCards() {
   const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
   const {
     fetch: fetchPending,
@@ -529,8 +720,8 @@ function SuperuserCards() {
     setData: setRejectedData
   } = useApplicationList(false);
 
-  const fetchApproved = useCallback(
-    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+  const fetchAwaitingApproval = useCallback(
+    (params: any) => fetch({ status: APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, ...params }),
     [fetch]
   );
   const fetchPendingData = useCallback(
@@ -541,20 +732,111 @@ function SuperuserCards() {
     (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
     [fetchRejected]
   );
-    
+
   return (
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationsList
-          title='Утвержденные заявки'
+          title="Утвержденные заявки"
+          status={APPLICATION_STATUSES.AWAITING_FOR_APPROVAL}
+          Icon={<ClipboardTick />}
+          Actions={(props: any) => (
+            <ProrabActions
+              {...props}
+              type="awaiting_approval"
+              setAwaitingData={setData}
+              setPendingData={setPendingData}
+              setRejectedData={setRejectedData}
+            />
+          )}
+          fetch={fetchAwaitingApproval}
+          currentPage={currentPage}
+          hasNext={hasNext}
+          data={data}
+        />
+        <ApplicationsList
+          title="Новые заявки"
+          status={APPLICATION_STATUSES.PENDING}
+          Icon={<ClipboardText />}
+          Actions={(props: any) => (
+            <ProrabActions
+              {...props}
+              type="pending"
+              setRejectedData={setRejectedData}
+              setPendingData={setPendingData}
+              setAwaitingData={setData}
+            />
+          )}
+          fetch={fetchPendingData}
+          currentPage={pendingPage}
+          hasNext={pendingHasNext}
+          data={pending}
+        />
+        <ApplicationsList
+          title="Отклонен"
+          status={APPLICATION_STATUSES.REJECTED}
+          Icon={<ClipboardClose />}
+          Actions={(props: any) => (
+            <ProrabActions
+              {...props}
+              type="rejected"
+              setAwaitingData={setData}
+              setPendingData={setPendingData}
+              setRejectedData={setRejectedData}
+            />
+          )}
+          fetch={fetchRejectedData}
+          currentPage={rejectedPage}
+          hasNext={rejectedHasNext}
+          data={rejected}
+        />
+      </Box>
+    </Stack>
+  );
+}
+function SuperuserCards() {
+  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
+  const {
+    fetch: fetchAwaiting,
+    data: awaitingApproval,
+    currentPage: awaitingApprovalPage,
+    hasNext: awaitingApprovalHasNext,
+    setData: setAwaitingApprovalData
+  } = useApplicationList(false);
+  const {
+    fetch: fetchRejected,
+    data: rejected,
+    currentPage: rejectedPage,
+    hasNext: rejectedHasNext,
+    setData: setRejectedData
+  } = useApplicationList(false);
+
+  const fetchApproved = useCallback(
+    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch]
+  );
+  const fetchAwaitingApproval = useCallback(
+    (params: any) => fetchAwaiting({ status: APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, ...params }),
+    [fetchAwaiting]
+  );
+  const fetchRejectedData = useCallback(
+    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
+    [fetchRejected]
+  );
+
+  return (
+    <Stack spacing={2}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
+        <ApplicationsList
+          title="Утвержденные заявки"
           status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
           Actions={(props: any) => (
             <SuperuserActions
               {...props}
-              type='approved'
+              type="approved"
               setApprovedData={setData}
-              setPendingData={setPendingData}
+              setAwaitingApprovalData={setAwaitingApprovalData}
               setRejectedData={setRejectedData}
             />
           )}
@@ -564,33 +846,33 @@ function SuperuserCards() {
           data={data}
         />
         <ApplicationsList
-          title='Новые заявки'
-          status={APPLICATION_STATUSES.PENDING}
+          title="Ожидается одобрение"
+          status={APPLICATION_STATUSES.AWAITING_FOR_APPROVAL}
           Icon={<ClipboardText />}
           Actions={(props: any) => (
             <SuperuserActions
               {...props}
-              type='pending'
+              type="awaiting_approval"
               setApprovedData={setData}
-              setPendingData={setPendingData}
+              setAwaitingApprovalData={setAwaitingApprovalData}
               setRejectedData={setRejectedData}
             />
           )}
-          fetch={fetchPendingData}
-          currentPage={pendingPage}
-          hasNext={pendingHasNext}
-          data={pending}
+          fetch={fetchAwaitingApproval}
+          currentPage={awaitingApprovalPage}
+          hasNext={awaitingApprovalHasNext}
+          data={awaitingApproval}
         />
         <ApplicationsList
-          title='Отклонен'
+          title="Отклонен"
           status={APPLICATION_STATUSES.REJECTED}
           Icon={<ClipboardClose />}
           Actions={(props: any) => (
             <SuperuserActions
               {...props}
-              type='rejected'
+              type="rejected"
               setApprovedData={setData}
-              setPendingData={setPendingData}
+              setAwaitingApprovalData={setAwaitingApprovalData}
               setRejectedData={setRejectedData}
             />
           )}
@@ -658,6 +940,7 @@ function AccountantCards() {
 
 export default function ApplicationsCards() {
   const isManagerProdaj = useAppSelector(isManager);
+  const isProrabUser = useAppSelector(isProrab);
   const accountantUser = useAppSelector(isAccountant);
   const user = useAppSelector((state) => state.user.currentUser);
   const [value, setValue] = useState<any>(null);
@@ -672,6 +955,7 @@ export default function ApplicationsCards() {
       <Box>{isManagerProdaj ? <ManagerCards /> : null}</Box>
       {user?.is_owner ? <SuperuserCards /> : null}
       {accountantUser ? <AccountantCards /> : null}
+      {isProrabUser ? <ProrabCards /> : null}
     </SinglePageContext.Provider>
   );
 }

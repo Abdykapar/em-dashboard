@@ -68,8 +68,20 @@ export const isManager = createSelector([selectUserModules], (modules): boolean 
   const manageAccess = manageApplication?.permissions.some.find(
     (p) => p.codename === "manage_staff_requests"
   );
+  const prorabAccess = manageApplication?.permissions.some.find(
+    (p) => p.codename === "awaiting_approval_staff_requests"
+  );
 
-  return !!(manageAccess && manageAccess.value);
+  return !!(manageAccess && manageAccess.value && !(prorabAccess && prorabAccess.value));
+});
+
+export const isProrab = createSelector([selectUserModules], (modules): boolean => {
+  const manageApplication = modules.find((m) => m.code_name === PERMISSIONS.STAFF_REQUESTS);
+  const prorabAccess = manageApplication?.permissions.some.find(
+    (p) => p.codename === "awaiting_approval_staff_requests"
+  );
+
+  return !!(prorabAccess && prorabAccess.value);
 });
 
 export const isAccountant = createSelector([selectUserModules], (modules): boolean => {

@@ -4,10 +4,7 @@ export function ObjectToQueryString(obj: Record<string, any>): string {
     .map((key) => {
       if (Array.isArray(obj[key])) {
         return obj[key]
-          .map(
-            (item: any) =>
-              encodeURIComponent(key) + "=" + encodeURIComponent(item)
-          )
+          .map((item: any) => encodeURIComponent(key) + "=" + encodeURIComponent(item))
           .join("&");
       } else if (obj[key] !== undefined && obj[key] !== null) {
         return encodeURIComponent(key) + "=" + encodeURIComponent(obj[key]);
@@ -20,12 +17,7 @@ export function ObjectToQueryString(obj: Record<string, any>): string {
   return str ? `?${str}` : "";
 }
 
-const getPlural = (
-  value: number,
-  one: string,
-  few: string,
-  many: string
-): string => {
+const getPlural = (value: number, one: string, few: string, many: string): string => {
   const mod10 = value % 10;
   const mod100 = value % 100;
 
@@ -64,9 +56,7 @@ export function OverdueCount(count: number | null | undefined, frequency: string
 export function FormatNumberWithSpaces(amount?: number | string): string {
   if (amount === null || amount === undefined) return "";
 
-  const [integerPart, decimalPart] = String(amount)
-    .replace(/\s+/g, "")
-    .split(".");
+  const [integerPart, decimalPart] = String(amount).replace(/\s+/g, "").split(".");
   const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
@@ -74,4 +64,8 @@ export function FormatNumberWithSpaces(amount?: number | string): string {
 
 export function paymentAmount(amount?: number) {
   return amount ? `${FormatNumberWithSpaces(amount)} сом` : "0 сом";
+}
+
+export function JoinStrings(strings: (string | undefined | null)[], separator = " "): string {
+  return strings.filter((s) => s).join(separator);
 }

@@ -13,7 +13,6 @@
 * {
   box-sizing: border-box;
   font-family: Gilroy;
-  font-size: 16px;
   //   color: var(--mui-palette-text-primary);
 
   scrollbar-width: thin;
@@ -31,6 +30,10 @@
     background-color: var(--mui-palette-grey-100);
     border-radius: 8px;
   }
+}
+
+body {
+  font-size: 16px;
 }
 
 h1,
