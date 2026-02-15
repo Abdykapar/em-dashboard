@@ -12,18 +12,10 @@ export default function useHandleFiles() {
       });
       throw new Error("File size exceeds 5MB");
     }
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
+    const fd = new FormData();
+    fd.append("file", file);
 
-      return await createDocument(fd);
-    } catch (err) {
-      console.log(err);
-      enqueueSnackbar("Error on image upload", {
-        variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
-      });
-    }
+    return await createDocument(fd);
   }, []);
 
   return {

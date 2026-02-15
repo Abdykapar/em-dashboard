@@ -123,7 +123,7 @@ function RolePageImpl() {
 
     const extraAccess: string[] = [];
     const selectedPerms = permissions.filter((p) => values?.permissions[p.id]);
-    const allPerms: Permission[] = selectedPerms.flatMap((p) => p.permissions ?? []);
+    const allPerms: Permission[] = permissions.flatMap((p) => p.permissions ?? []);
     selectedPerms.forEach((s) => {
       const extra = EXTRA_PERMISSIONS_NEEDED[s.code_name];
       if (extra) {
@@ -135,6 +135,8 @@ function RolePageImpl() {
         });
       }
     });
+
+    console.log("extraAccess", extraAccess);
 
     setSaving(true);
 

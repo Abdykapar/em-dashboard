@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import PrimaryButton, { WhiteButton } from "@/components/elements/buttons/Buttons";
+import PrimaryButton, { TextButton, WhiteButton } from "@/components/elements/buttons/Buttons";
 import ContainerTitle from '@/components/elements/ContainerTitle';
 import FormikForm from '@/components/elements/forms/FormikForm';
 import InputForm from '@/components/elements/forms/InputForm';
@@ -13,7 +13,7 @@ import SearchIcon from '@/components/icons/SearchIcon';
 import CardLayout from '@/components/layouts/CardLayout';
 import { Box, IconButton, Stack } from '@mui/material';
 import React, { ReactNode, useCallback, useMemo, useState } from "react";
-import ApplicationCreateModal from "./ApplicationCreateModal";
+import ApplicationCreateModal, { FilePreview } from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
 import { useAppSelector } from "@/store/hooks";
@@ -47,6 +47,7 @@ interface Application {
   requested_by: any;
   logs: any[];
   status: string;
+  images: any[];
 }
 
 function CommentArea({ comment }: { comment: string }) {
@@ -63,7 +64,7 @@ function Users({ users }: { users: any[] }) {
       {users.map((user) => (
         <Box key={user.name} sx={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <UserAvatar title={user.name} />
-          {!!user?.role ? <BaseText2>{`(${user?.role})`}</BaseText2> : null}
+          {!!user?.role ? <BaseText>{`(${user?.role})`}</BaseText> : null}
         </Box>
       ))}
     </Stack>
@@ -81,11 +82,12 @@ export function ApplicationItem({
 }) {
   const formatDate = useMemo(() => moment(item.created, "YYYY-MM-DD").format("DD.MM.YYYY"), [item.created]);
   const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [comment, setComment] = useState(item.comment ?? "");
 
   const users = useMemo(() => {
-    const userName = JoinStrings([item?.requested_by.first_name, item?.requested_by.last_name]);
-    const arr = [{ name: userName, role: item.requested_by?.role }];
+    const userName = JoinStrings([item?.requested_by?.first_name, item?.requested_by?.last_name]);
+    const arr = [{ name: userName, role: item?.requested_by?.role }];
     const prorab = item?.logs?.findLast((l: any) => l.action === "awaiting_approval");
     if (
       prorab &&
@@ -99,14 +101,18 @@ export function ApplicationItem({
     return arr;
   }, [
     item?.logs,
-    item.requested_by.first_name,
-    item.requested_by.last_name,
-    item.requested_by?.role,
-    item.status
+    item?.requested_by?.first_name,
+    item?.requested_by?.last_name,
+    item?.requested_by?.role,
+    item?.status
   ]);
 
+  const images = useMemo(() => {
+    return item.images ? (showAll ? item.images : item.images.slice(0, 1)) : [];
+  }, [item?.images, showAll]);
+
   const saveComment = useCallback(() => {
-    return updateStaffRequest({ comment }, item.id)
+    return updateStaffRequest({ comment }, item?.id)
       .then((res) => {
         enqueueSnackbar("Заявка успешно обновлена", {
           variant: "success",
@@ -145,7 +151,31 @@ export function ApplicationItem({
       <BaseText>{item.quantity} штук</BaseText>
       <BaseTitle sxStyle={{ color: "green.main" }}>Сумма: {FormatNumberWithSpaces(item.price)} сом</BaseTitle>
       <Users users={users} />
-
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: showAll ? "wrap" : "nowrap",
+          gap: "1rem",
+          p: "0.7rem"
+        }}
+      >
+        {images.map((image: any) => (
+          <FilePreview key={image.id} link={image.file} />
+        ))}
+        {item.images?.length > 1 ? (
+          <>
+            {showAll ? (
+              <TextButton onClick={() => setShowAll(false)} label={`Скрыть ${item.images?.length || 0}`} />
+            ) : (
+              <TextButton
+                onClick={() => setShowAll(true)}
+                label={`Показать все ${item.images?.length || 0}`}
+              />
+            )}
+          </>
+        ) : null}
+      </Box>
       <Box
         sx={{
           display: "flex",
@@ -322,7 +352,7 @@ function ProrabActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -335,7 +365,7 @@ function ProrabActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setAwaitingData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setAwaitingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -348,7 +378,7 @@ function ProrabActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -453,7 +483,9 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setAwaitingApprovalData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setAwaitingApprovalData((s: any) =>
+        s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d))
+      );
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -466,7 +498,7 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -479,7 +511,7 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? data : d)));
+      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -670,10 +702,15 @@ function ManagerCards() {
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationsList
           status={APPLICATION_STATUSES.PENDING}
-          title='В ожидании'
+          title="В ожидании"
           Icon={<ClipboardText />}
           Actions={(props: any) => (
-            <ManagerActions {...props} type='approved' setPendingData={setPendingData} />
+            <ManagerActions
+              fetchPending={fetchPendingData}
+              {...props}
+              type="approved"
+              setPendingData={setPendingData}
+            />
           )}
           fetch={fetchPendingData}
           currentPage={pendingPage}
@@ -686,12 +723,12 @@ function ManagerCards() {
           hasNext={hasNext}
           data={data}
           status={APPLICATION_STATUSES.APPROVED}
-          title='Утвержден'
+          title="Утвержден"
           Icon={<ClipboardTick />}
         />
         <ApplicationsList
           status={APPLICATION_STATUSES.REJECTED}
-          title='Отклонен'
+          title="Отклонен"
           Icon={<ClipboardClose />}
           fetch={fetchRejectedData}
           currentPage={rejectedPage}

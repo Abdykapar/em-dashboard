@@ -10,10 +10,11 @@ const style = {
   left: "50%",
   transform: "translate(-50%, -50%)",
   minWidth: 400,
+  maxWidth: "600px",
   bgcolor: "background.paper",
   boxShadow: 24,
   borderRadius: "8px",
-  outline: "none",
+  outline: "none"
 };
 
 export default function TransitionModal({

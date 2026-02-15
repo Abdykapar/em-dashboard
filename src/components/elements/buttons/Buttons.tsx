@@ -67,10 +67,10 @@ export function SecondaryButton({ label, ...props }: any) {
     </Button>
   );
 }
-export function BlackButton({ label, ...props }: any) {
+export function BlackButton({ label, children, ...props }: any) {
   return (
-    <Button loadingPosition='end' {...props} className='black-btn'>
-      {label}
+    <Button loadingPosition="end" {...props} className="black-btn">
+      {children || label}
     </Button>
   );
 }
