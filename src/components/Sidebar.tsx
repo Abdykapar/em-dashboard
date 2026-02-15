@@ -153,15 +153,17 @@ export default function Sidebar() {
   );
 
   return (
-    <div className='em-sidebar'>
-      <div className='em-sidebar__logo-wrapper'>
-        <div className='em-sidebar__logo'>EM16</div>
+    <div className="em-sidebar">
+      <div className="em-sidebar__logo-wrapper">
+        <div className="em-sidebar__logo">
+          <img src="/logo.png" alt="Nurkeldi Kurulush" width={96} height={32} />
+        </div>
         {/* <IconButton>
           <ArrowLeft />
         </IconButton> */}
       </div>
 
-      <div className='em-sidebar__menu'>
+      <div className="em-sidebar__menu">
         {isAdminMenu ? (
           <Box sx={{ display: "flex" }}>
             <IconButton onClick={() => handleChangeMenu(false)}>
@@ -180,13 +182,13 @@ export default function Sidebar() {
         ))}
       </div>
 
-      <div className='em-sidebar__footer'>
-        <div className='em-sidebar__footer-item'>
+      <div className="em-sidebar__footer">
+        <div className="em-sidebar__footer-item">
           <IconButton onClick={handleLogout}>
             <LogoutIcon />
           </IconButton>
         </div>
-        <div className='em-sidebar__footer-item'>
+        <div className="em-sidebar__footer-item">
           <IconButton onClick={() => route.push("/settings")}>
             <SettingsIcon
               color={isActive("settings") ? theme.palette.text.secondary : theme.palette.grey[100]}
@@ -197,7 +199,7 @@ export default function Sidebar() {
           <ChatIcon />
         </div> */}
         {user?.is_owner && (
-          <div className='em-sidebar__footer-item'>
+          <div className="em-sidebar__footer-item">
             <IconButton onClick={() => handleChangeMenu(true)}>
               <ProfileIcon
                 color={isAdminMenu ? "var(--mui-palette-info-main)" : "var(--mui-palette-grey-100)"}

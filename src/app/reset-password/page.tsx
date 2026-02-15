@@ -41,18 +41,16 @@ export default function EmailResetPassword() {
         height: "100vh",
         width: "100%",
         padding: "24px",
-        background: "var(--mui-palette-background-default)",
+        background: "var(--mui-palette-background-default)"
       }}
     >
-      <Formik
-        initialValues={{ email: "" }}
-        validationSchema={schema}
-        onSubmit={handleSubmit}
-      >
+      <Formik initialValues={{ email: "" }} validationSchema={schema} onSubmit={handleSubmit}>
         {({ values, handleSubmit, handleChange, errors }) => (
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
-              <div className="login__logo">EM16</div>
+              <div className="login__logo">
+                <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+              </div>
               <BaseInputForm
                 fullWidth
                 label="E-mail"
@@ -64,7 +62,7 @@ export default function EmailResetPassword() {
               />
 
               {errors.email && <Alert severity="error">{errors.email}</Alert>}
-              <PrimaryButton type="submit" label="Reset your password" />
+              <PrimaryButton type="submit" label="Reset password" />
             </Stack>
           </form>
         )}

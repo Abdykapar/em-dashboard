@@ -72,7 +72,7 @@ export default function SetPasswordForm() {
         height: "100vh",
         width: "100%",
         padding: "24px",
-        background: "var(--mui-palette-background-default)",
+        background: "var(--mui-palette-background-default)"
       }}
     >
       <Formik
@@ -83,7 +83,9 @@ export default function SetPasswordForm() {
         {({ values, handleSubmit, handleChange, errors }) => (
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
-              <div className="login__logo">EM16</div>
+              <div className="login__logo">
+                <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+              </div>
               <BaseText>Set your password</BaseText>
               <BaseInputForm
                 fullWidth
@@ -107,12 +109,8 @@ export default function SetPasswordForm() {
                 name="repeat_password"
               />
 
-              {errors.password && (
-                <Alert severity="error">{errors.password}</Alert>
-              )}
-              {errors.repeat_password && (
-                <Alert severity="error">{errors.repeat_password}</Alert>
-              )}
+              {errors.password && <Alert severity="error">{errors.password}</Alert>}
+              {errors.repeat_password && <Alert severity="error">{errors.repeat_password}</Alert>}
 
               <PrimaryButton type="submit" label="Save password" />
             </Stack>
