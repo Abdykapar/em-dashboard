@@ -111,7 +111,7 @@ export default function LoginForm() {
         height: "100vh",
         width: "100%",
         padding: "24px",
-        background: "#EEEFF2"
+        background: "var(--mui-palette-background-default)"
       }}
     >
       <Formik initialValues={{ email: "", password: "" }} validationSchema={schema} onSubmit={handleSubmit}>
@@ -134,7 +134,6 @@ export default function LoginForm() {
                 value={values.email}
                 handleChange={handleChange}
                 name="email"
-                inputProps={{ style: { backgroundColor: "#EEEFF2", color: "#303651" } }}
               />
               <BaseInputForm
                 fullWidth
@@ -142,10 +141,7 @@ export default function LoginForm() {
                 placeholder="Enter your password"
                 SuffixIcon={EyeSlashIcon}
                 value={values.password}
-                inputProps={{
-                  type: passwordVisible ? "text" : "password",
-                  style: { backgroundColor: "#EEEFF2", color: "#303651" }
-                }}
+                inputProps={{ type: passwordVisible ? "text" : "password" }}
                 handleChange={handleChange}
                 name="password"
                 handleSuffixClick={() => setPasswordVisible(!passwordVisible)}
