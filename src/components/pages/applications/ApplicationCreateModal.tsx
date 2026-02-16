@@ -5,6 +5,7 @@ import InputForm from '@/components/elements/forms/InputForm';
 import TextAreaForm from '@/components/elements/forms/TextAreaForm';
 import BaseText, { BigText } from "@/components/elements/Texts";
 import TransitionModal from '@/components/elements/TransitionModal';
+import ViewImage from "@/components/elements/ViewImage";
 import CloseSquare from "@/components/icons/CloseSquare";
 import CardLayout from "@/components/layouts/CardLayout";
 import useHandleFiles from "@/hooks/useHandleFiles";
@@ -36,6 +37,7 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 export function FilePreview({ link, handleDelete }: { link: string; handleDelete?: (file: File) => void }) {
+  const [preview, setPreview] = useState(false);
   return (
     <Box sx={{ position: "relative" }}>
       {handleDelete && (
@@ -45,6 +47,7 @@ export function FilePreview({ link, handleDelete }: { link: string; handleDelete
       )}
 
       <img
+        onClick={() => setPreview(true)}
         style={{
           maxWidth: "152px",
           objectFit: "contain",
@@ -52,6 +55,8 @@ export function FilePreview({ link, handleDelete }: { link: string; handleDelete
         }}
         src={link}
       />
+
+      <ViewImage open={preview} onClose={() => setPreview(false)} link={link} />
     </Box>
   );
 }
