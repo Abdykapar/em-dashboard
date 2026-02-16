@@ -32,9 +32,11 @@ import GreenCircleCheck from "@/components/icons/GreenCircleCheck";
 import PrintIcon from "@/components/icons/PrintIcon";
 import ApplicationsList from "./ApplicationsList";
 import { useApplicationList } from "@/hooks/service/useApplicationList";
-import { updateStaffRequest } from "@/services/staff-request.service";
+import { deleteStaffRequest, updateStaffRequest } from "@/services/staff-request.service";
 import { enqueueSnackbar } from "notistack";
 import handleApiError from "@/utils/handleApiError";
+import TrashIcon from "@/components/icons/TrashIcon";
+import ConfirmModal from "@/components/elements/ConfirmModal";
 
 interface Application {
   id: string;
@@ -74,16 +76,20 @@ function Users({ users }: { users: any[] }) {
 export function ApplicationItem({
   item,
   Actions,
-  handleClick
+  handleClick,
+  setData
 }: {
   item: Application;
   Actions?: any;
   handleClick?: () => void;
+  setData?: (params: any) => void;
 }) {
   const formatDate = useMemo(() => moment(item.created, "YYYY-MM-DD").format("DD.MM.YYYY"), [item.created]);
   const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [comment, setComment] = useState(item.comment ?? "");
+  const user = useAppSelector((state) => state.user.currentUser);
 
   const users = useMemo(() => {
     const userName = JoinStrings([item?.requested_by?.first_name, item?.requested_by?.last_name]);
@@ -124,6 +130,19 @@ export function ApplicationItem({
         handleApiError(err);
       });
   }, [comment, item.id]);
+
+  const onDelete = useCallback(async () => {
+    try {
+      if (item && item.id) await deleteStaffRequest(item.id);
+      enqueueSnackbar("Заявка успешно удалено", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" }
+      });
+      setData?.((prev: any) => prev.filter((i: any) => i.id !== item.id));
+    } catch (err) {
+      console.log(err);
+    }
+  }, [item, setData]);
 
   return (
     <Stack
@@ -190,7 +209,22 @@ export function ApplicationItem({
         ) : null}
 
         <BaseTextSmall>{formatDate}</BaseTextSmall>
+
+        {user?.is_owner &&
+        [APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, APPLICATION_STATUSES.REJECTED].includes(item.status) ? (
+          <IconButton onClick={() => setConfirm(true)}>
+            <TrashIcon />
+          </IconButton>
+        ) : null}
       </Box>
+
+      <ConfirmModal
+        open={confirm}
+        handleClose={() => setConfirm(false)}
+        handleConfirm={onDelete}
+        question="Вы уверены?"
+        description="Вы действительно хотите удалить эту заявку?"
+      />
     </Stack>
   );
 }
@@ -203,7 +237,8 @@ export function ApplicationCard({
   data,
   Actions,
   loadMore,
-  hasNext
+  hasNext,
+  setData
 }: {
   title: string;
   Icon: ReactNode;
@@ -213,6 +248,7 @@ export function ApplicationCard({
   Actions?: any;
   loadMore?: () => void;
   hasNext?: boolean;
+  setData?: (d: any) => void;
 }) {
   return (
     <CardLayout>
@@ -230,7 +266,7 @@ export function ApplicationCard({
 
         {search && (
           <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
-            <InputForm Icon={SearchIcon} fullWidth placeholder='Поиск документа' />
+            <InputForm Icon={SearchIcon} fullWidth placeholder="Поиск документа" />
           </FormikForm>
         )}
 
@@ -259,13 +295,13 @@ export function ApplicationCard({
           }}
         >
           {data?.map((d: Application) => (
-            <ApplicationItem key={d.id} item={d} Actions={Actions} />
+            <ApplicationItem setData={setData} key={d.id} item={d} Actions={Actions} />
           ))}
         </Stack>
 
         {hasNext ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <WhiteButton onClick={loadMore} label='Загрузить ещё' />
+            <WhiteButton onClick={loadMore} label="Загрузить ещё" />
           </Box>
         ) : null}
       </Stack>
@@ -899,6 +935,7 @@ function SuperuserCards() {
           currentPage={awaitingApprovalPage}
           hasNext={awaitingApprovalHasNext}
           data={awaitingApproval}
+          setData={setAwaitingApprovalData}
         />
         <ApplicationsList
           title="Отклонен"
@@ -917,6 +954,7 @@ function SuperuserCards() {
           currentPage={rejectedPage}
           hasNext={rejectedHasNext}
           data={rejected}
+          setData={setRejectedData}
         />
       </Box>
     </Stack>

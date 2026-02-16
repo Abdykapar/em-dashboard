@@ -9,7 +9,8 @@ export default function ApplicationsList({
   fetch,
   hasNext,
   currentPage,
-  data
+  data,
+  setData
 }: {
   status: string;
   title: string;
@@ -19,6 +20,7 @@ export default function ApplicationsList({
   currentPage: number;
   data: any;
   fetch: (params?: any) => void;
+  setData?: (params: any) => void;
 }) {
   const loadMore = useCallback(() => {
     fetch({ append: true, page: currentPage + 1 });
@@ -36,6 +38,7 @@ export default function ApplicationsList({
       Icon={Icon}
       hasNext={hasNext}
       loadMore={loadMore}
+      setData={setData}
       Actions={Actions ? (props: any) => <Actions {...props} /> : undefined}
     />
   );
