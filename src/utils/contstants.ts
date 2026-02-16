@@ -243,7 +243,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   // share_buildings: "Только делиться",
   full_staff_requests_access: "Бухгалтер",
   manage_staff_requests: "Снабженец",
-  awaiting_approval_staff_requests: "Прораб",
+  // awaiting_approval_staff_requests: "Прораб",
   manager: "Менеджер",
   manage_own_clients_only: "Только свои клиенты",
   download_documents: "Возможность скачать документы",

@@ -185,7 +185,10 @@ export function ApplicationItem({
         {item.images?.length > 1 ? (
           <>
             {showAll ? (
-              <TextButton onClick={() => setShowAll(false)} label={`Скрыть ${item.images?.length || 0}`} />
+              <TextButton
+                onClick={() => setShowAll(false)}
+                label={`Скрыть ${item.images?.length - 1 || 0}`}
+              />
             ) : (
               <TextButton
                 onClick={() => setShowAll(true)}
@@ -492,14 +495,14 @@ function SuperuserActions({
   open,
   type,
   setApprovedData,
-  setAwaitingApprovalData,
+  setPendingData,
   setRejectedData
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
   type: string;
   setApprovedData: any;
-  setAwaitingApprovalData: any;
+  setPendingData: any;
   setRejectedData: any;
   open: boolean;
   saveComment: any;
@@ -507,10 +510,8 @@ function SuperuserActions({
   const { handleStatus, isLoading } = useApplicationStatus(
     item,
     setApprovedData,
-    null,
-    setRejectedData,
-    null,
-    setAwaitingApprovalData
+    setPendingData,
+    setRejectedData
   );
 
   const [loading, setLoading] = useState(false);
@@ -519,16 +520,14 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setAwaitingApprovalData((s: any) =>
-        s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d))
-      );
+      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
       setOpen(false);
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
     }
-  }, [saveComment, setAwaitingApprovalData, setOpen]);
+  }, [saveComment, setPendingData, setOpen]);
 
   const handleApprovedComment = useCallback(async () => {
     try {
@@ -573,7 +572,7 @@ function SuperuserActions({
   };
 
   switch (type) {
-    case "awaiting_approval":
+    case "pending":
       return (
         <>
           <IconButton
@@ -600,7 +599,7 @@ function SuperuserActions({
           <IconButton
             loading={isLoading}
             disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.AWAITING_FOR_APPROVAL)}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
           >
             <ArrowRight2Icon />
           </IconButton>
@@ -613,7 +612,7 @@ function SuperuserActions({
           <IconButton
             loading={isLoading}
             disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.AWAITING_FOR_APPROVAL)}
+            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
           >
             <ArrowLeft2Icon />
           </IconButton>
@@ -870,11 +869,11 @@ function ProrabCards() {
 function SuperuserCards() {
   const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
   const {
-    fetch: fetchAwaiting,
-    data: awaitingApproval,
-    currentPage: awaitingApprovalPage,
-    hasNext: awaitingApprovalHasNext,
-    setData: setAwaitingApprovalData
+    fetch: _fetchPending,
+    data: pending,
+    currentPage: pendingPage,
+    hasNext: pendingHasNext,
+    setData: setPending
   } = useApplicationList(false);
   const {
     fetch: fetchRejected,
@@ -888,9 +887,9 @@ function SuperuserCards() {
     (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
     [fetch]
   );
-  const fetchAwaitingApproval = useCallback(
-    (params: any) => fetchAwaiting({ status: APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, ...params }),
-    [fetchAwaiting]
+  const fetchPending = useCallback(
+    (params: any) => _fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
+    [_fetchPending]
   );
   const fetchRejectedData = useCallback(
     (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
@@ -909,7 +908,7 @@ function SuperuserCards() {
               {...props}
               type="approved"
               setApprovedData={setData}
-              setAwaitingApprovalData={setAwaitingApprovalData}
+              setPendingData={setPending}
               setRejectedData={setRejectedData}
             />
           )}
@@ -919,23 +918,23 @@ function SuperuserCards() {
           data={data}
         />
         <ApplicationsList
-          title="Ожидается одобрение"
+          title="В ожидании"
           status={APPLICATION_STATUSES.AWAITING_FOR_APPROVAL}
           Icon={<ClipboardText />}
           Actions={(props: any) => (
             <SuperuserActions
               {...props}
-              type="awaiting_approval"
+              type="pending"
               setApprovedData={setData}
-              setAwaitingApprovalData={setAwaitingApprovalData}
+              setPendingData={setPending}
               setRejectedData={setRejectedData}
             />
           )}
-          fetch={fetchAwaitingApproval}
-          currentPage={awaitingApprovalPage}
-          hasNext={awaitingApprovalHasNext}
-          data={awaitingApproval}
-          setData={setAwaitingApprovalData}
+          fetch={fetchPending}
+          currentPage={pendingPage}
+          hasNext={pendingHasNext}
+          data={pending}
+          setData={setPending}
         />
         <ApplicationsList
           title="Отклонен"
@@ -946,7 +945,7 @@ function SuperuserCards() {
               {...props}
               type="rejected"
               setApprovedData={setData}
-              setAwaitingApprovalData={setAwaitingApprovalData}
+              setPendingData={setPending}
               setRejectedData={setRejectedData}
             />
           )}

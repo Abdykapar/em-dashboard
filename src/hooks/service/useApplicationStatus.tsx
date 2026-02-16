@@ -31,7 +31,7 @@ export default function useApplicationStatus(
 
           if (status === APPLICATION_STATUSES.APPROVED) {
             setApprovedData((s: any) => [...s, { ...item, status: APPLICATION_STATUSES.APPROVED }]);
-            setAwaitingData((s: any) => s.filter((d: any) => d.id !== item.id));
+            setPendingData((s: any) => s.filter((d: any) => d.id !== item.id));
           } else if (status === APPLICATION_STATUSES.REJECTED) {
             if (item.status === APPLICATION_STATUSES.AWAITING_FOR_APPROVAL) {
               setAwaitingData((s: any) => s.filter((d: any) => d.id !== item.id));
@@ -44,6 +44,8 @@ export default function useApplicationStatus(
               setAwaitingData((s: any) => s.filter((d: any) => d.id !== item.id));
             } else if (item.status === APPLICATION_STATUSES.REJECTED) {
               setRejectedData((s: any) => s.filter((d: any) => d.id !== item.id));
+            } else if (item.status === APPLICATION_STATUSES.APPROVED) {
+              setApprovedData((s: any) => s.filter((d: any) => d.id !== item.id));
             }
             setPendingData((s: any) => [...s, { ...item, status: APPLICATION_STATUSES.PENDING }]);
           } else if (status === APPLICATION_STATUSES.AWAITING_FOR_APPROVAL) {
