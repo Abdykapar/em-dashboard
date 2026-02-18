@@ -89,7 +89,6 @@ export function ApplicationItem({
   const [showAll, setShowAll] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [comment, setComment] = useState(item.comment ?? "");
-  const user = useAppSelector((state) => state.user.currentUser);
 
   const users = useMemo(() => {
     const userName = JoinStrings([item?.requested_by?.first_name, item?.requested_by?.last_name]);
@@ -213,8 +212,7 @@ export function ApplicationItem({
 
         <BaseTextSmall>{formatDate}</BaseTextSmall>
 
-        {user?.is_owner &&
-        [APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, APPLICATION_STATUSES.REJECTED].includes(item.status) ? (
+        {[APPLICATION_STATUSES.PENDING, APPLICATION_STATUSES.REJECTED].includes(item.status) ? (
           <IconButton onClick={() => setConfirm(true)}>
             <TrashIcon />
           </IconButton>
@@ -716,7 +714,8 @@ function ManagerCards() {
     fetch: fetchRejected,
     data: rejected,
     currentPage: rejectedPage,
-    hasNext: rejectedHasNext
+    hasNext: rejectedHasNext,
+    setData: setRejectedData
   } = useApplicationList(false);
 
   const fetchApproved = useCallback(
@@ -751,6 +750,7 @@ function ManagerCards() {
           currentPage={pendingPage}
           hasNext={pendingHasNext}
           data={pending}
+          setData={setPendingData}
         />
         <ApplicationsList
           fetch={fetchApproved}
@@ -769,6 +769,7 @@ function ManagerCards() {
           currentPage={rejectedPage}
           hasNext={rejectedHasNext}
           data={rejected}
+          setData={setRejectedData}
         />
       </Box>
     </Stack>

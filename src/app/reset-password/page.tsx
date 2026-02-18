@@ -3,7 +3,7 @@
 
 import PrimaryButton from "@/components/elements/buttons/Buttons";
 import { reset } from "@/services/auth.service";
-import { Alert, Box, Stack } from "@mui/material";
+import { Alert, Box, Stack, useColorScheme } from "@mui/material";
 import { Formik } from "formik";
 import React from "react";
 import * as yup from "yup";
@@ -16,6 +16,7 @@ const schema = yup.object({
 });
 
 export default function EmailResetPassword() {
+  const { mode } = useColorScheme();
   const handleSubmit = (values: any) => {
     reset(values.email)
       .then(() => {
@@ -49,7 +50,11 @@ export default function EmailResetPassword() {
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
               <div className="login__logo">
-                <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                {mode === "dark" ? (
+                  <img src="/logo-2.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                ) : (
+                  <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                )}
               </div>
               <BaseInputForm
                 fullWidth

@@ -5,7 +5,7 @@ import PrimaryButton from "@/components/elements/buttons/Buttons";
 import EyeSlashIcon from "@/components/icons/EyeSlashIcon";
 import SmsIcon from "@/components/icons/SmsIcon";
 import { getCurrentUser, login } from "@/services/auth.service";
-import { Box, Stack } from "@mui/material";
+import { Box, Stack, useColorScheme } from "@mui/material";
 import { Formik } from "formik";
 import React from "react";
 import * as yup from "yup";
@@ -40,6 +40,7 @@ export default function LoginForm() {
   const navigate = useRouter();
   const dispatch = useAppDispatch();
   const [passwordVisible, setPasswordVisible] = React.useState(false);
+  const { mode } = useColorScheme();
 
   const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>(
     "auth",
@@ -124,7 +125,11 @@ export default function LoginForm() {
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
               <div className="login__logo">
-                <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                {mode === "dark" ? (
+                  <img src="/logo-2.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                ) : (
+                  <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                )}
               </div>
               <BaseInputForm
                 fullWidth

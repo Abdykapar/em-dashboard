@@ -526,7 +526,7 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "mark_apartments_as_sold",
     "view_apartments"
   ],
-  [PERMISSIONS.STAFF_REQUESTS]: ["manage_staff_requests", "manage_documents"]
+  [PERMISSIONS.STAFF_REQUESTS]: ["manage_staff_requests", "manage_documents", "delete_staff_requests"]
 };
 
 export const PERMISSION_ACCESSES = {
