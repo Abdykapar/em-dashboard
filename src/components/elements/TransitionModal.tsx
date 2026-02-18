@@ -15,7 +15,8 @@ const style = {
   bgcolor: "background.paper",
   boxShadow: 24,
   borderRadius: "8px",
-  outline: "none"
+  outline: "none",
+  overflow: "auto"
 };
 
 export default function TransitionModal({

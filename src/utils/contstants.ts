@@ -248,15 +248,17 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   manage_own_clients_only: "Только свои клиенты",
   download_documents: "Возможность скачать документы",
   view_documents: "Только просмотр",
-  download_excel_clients: "Возможность скачать по Excel",
-  view_clients: "Только просмотр",
+  // download_excel_clients: "Возможность скачать по Excel",
+  // view_clients: "Только просмотр",
   send_mailings: "Отправлять рассылки",
   view_chat: "Только чат",
   view_others_clients: "Видеть других клиентов",
   view_sales_funnels: "Только свои",
   manage_signatures: "Бухгалтер",
   full_users_access: "Админ",
-  manage_buildings: "Менеджер продаж"
+  manage_buildings: "Менеджер продаж",
+  full_clients_access: "Клиенты",
+  manage_clients: "Админ клиенты"
 };
 
 export const OWNER_PERMISSIONS = ["full_users_access"];
@@ -526,7 +528,8 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "mark_apartments_as_sold",
     "view_apartments"
   ],
-  [PERMISSIONS.STAFF_REQUESTS]: ["manage_staff_requests", "manage_documents", "delete_staff_requests"]
+  [PERMISSIONS.STAFF_REQUESTS]: ["manage_staff_requests", "manage_documents", "delete_staff_requests"],
+  [PERMISSIONS.CLIENTS]: ["view_clients"]
 };
 
 export const PERMISSION_ACCESSES = {

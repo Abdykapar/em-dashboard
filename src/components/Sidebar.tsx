@@ -118,6 +118,22 @@ export default function Sidebar() {
               ? true
               : false;
         }
+        if (module.code_name === PERMISSIONS.CLIENTS) {
+          return module.permissions?.some?.find((i) => i.codename === "manage_clients")?.value &&
+            path === "admin_clients"
+            ? true
+            : module.permissions?.full?.value && path === "owner_clients"
+              ? true
+              : false;
+        }
+        if (module.code_name === PERMISSIONS.BUILDINGS) {
+          return module.permissions?.some?.find((i) => i.codename === "manage_buildings")?.value &&
+            path === "objects"
+            ? true
+            : module.permissions?.full?.value && path === "buildings"
+              ? true
+              : false;
+        }
         return path === module.code_name;
       }),
     [selectedModules]
