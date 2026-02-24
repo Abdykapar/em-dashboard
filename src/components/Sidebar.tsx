@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, IconButton, useColorScheme } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
 import React, { ElementType, useCallback, useMemo } from 'react';
 import ArrowLeft from './icons/ArrowLeft';
 import { ADMIN_LINKS, menuItems, OWNER_LINKS, PERMISSIONS } from "@/utils/contstants";
@@ -20,6 +20,7 @@ import {
   setUserModules,
   setUserRole
 } from '@/store/slices/userSlice';
+import useThemeMode from "@/hooks/useThemeMode";
 
 function SidebarItem({
   name,
@@ -100,7 +101,7 @@ export default function Sidebar() {
   const user = useAppSelector((state) => state.user.currentUser);
   const selectedModules = useAppSelector(selectSelectedModules);
   const isAdminMenu = useAppSelector((state) => state.user.sidebarSettings?.isAdminMode);
-  const { mode } = useColorScheme();
+  const { isDarkMode } = useThemeMode();
 
   const [, , removeAuth] = useLocalStorage('auth', null);
   const [, , removeUser] = useLocalStorage('user', null);
@@ -173,7 +174,7 @@ export default function Sidebar() {
     <div className="em-sidebar">
       <div className="em-sidebar__logo-wrapper">
         <div className="em-sidebar__logo">
-          {mode === "dark" ? (
+          {isDarkMode ? (
             <img src="/logo-2.png" alt="Nurkeldi Kurulush" width={104} height={35} />
           ) : (
             <img src="/logo.png" alt="Nurkeldi Kurulush" width={104} height={35} />

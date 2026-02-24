@@ -5,7 +5,7 @@ import PrimaryButton from "@/components/elements/buttons/Buttons";
 import EyeSlashIcon from "@/components/icons/EyeSlashIcon";
 import SmsIcon from "@/components/icons/SmsIcon";
 import { getCurrentUser, login } from "@/services/auth.service";
-import { Box, Stack, useColorScheme } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { Formik } from "formik";
 import React from "react";
 import * as yup from "yup";
@@ -27,6 +27,7 @@ import { useAppDispatch } from "@/store/hooks";
 import { enqueueSnackbar } from "notistack";
 import { BaseText2 } from "@/components/elements/Texts";
 import Link from "next/link";
+import useThemeMode from "@/hooks/useThemeMode";
 
 const schema = yup.object({
   email: yup
@@ -40,12 +41,9 @@ export default function LoginForm() {
   const navigate = useRouter();
   const dispatch = useAppDispatch();
   const [passwordVisible, setPasswordVisible] = React.useState(false);
-  const { mode } = useColorScheme();
+  const { isDarkMode } = useThemeMode();
 
-  const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>(
-    "auth",
-    { token: "", refresh: "" },
-  );
+  const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>("auth", { token: "", refresh: "" });
   const [, setUser] = useLocalStorage<{
     email: string;
     first_name: string;
@@ -70,10 +68,7 @@ export default function LoginForm() {
           dispatch(setUserRole(role));
 
           const selectedModules = role.modules.filter((module) => {
-            const allPermissions = [
-              module.permissions.full,
-              ...module.permissions.some,
-            ];
+            const allPermissions = [module.permissions.full, ...module.permissions.some];
             return allPermissions.some((permission) => permission.value);
           });
           dispatch(setUserModules(selectedModules));
@@ -93,12 +88,10 @@ export default function LoginForm() {
       })
       .catch((error) => {
         console.log("Login error:", error);
-        const errorMessage = error.detail
-          ? Object.values(error.detail).flat().join(" ")
-          : "Login failed";
+        const errorMessage = error.detail ? Object.values(error.detail).flat().join(" ") : "Login failed";
         enqueueSnackbar(errorMessage, {
           variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       });
   };
@@ -125,7 +118,7 @@ export default function LoginForm() {
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
               <div className="login__logo">
-                {mode === "dark" ? (
+                {isDarkMode ? (
                   <img src="/logo-2.png" alt="Nurkeldi Kurulush" width={216} height={72} />
                 ) : (
                   <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
