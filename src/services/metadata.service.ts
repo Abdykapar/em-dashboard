@@ -1,0 +1,34 @@
+import { apiFetch } from "./http";
+import { ObjectToQueryString } from "@/utils/helpers";
+
+export interface MetaDataResponse {
+  address_line_1: string;
+  address_line_2: string;
+  city: string;
+  name: string;
+  privacy_policy: string;
+  signature: {
+    file: string;
+  };
+  socials: string;
+  stamp: {
+    file: string;
+  };
+  support_email: string;
+  support_phone: string;
+  terms_of_service: string;
+}
+
+export async function createMetaData(data: object): Promise<MetaDataResponse> {
+  return apiFetch(`common/platform/metadata/create/`, {
+    method: "post",
+    body: JSON.stringify(data),
+    auth: { token: undefined },
+  });
+}
+
+export async function getMetaData(params?: object): Promise<MetaDataResponse> {
+  return apiFetch(
+    `common/platform/metadata/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}

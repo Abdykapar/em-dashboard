@@ -7,7 +7,6 @@ import CompanyNameForm from "./general/CompanyNameForm";
 import LanguageSelectForm from "./general/LanguageSelectForm";
 import ThemeSelectForm from "./general/ThemeSelectForm";
 import ClientRememberForm from "./general/ClientRememberForm";
-import PrintForm from "./general/PrintForm";
 import SignatureForm from "./general/SignatureForm";
 import FormikForm from "../elements/forms/FormikForm";
 
@@ -27,7 +26,6 @@ export default function HomePage() {
           <LanguageSelectForm />
           <ThemeSelectForm />
           <ClientRememberForm />
-          <PrintForm />
           <SignatureForm />
         </Box>
       </MainLayout>
