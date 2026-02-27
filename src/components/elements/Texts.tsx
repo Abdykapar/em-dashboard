@@ -16,11 +16,11 @@ export default function BaseText({
     <Typography
       sx={{
         fontSize: "16px",
-        lineHeight: "100%",
+        lineHeight: "140%",
         letterSpacing: "0px",
-        ...sxStyle,
+        ...sxStyle
       }}
-      variant='body1'
+      variant="body1"
       className={cssClass}
       {...props}
     >

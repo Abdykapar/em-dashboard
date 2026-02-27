@@ -37,8 +37,11 @@ import { enqueueSnackbar } from "notistack";
 import handleApiError from "@/utils/handleApiError";
 import TrashIcon from "@/components/icons/TrashIcon";
 import ConfirmModal from "@/components/elements/ConfirmModal";
+import ApplicationPrintItem from "./ApplicationPrintItem";
+import printElement from "@/utils/printElement";
+import { getMetaData } from "@/services/metadata.service";
 
-interface Application {
+export interface Application {
   id: string;
   name: string;
   description: string;
@@ -647,6 +650,7 @@ function AccountantActions({
   setApprovedData: (data: any) => void;
   setArchivedData: (data: any) => void;
 }) {
+  const [loading, setLoading] = useState(false);
   const { handleStatus, handleArchive, isLoading } = useApplicationStatus(
     item,
     setApprovedData,
@@ -655,6 +659,12 @@ function AccountantActions({
     setArchivedData
   );
 
+const handlePrint = useCallback(async () => {
+  setLoading(true);
+  const meta = await getMetaData();
+  printElement(<ApplicationPrintItem data={item} printImage={meta?.signature?.file} />);
+  setLoading(false);
+}, [item]);
   switch (type) {
     case "approved":
       return (
@@ -662,7 +672,7 @@ function AccountantActions({
           <IconButton disabled={isLoading} onClick={handleArchive}>
             <GreenCircleCheck />
           </IconButton>
-          <IconButton>
+          <IconButton loading={loading} onClick={handlePrint}>
             <PrintIcon />
           </IconButton>
           {/* <IconButton>
@@ -676,7 +686,7 @@ function AccountantActions({
           {/* <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
             <ArrowLeft2Icon />
           </IconButton> */}
-          <IconButton>
+          <IconButton onClick={handlePrint}>
             <PrintIcon />
           </IconButton>
           {/* <IconButton>
@@ -982,13 +992,13 @@ function AccountantCards() {
     <Stack spacing={2}>
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", height: "60vh" }}>
         <ApplicationsList
-          title='Утвержденные заявки'
+          title="Утвержденные заявки"
           status={APPLICATION_STATUSES.APPROVED}
           Icon={<ClipboardTick />}
           Actions={(props: any) => (
             <AccountantActions
               {...props}
-              type='approved'
+              type="approved"
               setApprovedData={setData}
               setArchivedData={setArchivedData}
             />
@@ -999,10 +1009,10 @@ function AccountantCards() {
           data={data}
         />
         <ApplicationsList
-          title='Архив'
+          title="Архив"
           status={APPLICATION_STATUSES.ARCHIVED}
           Icon={<ArchiveIcon />}
-          Actions={(props: any) => <AccountantActions {...props} type='archived' />}
+          Actions={(props: any) => <AccountantActions {...props} type="archived" />}
           fetch={fetchArchived}
           currentPage={archivedPage}
           hasNext={archivedHasNext}
