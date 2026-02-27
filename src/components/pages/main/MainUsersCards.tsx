@@ -6,8 +6,8 @@ import ContainerTitle from "@/components/elements/ContainerTitle";
 import NoteIcon from "@/components/icons/NoteIcon";
 import MainUsersList from "./MainUsersList";
 import { useApplicationList } from "@/hooks/service/useApplicationList";
-import { ApplicationItem } from "../applications/ApplicationsCards";
 import { useRouter } from "next/navigation";
+import ApplicationItem from "../applications/ApplicationItem";
 
 function ApplicationsCard() {
   const router = useRouter();

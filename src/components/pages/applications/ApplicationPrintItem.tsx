@@ -1,5 +1,5 @@
 import React from "react";
-import { Application } from "./ApplicationsCards";
+import { Application } from "./ApplicationItem";
 
 export default function ApplicationPrintItem({
   data,

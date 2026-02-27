@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { ElementType, ReactElement, useCallback, useEffect } from "react";
-import { ApplicationCard } from "./ApplicationsCards";
+import ApplicationCard from "./ApplicationCard";
+import { Box } from "@mui/material";
 
 export default function ApplicationsList({
   title,
@@ -31,15 +32,17 @@ export default function ApplicationsList({
   }, []);
 
   return (
-    <ApplicationCard
-      title={title}
-      subtitle={`${data?.length} док`}
-      data={data}
-      Icon={Icon}
-      hasNext={hasNext}
-      loadMore={loadMore}
-      setData={setData}
-      Actions={Actions ? (props: any) => <Actions {...props} /> : undefined}
-    />
+    <Box sx={{ width: "368px" }}>
+      <ApplicationCard
+        title={title}
+        subtitle={`${data?.length} док`}
+        data={data}
+        Icon={Icon}
+        hasNext={hasNext}
+        loadMore={loadMore}
+        setData={setData}
+        Actions={Actions ? (props: any) => <Actions {...props} /> : undefined}
+      />
+    </Box>
   );
 }
