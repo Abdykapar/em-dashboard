@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 export function useApplicationList(initialize: boolean = true) {
   const [data, setData] = useState([]);
   const [currentPage, setCurrentPage] = useState(0);
+  const [count, setCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [hasPrev, setHasPrev] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -35,6 +36,7 @@ export function useApplicationList(initialize: boolean = true) {
           setData((prev) => (append ? [...prev, ...res.results] : res.results));
           setHasNext(!!res.next);
           setHasPrev(!!res.prev);
+          setCount(res.count);
         })
         .finally(() => {
           setIsLoading(false);
@@ -47,5 +49,5 @@ export function useApplicationList(initialize: boolean = true) {
     if (initialize) getData();
   }, [getData, initialize]);
 
-  return { data, fetch: getData, isLoading, currentPage, hasNext, hasPrev, setData };
+  return { data, fetch: getData, isLoading, currentPage, hasNext, hasPrev, setData, count };
 }

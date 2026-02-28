@@ -10,7 +10,7 @@ import ApplicationCreateModal from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
 import { useAppSelector } from "@/store/hooks";
-import { isAccountant, isManager, isProrab } from "@/store/slices/userSlice";
+import { isAccountant, isManager } from "@/store/slices/userSlice";
 import ClipboardTick from "@/components/icons/ClipboardTick";
 import ClipboardClose from "@/components/icons/ClipboardClose";
 import SinglePageContext from "@/utils/context/SinglePageContext";
@@ -60,148 +60,6 @@ function ManagerActions({
       <Modal data={item} setPendingData={setPendingData} fetchPending={fetchPending} />
     </>
   );
-}
-
-function ProrabActions({
-  item,
-  setOpen,
-  saveComment,
-  open,
-  type,
-  setPendingData,
-  setRejectedData,
-  setAwaitingData
-}: {
-  item: Application;
-  setOpen: (v: boolean) => void;
-  type: string;
-  setPendingData: any;
-  setRejectedData: any;
-  setAwaitingData?: any;
-  open: boolean;
-  saveComment: any;
-}) {
-  const { handleStatus, isLoading, handleAwaiting } = useApplicationStatus(
-    item,
-    () => {},
-    setPendingData,
-    setRejectedData,
-    () => {},
-    setAwaitingData
-  );
-
-  const [loading, setLoading] = useState(false);
-
-  const handleAwaitingApproval = useCallback(() => {
-    try {
-      setLoading(true);
-      handleAwaiting();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [handleAwaiting]);
-
-  const handleSaveComment = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await saveComment();
-      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
-      setOpen(false);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [saveComment, setPendingData, setOpen]);
-
-  const handleAwaitingComment = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await saveComment();
-      setAwaitingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
-      setOpen(false);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [saveComment, setAwaitingData, setOpen]);
-
-  const handleRejectedComment = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await saveComment();
-      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
-      setOpen(false);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [saveComment, setOpen, setRejectedData]);
-
-  const CommentSection = ({ handleSave }: { handleSave: any }) => {
-    return (
-      <>
-        {open ? (
-          <IconButton loading={loading} onClick={handleSave}>
-            <GreenCircleCheck />
-          </IconButton>
-        ) : (
-          <IconButton onClick={() => setOpen(true)}>
-            <Edit2Icon />
-          </IconButton>
-        )}
-      </>
-    );
-  };
-
-  switch (type) {
-    case "pending":
-      return (
-        <>
-          <IconButton loading={isLoading} disabled={isLoading} onClick={handleAwaitingApproval}>
-            <ClipboardTick />
-          </IconButton>
-          <CommentSection handleSave={handleSaveComment} />
-          <IconButton
-            loading={isLoading}
-            disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.REJECTED)}
-          >
-            <ClipboardClose />
-          </IconButton>
-        </>
-      );
-    case "awaiting_approval":
-      return (
-        <>
-          <CommentSection handleSave={handleAwaitingComment} />
-          <IconButton
-            loading={isLoading}
-            disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
-          >
-            <ArrowRight2Icon />
-          </IconButton>
-        </>
-      );
-    case "rejected":
-      return (
-        <>
-          <CommentSection handleSave={handleRejectedComment} />
-          <IconButton
-            loading={isLoading}
-            disabled={isLoading}
-            onClick={() => handleStatus(APPLICATION_STATUSES.PENDING)}
-          >
-            <ArrowLeft2Icon />
-          </IconButton>
-        </>
-      );
-  }
 }
 
 function SuperuserActions({
@@ -427,20 +285,22 @@ const handlePrint = useCallback(async () => {
 }
 
 function ManagerCards() {
-  const { fetch, data, currentPage, hasNext } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, count } = useApplicationList(false);
   const {
     fetch: fetchPending,
     data: pending,
     currentPage: pendingPage,
     hasNext: pendingHasNext,
-    setData: setPendingData
+    setData: setPendingData,
+    count: pendingCount
   } = useApplicationList(false);
   const {
     fetch: fetchRejected,
     data: rejected,
     currentPage: rejectedPage,
     hasNext: rejectedHasNext,
-    setData: setRejectedData
+    setData: setRejectedData,
+    count: rejectedCount
   } = useApplicationList(false);
 
   const fetchApproved = useCallback(
@@ -459,7 +319,8 @@ function ManagerCards() {
     fetch: fetchArchive,
     data: archived,
     currentPage: archivedPage,
-    hasNext: archivedHasNext
+    hasNext: archivedHasNext,
+    count: archivedCount
   } = useApplicationList(false);
   const fetchArchived = useCallback(
     (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
@@ -486,6 +347,7 @@ function ManagerCards() {
           hasNext={pendingHasNext}
           data={pending}
           setData={setPendingData}
+          count={pendingCount}
         />
         <ApplicationsList
           fetch={fetchApproved}
@@ -495,6 +357,7 @@ function ManagerCards() {
           status={APPLICATION_STATUSES.APPROVED}
           title="Утвержден"
           Icon={<ClipboardTick />}
+          count={count}
         />
         <ApplicationsList
           status={APPLICATION_STATUSES.REJECTED}
@@ -505,6 +368,7 @@ function ManagerCards() {
           hasNext={rejectedHasNext}
           data={rejected}
           setData={setRejectedData}
+          count={rejectedCount}
         />
         <ApplicationsList
           title="Архив"
@@ -514,118 +378,30 @@ function ManagerCards() {
           currentPage={archivedPage}
           hasNext={archivedHasNext}
           data={archived}
+          count={archivedCount}
         />
       </Box>
     </Stack>
   );
 }
 
-function ProrabCards() {
-  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
-  const {
-    fetch: fetchPending,
-    data: pending,
-    currentPage: pendingPage,
-    hasNext: pendingHasNext,
-    setData: setPendingData
-  } = useApplicationList(false);
-  const {
-    fetch: fetchRejected,
-    data: rejected,
-    currentPage: rejectedPage,
-    hasNext: rejectedHasNext,
-    setData: setRejectedData
-  } = useApplicationList(false);
-
-  const fetchAwaitingApproval = useCallback(
-    (params: any) => fetch({ status: APPLICATION_STATUSES.AWAITING_FOR_APPROVAL, ...params }),
-    [fetch]
-  );
-  const fetchPendingData = useCallback(
-    (params: any) => fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
-    [fetchPending]
-  );
-  const fetchRejectedData = useCallback(
-    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
-    [fetchRejected]
-  );
-
-  return (
-    <Stack spacing={2}>
-      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem", height: "60vh" }}>
-        <ApplicationsList
-          title="Утвержденные заявки"
-          status={APPLICATION_STATUSES.AWAITING_FOR_APPROVAL}
-          Icon={<ClipboardTick />}
-          Actions={(props: any) => (
-            <ProrabActions
-              {...props}
-              type="awaiting_approval"
-              setAwaitingData={setData}
-              setPendingData={setPendingData}
-              setRejectedData={setRejectedData}
-            />
-          )}
-          fetch={fetchAwaitingApproval}
-          currentPage={currentPage}
-          hasNext={hasNext}
-          data={data}
-        />
-        <ApplicationsList
-          title="Новые заявки"
-          status={APPLICATION_STATUSES.PENDING}
-          Icon={<ClipboardText />}
-          Actions={(props: any) => (
-            <ProrabActions
-              {...props}
-              type="pending"
-              setRejectedData={setRejectedData}
-              setPendingData={setPendingData}
-              setAwaitingData={setData}
-            />
-          )}
-          fetch={fetchPendingData}
-          currentPage={pendingPage}
-          hasNext={pendingHasNext}
-          data={pending}
-        />
-        <ApplicationsList
-          title="Отклонен"
-          status={APPLICATION_STATUSES.REJECTED}
-          Icon={<ClipboardClose />}
-          Actions={(props: any) => (
-            <ProrabActions
-              {...props}
-              type="rejected"
-              setAwaitingData={setData}
-              setPendingData={setPendingData}
-              setRejectedData={setRejectedData}
-            />
-          )}
-          fetch={fetchRejectedData}
-          currentPage={rejectedPage}
-          hasNext={rejectedHasNext}
-          data={rejected}
-        />
-      </Box>
-    </Stack>
-  );
-}
 function SuperuserCards() {
-  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, setData, count } = useApplicationList(false);
   const {
     fetch: _fetchPending,
     data: pending,
     currentPage: pendingPage,
     hasNext: pendingHasNext,
-    setData: setPending
+    setData: setPending,
+    count: pendingCount
   } = useApplicationList(false);
   const {
     fetch: fetchRejected,
     data: rejected,
     currentPage: rejectedPage,
     hasNext: rejectedHasNext,
-    setData: setRejectedData
+    setData: setRejectedData,
+    count: rejectedCount
   } = useApplicationList(false);
 
   const fetchApproved = useCallback(
@@ -644,7 +420,8 @@ function SuperuserCards() {
     fetch: fetchArchive,
     data: archived,
     currentPage: archivedPage,
-    hasNext: archivedHasNext
+    hasNext: archivedHasNext,
+    count: archivedCount
   } = useApplicationList(false);
   const fetchArchived = useCallback(
     (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
@@ -671,6 +448,7 @@ function SuperuserCards() {
           currentPage={currentPage}
           hasNext={hasNext}
           data={data}
+          count={count}
         />
         <ApplicationsList
           title="В ожидании"
@@ -690,6 +468,7 @@ function SuperuserCards() {
           hasNext={pendingHasNext}
           data={pending}
           setData={setPending}
+          count={pendingCount}
         />
         <ApplicationsList
           title="Отклонен"
@@ -709,6 +488,7 @@ function SuperuserCards() {
           hasNext={rejectedHasNext}
           data={rejected}
           setData={setRejectedData}
+          count={rejectedCount}
         />
         <ApplicationsList
           title="Архив"
@@ -718,6 +498,7 @@ function SuperuserCards() {
           currentPage={archivedPage}
           hasNext={archivedHasNext}
           data={archived}
+          count={archivedCount}
         />
       </Box>
     </Stack>
@@ -725,7 +506,7 @@ function SuperuserCards() {
 }
 
 function AccountantCards() {
-  const { fetch, data, currentPage, hasNext, setData } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, setData, count } = useApplicationList(false);
   const fetchApproved = useCallback(
     (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
     [fetch]
@@ -735,7 +516,8 @@ function AccountantCards() {
     data: archived,
     currentPage: archivedPage,
     hasNext: archivedHasNext,
-    setData: setArchivedData
+    setData: setArchivedData,
+    count: archivedCount
   } = useApplicationList(false);
   const fetchArchived = useCallback(
     (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
@@ -760,6 +542,7 @@ function AccountantCards() {
           currentPage={currentPage}
           hasNext={hasNext}
           data={data}
+          count={count}
         />
         <ApplicationsList
           title="Архив"
@@ -770,6 +553,7 @@ function AccountantCards() {
           currentPage={archivedPage}
           hasNext={archivedHasNext}
           data={archived}
+          count={archivedCount}
         />
       </Box>
     </Stack>
@@ -778,7 +562,6 @@ function AccountantCards() {
 
 export default function ApplicationsCards() {
   const isManagerProdaj = useAppSelector(isManager);
-  const isProrabUser = useAppSelector(isProrab);
   const accountantUser = useAppSelector(isAccountant);
   const user = useAppSelector((state) => state.user.currentUser);
   const [value, setValue] = useState<any>(null);
@@ -793,7 +576,6 @@ export default function ApplicationsCards() {
       <Box>{isManagerProdaj ? <ManagerCards /> : null}</Box>
       {user?.is_owner ? <SuperuserCards /> : null}
       {accountantUser ? <AccountantCards /> : null}
-      {isProrabUser ? <ProrabCards /> : null}
     </SinglePageContext.Provider>
   );
 }
