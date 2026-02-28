@@ -79,15 +79,9 @@ export const isManager = createSelector(
     const manageAccess = manageApplication?.permissions.some.find(
       (p) => p.codename === "manage_staff_requests",
     );
-    const prorabAccess = manageApplication?.permissions.some.find(
-      (p) => p.codename === "awaiting_approval_staff_requests",
-    );
+    const accountantAccess = manageApplication?.permissions.full.value;
 
-    return !!(
-      manageAccess &&
-      manageAccess.value &&
-      !(prorabAccess && prorabAccess.value)
-    );
+    return !!(manageAccess && manageAccess.value && !accountantAccess);
   },
 );
 

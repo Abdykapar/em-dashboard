@@ -4,13 +4,14 @@ import { Stack } from "@mui/material";
 import ContainerTitle from "../ContainerTitle";
 import SimpleBarChart from "./SimpleBarChart";
 import TrendDownIcon from "@/components/icons/TrendDownIcon";
+import { AnalyticsInterface } from "@/services/analytics.service";
 
-export default function BarChartCard() {
+export default function BarChartCard({ data }: { data: AnalyticsInterface }) {
   return (
     <CardLayout>
       <Stack spacing={1}>
-        <ContainerTitle title='Расходы' Icon={<TrendDownIcon color='var(--mui-palette-info-main)' />} />
-        <SimpleBarChart />
+        <ContainerTitle title="Расходы" Icon={<TrendDownIcon color="var(--mui-palette-info-main)" />} />
+        <SimpleBarChart data={data} />
       </Stack>
     </CardLayout>
   );
