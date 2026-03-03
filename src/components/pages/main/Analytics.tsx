@@ -13,7 +13,7 @@ export default function Analytics() {
   const { data: bankStatistics, fetch: fetchBank } = useBankStatistics();
   const { data: cashStatistics, fetch: fetchCash } = useCashStatistics();
   const { data: bankCashStatistics, fetch: fetchBankCash } = useBankCash();
-  const [activeCard, setActiveCard] = React.useState<string | null>("bank");
+  const [activeCard, setActiveCard] = React.useState<string | undefined>("bank");
   const [building, setBuilding] = React.useState<BuildingInterface | null>(null);
 
   const year = new Date().getFullYear();
@@ -36,7 +36,7 @@ export default function Analytics() {
 
   const handleAvtiveCard = useCallback(
     (card: string) => {
-      setActiveCard(card || null);
+      setActiveCard(card || undefined);
       if (card === "cash") fetchCash({ data_source_id: building?.id, year });
       else fetchBank({ data_source_id: building?.id, year: year });
     },
