@@ -12,7 +12,7 @@ export default function BarChartCard({ data }: { data: AnalyticsInterface }) {
     <CardLayout>
       <Stack spacing={1}>
         <ContainerTitle title="Расходы" Icon={<TrendDownIcon color="var(--mui-palette-info-main)" />} />
-        <SimpleBarChart />
+        <SimpleBarChart data={data} />
       </Stack>
     </CardLayout>
   );

@@ -12,7 +12,8 @@ export default function ApplicationsList({
   currentPage,
   data,
   setData,
-  count
+  count,
+  style
 }: {
   status: string;
   title: string;
@@ -24,6 +25,7 @@ export default function ApplicationsList({
   fetch: (params?: any) => void;
   setData?: (params: any) => void;
   count: number;
+  style?: any;
 }) {
   const loadMore = useCallback(() => {
     fetch({ append: true, page: currentPage + 1 });
@@ -34,7 +36,7 @@ export default function ApplicationsList({
   }, []);
 
   return (
-    <Box sx={{ width: "368px" }}>
+    <Box sx={{ width: "368px", ...style }}>
       <ApplicationCard
         title={title}
         subtitle={`${count} док`}

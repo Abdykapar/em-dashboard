@@ -2,6 +2,14 @@
   background-color: var(--mui-palette-background-paper);
   padding: 16px;
   border-radius: 8px;
+
+  &.active {
+    border: 1px solid var(--mui-palette-info-main);
+  }
+
+  &.clickable {
+    cursor: pointer;
+  }
 }
 
 .table-header {
@@ -529,4 +537,16 @@ div::-webkit-scrollbar-corner {
 
 .row-info {
   border-spacing: 5px;
+}
+
+.analytics-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  border-spacing: 1rem;
+
+  td, th {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
 }

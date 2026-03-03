@@ -2,40 +2,12 @@ import ContainerTitle from "@/components/elements/ContainerTitle";
 import { BaseText2, BigText } from "@/components/elements/Texts";
 import BankIcon from "@/components/icons/BankIcon";
 import PeopleIcon from "@/components/icons/PeopleIcon";
-import TrendUpIcon from "@/components/icons/TrendUpIcon";
+import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
+import { AnalyticsBankCashInterface } from "@/services/analytics.service";
 import { Box, Stack } from "@mui/material";
-import React, { ReactNode } from "react";
-
-const cards = [
-  {
-    title: 'Банковский счет',
-    Icon: <BankIcon />,
-    mainText: '34 000 000 сом',
-    date: 'Обновлен: 14:45 10.02.2025'
-  },
-  {
-    title: 'Касса',
-    Icon: <WalletIcon />,
-    mainText: '4 000 000 сом',
-    date: 'Обновлен: 14:45 10.02.2025',
-    extra: '+03%'
-  },
-  {
-    title: 'Общие клиенты',
-    Icon: <PeopleIcon />,
-    mainText: '367',
-    date: 'Обновлен: 14:45 10.02.2025',
-    extra: '+3'
-  },
-  {
-    title: 'Новые продажи',
-    Icon: <TrendUpIcon />,
-    mainText: '15 кв',
-    date: 'Обновлен: 14:45 10.02.2025'
-  }
-];
+import React, { ReactNode, useMemo } from "react";
 
 function MainCard({
   title,
@@ -43,26 +15,30 @@ function MainCard({
   Icon,
   date,
   extra,
+  active,
+  handleClick
 }: {
   title: string;
   mainText: string;
   Icon: ReactNode;
   date: string;
   extra?: string;
+  handleClick?: () => void;
+  active: boolean;
 }) {
   return (
-    <CardLayout>
+    <CardLayout handleClick={handleClick} active={active}>
       <Stack spacing={2}>
         <ContainerTitle base title={title} Icon={Icon} />
         <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <BigText color='var(--mui-palette-text4-main)'>{mainText}</BigText>
+          <BigText color="var(--mui-palette-text4-main)">{mainText}</BigText>
           {extra && (
             <Box
               sx={{
                 backgroundColor: "var(--mui-palette-grey-200)",
                 padding: "4px 8px",
                 color: "var(--mui-palette-warning-main)",
-                borderRadius: "8px",
+                borderRadius: "8px"
               }}
             >
               {extra}
@@ -75,13 +51,66 @@ function MainCard({
   );
 }
 
-export default function MainCards() {
+export default function MainCards({
+  activeCard,
+  setActiveCard,
+  bankCash
+}: {
+  activeCard?: string;
+  setActiveCard?: (card: string) => void;
+  bankCash?: AnalyticsBankCashInterface | null;
+}) {
+  const cards = useMemo(
+    () => [
+      {
+        title: "Банковский счет",
+        Icon: <BankIcon />,
+        mainText: "34 000 000 сом",
+        date: "Обновлен: 14:45 10.02.2025",
+        key: "bank",
+        handleClick: () => {
+          setActiveCard?.("bank");
+        }
+      },
+      {
+        title: "Касса",
+        Icon: <WalletIcon />,
+        mainText: "4 000 000 сом",
+        date: "Обновлен: 14:45 10.02.2025",
+        extra: "+03%",
+        key: "cash",
+        handleClick: () => {
+          setActiveCard?.("cash");
+        }
+      },
+      {
+        title: "Общие клиенты",
+        Icon: <PeopleIcon />,
+        mainText: "367",
+        date: "Обновлен: 14:45 10.02.2025",
+        extra: "+3",
+        key: "clients"
+      },
+      {
+        title: "Сотрудники",
+        Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
+        mainText:
+          activeCard === "bank"
+            ? `${bankCash?.data.bank_total.toLocaleString() ?? 0} сом`
+            : `${bankCash?.data.cash_total.toLocaleString() ?? 0} сом`,
+        date: `Всего ${bankCash?.data.total ?? 0} сотрудников`,
+        key: "sales"
+      }
+    ],
+    [activeCard, bankCash?.data.bank_total, bankCash?.data.cash_total, bankCash?.data.total, setActiveCard]
+  );
+
   return (
     <Box
       sx={{
         display: "grid",
         gap: "1rem",
-        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateColumns: "repeat(4, 1fr)"
       }}
     >
       {cards.map((i) => (
@@ -92,6 +121,8 @@ export default function MainCards() {
           Icon={i.Icon}
           date={i.date}
           extra={i.extra}
+          handleClick={i.handleClick}
+          active={activeCard === i.key}
         />
       ))}
     </Box>

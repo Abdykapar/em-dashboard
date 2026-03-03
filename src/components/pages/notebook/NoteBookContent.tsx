@@ -35,7 +35,7 @@ export default function NoteBookContent() {
           backgroundImage: "url('/images/notebook-bg.png')",
           minHeight: "calc(100vh - 88px)",
           padding: "24px",
-          backgroundColor: "var(--mui-palette-background-paper);ll",
+          backgroundColor: "var(--mui-palette-background-paper)"
         }}
       >
         <Stack spacing={2}>

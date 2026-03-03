@@ -104,7 +104,7 @@ export default function BasicArea({ data }: { data: AnalyticsInterface }) {
           color: "#A3F1B7" // line color
         }
       ]}
-      height={350}
+      height={280}
       sx={{
         "& .MuiAreaElement-root": {
           fill: "url(#profitGradient)"

@@ -69,3 +69,8 @@ export function paymentAmount(amount?: number) {
 export function JoinStrings(strings: (string | undefined | null)[], separator = " "): string {
   return strings.filter((s) => s).join(separator);
 }
+
+export const compactFormatter = new Intl.NumberFormat("en", {
+  notation: "compact",
+  compactDisplay: "short"
+});

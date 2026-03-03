@@ -1,75 +1,48 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { BarChart } from "@mui/x-charts/BarChart";
-// import { AnalyticsInterface } from "@/services/analytics.service";
+import { month } from "@/utils/contstants";
 
-// const month = [
-//   {
-//     key: 1,
-//     label: "Янв"
-//   },
-//   {
-//     key: 2,
-//     label: "Фев"
-//   },
-//   {
-//     key: 3,
-//     label: "Мар"
-//   },
-//   {
-//     key: 4,
-//     label: "Апр"
-//   },
-//   {
-//     key: 5,
-//     label: "Май"
-//   },
-//   {
-//     key: 6,
-//     label: "Июн"
-//   },
-//   {
-//     key: 7,
-//     label: "Июл"
-//   },
-//   {
-//     key: 8,
-//     label: "Авг"
-//   },
-//   {
-//     key: 9,
-//     label: "Сен"
-//   },
-//   {
-//     key: 10,
-//     label: "Окт"
-//   },
-//   {
-//     key: 11,
-//     label: "Ноя"
-//   },
-//   {
-//     key: 12,
-//     label: "Дек"
-//   }
-// ];
+export default function SimpleBarChart({ data }: any) {
+  const date = new Date();
+  const currentMonth = date.getMonth() + 1;
+  const lastSixMonths = month.filter((m) =>
+    currentMonth <= 6 ? m.key <= 6 : m.key > currentMonth - 6 && m.key <= currentMonth
+  );
+  const monthLabels = lastSixMonths.map((m) => m.name);
+  const normalizedData = Array.from({ length: 12 }, (_, index) => {
+    const found = data?.data?.months.find((m: any) => m.month === index);
 
-export default function SimpleBarChart() {
+    return {
+      income: found?.income ?? 0,
+      expense: found?.expense ?? 0,
+      profit: found?.profit ?? 0
+    };
+  });
+
+  const incomeData = normalizedData.map((m) => m.income);
+  const expenseData = normalizedData.map((m) => m.expense);
+  const profitData = normalizedData.map((m) => m.profit);
   return (
     <BarChart
-      xAxis={[{ data: ["Янв", "Фев"] }]}
+      xAxis={[{ data: monthLabels, valueFormatter: (value: string) => value.substring(0, 3) }]}
       series={[
         {
-          data: [4, 3, 5],
-          label: "Series 1"
+          data: incomeData,
+          label: "Доход"
         },
         {
-          data: [2, 5, 6],
-          label: "Series 2"
+          data: expenseData,
+          label: "Расход"
+        },
+        {
+          data: profitData,
+          label: "Маржа"
         }
       ]}
       height={300}
       grid={{ vertical: true, horizontal: true }}
-      colors={["#2BA81D", "#C52525"]}
+      colors={["#22C55E", "#EF4444", "#A3F1B7"]}
       hideLegend
       yAxis={[
         {
@@ -88,7 +61,6 @@ export default function SimpleBarChart() {
           }
         }
       }}
-      barLabel="value"
     />
   );
 }

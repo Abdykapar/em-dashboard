@@ -1,21 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { Box, Stack } from "@mui/material";
 import { PieChart } from "@mui/x-charts";
-import React from "react";
+import React, { useMemo } from "react";
 import BaseText from "../Texts";
-
-const data = [
-  { label: "Group A", value: 400, color: "#0088FE" },
-  { label: "Group B", value: 300, color: "#00C49F" },
-  { label: "Group C", value: 300, color: "#FFBB28" },
-  { label: "Group D", value: 200, color: "#FF8042" },
-];
+import { useRouter } from "next/navigation";
 
 const settings = {
   margin: { right: 5 },
   width: 126,
-  height: 126,
+  height: 126
 };
 
 function LegendItem({ color, title }: { color: string; title: string }) {
@@ -26,7 +21,7 @@ function LegendItem({ color, title }: { color: string; title: string }) {
           width: "16px",
           height: "16px",
           borderRadius: "50%",
-          backgroundColor: color,
+          backgroundColor: color
         }}
       />
       <BaseText>{title}</BaseText>
@@ -34,18 +29,37 @@ function LegendItem({ color, title }: { color: string; title: string }) {
   );
 }
 
-export default function SimpelPieChart({ title }: { title: string }) {
+const compactFormatter = new Intl.NumberFormat("en", {
+  notation: "compact",
+  compactDisplay: "short"
+});
+
+export default function SimpelPieChart({
+  title,
+  data,
+  source,
+  activeCard
+}: {
+  title: string;
+  data: any;
+  source: string;
+  activeCard?: string;
+}) {
+  const router = useRouter();
+  const series = useMemo(() => {
+    return [
+      { label: "Прибыль", value: data?.income || 0, color: "#0088FE" },
+      { label: "Расходы", value: data?.expense || 0, color: "#00C49F" },
+      { label: "Маржа", value: data?.profit || 0, color: "#FFBB28" }
+    ];
+  }, [data]);
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} sx={{ height: "100%" }}>
       <Box sx={{ display: "flex", justifyContent: "center" }}>
         <BaseText>{title}</BaseText>
       </Box>
       <Box sx={{ position: "relative" }}>
-        <PieChart
-          series={[{ innerRadius: 51, outerRadius: 60, data }]}
-          hideLegend
-          {...settings}
-        />
+        <PieChart series={[{ innerRadius: 51, outerRadius: 60, data: series }]} hideLegend {...settings} />
         <Stack
           spacing={1}
           sx={{
@@ -53,18 +67,35 @@ export default function SimpelPieChart({ title }: { title: string }) {
             position: "absolute",
             top: "50%",
             left: "50%",
-            transform: "translate(-50%, -50%)",
+            transform: "translate(-50%, -50%)"
           }}
         >
-          <BaseText>645к</BaseText>
-          <BaseText sxStyle={{ color: "red.main" }}>425к</BaseText>
+          <BaseText>{compactFormatter.format(data?.income || 0)}</BaseText>
+          <BaseText sxStyle={{ color: "red.main" }}>{compactFormatter.format(data?.expense || 0)}</BaseText>
         </Stack>
       </Box>
-      <Stack spacing={2} sx={{ alignItems: "center" }}>
-        {data.map((d) => (
-          <LegendItem key={d.label} color={d.color} title={d.label} />
-        ))}
-      </Stack>
+      {series && series.length > 0 && (
+        <Stack spacing={1}>
+          {series.map((s) => (
+            <LegendItem key={s.label} color={s.color} title={`${s.label}`} />
+          ))}
+        </Stack>
+      )}
+
+      <Box sx={{ display: "flex" }}>
+        <button
+          style={{
+            color: "var(--mui-palette-info-main)",
+            textDecoration: "underline",
+            background: "none",
+            border: "none",
+            cursor: "pointer"
+          }}
+          onClick={() => router.push(`/analytics/${activeCard}?source=${source}`)}
+        >
+          Подробнее
+        </button>
+      </Box>
     </Stack>
   );
 }

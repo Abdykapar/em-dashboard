@@ -543,6 +543,7 @@ function AccountantCards() {
           hasNext={hasNext}
           data={data}
           count={count}
+          style={{ width: "100%" }}
         />
         <ApplicationsList
           title="Архив"
@@ -554,6 +555,7 @@ function AccountantCards() {
           hasNext={archivedHasNext}
           data={archived}
           count={archivedCount}
+          style={{ width: "100%" }}
         />
       </Box>
     </Stack>

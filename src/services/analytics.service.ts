@@ -15,6 +15,33 @@ export interface AnalyticsInterface {
   };
 }
 
+interface Document {
+  balance: number;
+  comment: string;
+  counterparty: string;
+  date: string;
+  expense: number;
+  income: number;
+  number: string;
+  type: string;
+  typePay: string;
+}
+
+export interface AnalyticsDocumentsInterface {
+  data: {
+    documents: Document[];
+  };
+}
+
+export interface AnalyticsBankCashInterface {
+  data: {
+    organization: string;
+    cash_total: number;
+    bank_total: number;
+    total: number;
+  };
+}
+
 export async function analyticsBankStatistics(params?: object): Promise<AnalyticsInterface> {
   return apiFetch(`analytics/bank-statistics/${params ? ObjectToQueryString(params) : ""}`);
 }
@@ -22,9 +49,12 @@ export async function analyticsCashStatistics(params?: object): Promise<Analytic
   return apiFetch(`analytics/cash-statistics/${params ? ObjectToQueryString(params) : ""}`);
 }
 
-export async function analyticsBankDocuments(params?: object): Promise<AnalyticsInterface> {
+export async function analyticsBankDocuments(params?: object): Promise<AnalyticsDocumentsInterface> {
   return apiFetch(`analytics/bank-documents/${params ? ObjectToQueryString(params) : ""}`);
 }
-export async function analyticsCashDocuments(params?: object): Promise<AnalyticsInterface> {
+export async function analyticsCashDocuments(params?: object): Promise<AnalyticsDocumentsInterface> {
   return apiFetch(`analytics/cash-documents/${params ? ObjectToQueryString(params) : ""}`);
+}
+export async function analyticsBankCash(params?: object): Promise<AnalyticsBankCashInterface> {
+  return apiFetch(`analytics/bank-cash-amounts/${params ? ObjectToQueryString(params) : ""}`);
 }
