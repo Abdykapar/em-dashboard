@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-'use client';
+"use client";
 
 import PrimaryButton from "@/components/elements/buttons/Buttons";
-import ClipboardText from '@/components/icons/ClipboardText';
+import ClipboardText from "@/components/icons/ClipboardText";
 import Edit2Icon from "@/components/icons/Edit2Icon";
-import { Box, IconButton, Stack } from '@mui/material';
+import { Box, IconButton, Stack } from "@mui/material";
 import React, { useCallback, useState } from "react";
 import ApplicationCreateModal from "./ApplicationCreateModal";
 import useModalHook from "@/hooks/useModalHook";
@@ -27,13 +27,12 @@ import printElement from "@/utils/printElement";
 import { getMetaData } from "@/services/metadata.service";
 import { Application } from "./ApplicationItem";
 
-
 function AddApplication({ fetchPending }: { fetchPending: () => void }) {
   const { setOpen, Modal } = useModalHook(ApplicationCreateModal);
   return (
     <>
       <Box sx={{ display: "flex" }}>
-        <PrimaryButton onClick={() => setOpen(true)} label='Новая заявка' />
+        <PrimaryButton onClick={() => setOpen(true)} label="Новая заявка" />
       </Box>
       <Modal fetchPending={fetchPending} />
     </>
@@ -43,7 +42,7 @@ function AddApplication({ fetchPending }: { fetchPending: () => void }) {
 function ManagerActions({
   item,
   setPendingData,
-  fetchPending
+  fetchPending,
 }: {
   item: Application;
   setPendingData: any;
@@ -57,7 +56,11 @@ function ManagerActions({
         <Edit2Icon />
       </IconButton>
 
-      <Modal data={item} setPendingData={setPendingData} fetchPending={fetchPending} />
+      <Modal
+        data={item}
+        setPendingData={setPendingData}
+        fetchPending={fetchPending}
+      />
     </>
   );
 }
@@ -70,7 +73,7 @@ function SuperuserActions({
   type,
   setApprovedData,
   setPendingData,
-  setRejectedData
+  setRejectedData,
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
@@ -85,7 +88,7 @@ function SuperuserActions({
     item,
     setApprovedData,
     setPendingData,
-    setRejectedData
+    setRejectedData,
   );
 
   const [loading, setLoading] = useState(false);
@@ -94,7 +97,11 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setPendingData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
+      setPendingData((s: any) =>
+        s.map((d: any) =>
+          d.id === data.id ? { ...data, images: d.images } : d,
+        ),
+      );
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -107,7 +114,11 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setApprovedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
+      setApprovedData((s: any) =>
+        s.map((d: any) =>
+          d.id === data.id ? { ...data, images: d.images } : d,
+        ),
+      );
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -120,7 +131,11 @@ function SuperuserActions({
     try {
       setLoading(true);
       const data = await saveComment();
-      setRejectedData((s: any) => s.map((d: any) => (d.id === data.id ? { ...data, images: d.images } : d)));
+      setRejectedData((s: any) =>
+        s.map((d: any) =>
+          d.id === data.id ? { ...data, images: d.images } : d,
+        ),
+      );
       setOpen(false);
     } catch (e) {
       console.error(e);
@@ -196,7 +211,10 @@ function SuperuserActions({
 
   return (
     <>
-      <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+      <IconButton
+        disabled={isLoading}
+        onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}
+      >
         <ClipboardTick />
       </IconButton>
       <IconButton onClick={() => setOpen(true)}>
@@ -214,7 +232,7 @@ function AccountantActions({
   setOpen,
   type,
   setApprovedData,
-  setArchivedData
+  setArchivedData,
 }: {
   item: Application;
   setOpen: (v: boolean) => void;
@@ -229,15 +247,21 @@ function AccountantActions({
     setApprovedData,
     null,
     null,
-    setArchivedData
+    setArchivedData,
   );
 
-const handlePrint = useCallback(async () => {
-  setLoading(true);
-  const meta = await getMetaData();
-  printElement(<ApplicationPrintItem data={item} printImage={meta?.signature?.file} />);
-  setLoading(false);
-}, [item]);
+  const handlePrint = useCallback(async () => {
+    setLoading(true);
+    const meta = await getMetaData();
+    printElement(
+      <ApplicationPrintItem
+        data={item}
+        printImage={meta?.signature?.file}
+        director={meta?.director_signature_name}
+      />,
+    );
+    setLoading(false);
+  }, [item]);
   switch (type) {
     case "approved":
       return (
@@ -271,7 +295,10 @@ const handlePrint = useCallback(async () => {
 
   return (
     <>
-      <IconButton disabled={isLoading} onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}>
+      <IconButton
+        disabled={isLoading}
+        onClick={() => handleStatus(APPLICATION_STATUSES.APPROVED)}
+      >
         <ClipboardTick />
       </IconButton>
       <IconButton onClick={() => setOpen(true)}>
@@ -285,14 +312,15 @@ const handlePrint = useCallback(async () => {
 }
 
 function ManagerCards() {
-  const { fetch, data, currentPage, hasNext, count } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, count } =
+    useApplicationList(false);
   const {
     fetch: fetchPending,
     data: pending,
     currentPage: pendingPage,
     hasNext: pendingHasNext,
     setData: setPendingData,
-    count: pendingCount
+    count: pendingCount,
   } = useApplicationList(false);
   const {
     fetch: fetchRejected,
@@ -300,31 +328,35 @@ function ManagerCards() {
     currentPage: rejectedPage,
     hasNext: rejectedHasNext,
     setData: setRejectedData,
-    count: rejectedCount
+    count: rejectedCount,
   } = useApplicationList(false);
 
   const fetchApproved = useCallback(
-    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
-    [fetch]
+    (params: any) =>
+      fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch],
   );
   const fetchPendingData = useCallback(
-    (params?: any) => fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
-    [fetchPending]
+    (params?: any) =>
+      fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
+    [fetchPending],
   );
   const fetchRejectedData = useCallback(
-    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
-    [fetchRejected]
+    (params: any) =>
+      fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
+    [fetchRejected],
   );
   const {
     fetch: fetchArchive,
     data: archived,
     currentPage: archivedPage,
     hasNext: archivedHasNext,
-    count: archivedCount
+    count: archivedCount,
   } = useApplicationList(false);
   const fetchArchived = useCallback(
-    (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
-    [fetchArchive]
+    (params: any) =>
+      fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
+    [fetchArchive],
   );
   return (
     <Stack spacing={2}>
@@ -386,14 +418,15 @@ function ManagerCards() {
 }
 
 function SuperuserCards() {
-  const { fetch, data, currentPage, hasNext, setData, count } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, setData, count } =
+    useApplicationList(false);
   const {
     fetch: _fetchPending,
     data: pending,
     currentPage: pendingPage,
     hasNext: pendingHasNext,
     setData: setPending,
-    count: pendingCount
+    count: pendingCount,
   } = useApplicationList(false);
   const {
     fetch: fetchRejected,
@@ -401,31 +434,35 @@ function SuperuserCards() {
     currentPage: rejectedPage,
     hasNext: rejectedHasNext,
     setData: setRejectedData,
-    count: rejectedCount
+    count: rejectedCount,
   } = useApplicationList(false);
 
   const fetchApproved = useCallback(
-    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
-    [fetch]
+    (params: any) =>
+      fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch],
   );
   const fetchPending = useCallback(
-    (params: any) => _fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
-    [_fetchPending]
+    (params: any) =>
+      _fetchPending({ status: APPLICATION_STATUSES.PENDING, ...params }),
+    [_fetchPending],
   );
   const fetchRejectedData = useCallback(
-    (params: any) => fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
-    [fetchRejected]
+    (params: any) =>
+      fetchRejected({ status: APPLICATION_STATUSES.REJECTED, ...params }),
+    [fetchRejected],
   );
   const {
     fetch: fetchArchive,
     data: archived,
     currentPage: archivedPage,
     hasNext: archivedHasNext,
-    count: archivedCount
+    count: archivedCount,
   } = useApplicationList(false);
   const fetchArchived = useCallback(
-    (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
-    [fetchArchive]
+    (params: any) =>
+      fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
+    [fetchArchive],
   );
 
   return (
@@ -506,10 +543,12 @@ function SuperuserCards() {
 }
 
 function AccountantCards() {
-  const { fetch, data, currentPage, hasNext, setData, count } = useApplicationList(false);
+  const { fetch, data, currentPage, hasNext, setData, count } =
+    useApplicationList(false);
   const fetchApproved = useCallback(
-    (params: any) => fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
-    [fetch]
+    (params: any) =>
+      fetch({ status: APPLICATION_STATUSES.APPROVED, ...params }),
+    [fetch],
   );
   const {
     fetch: fetchArchive,
@@ -517,15 +556,23 @@ function AccountantCards() {
     currentPage: archivedPage,
     hasNext: archivedHasNext,
     setData: setArchivedData,
-    count: archivedCount
+    count: archivedCount,
   } = useApplicationList(false);
   const fetchArchived = useCallback(
-    (params: any) => fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
-    [fetchArchive]
+    (params: any) =>
+      fetchArchive({ status: APPLICATION_STATUSES.ARCHIVED, ...params }),
+    [fetchArchive],
   );
   return (
     <Stack spacing={2}>
-      <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", height: "60vh" }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "1rem",
+          height: "60vh",
+        }}
+      >
         <ApplicationsList
           title="Утвержденные заявки"
           status={APPLICATION_STATUSES.APPROVED}
@@ -549,7 +596,9 @@ function AccountantCards() {
           title="Архив"
           status={APPLICATION_STATUSES.ARCHIVED}
           Icon={<ArchiveIcon />}
-          Actions={(props: any) => <AccountantActions {...props} type="archived" />}
+          Actions={(props: any) => (
+            <AccountantActions {...props} type="archived" />
+          )}
           fetch={fetchArchived}
           currentPage={archivedPage}
           hasNext={archivedHasNext}
@@ -572,7 +621,7 @@ export default function ApplicationsCards() {
     <SinglePageContext.Provider
       value={{
         value,
-        setValue
+        setValue,
       }}
     >
       <Box>{isManagerProdaj ? <ManagerCards /> : null}</Box>

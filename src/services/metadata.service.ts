@@ -17,6 +17,7 @@ export interface MetaDataResponse {
   support_email: string;
   support_phone: string;
   terms_of_service: string;
+  director_signature_name: string;
 }
 
 export async function createMetaData(data: object): Promise<MetaDataResponse> {
@@ -31,4 +32,12 @@ export async function getMetaData(params?: object): Promise<MetaDataResponse> {
   return apiFetch(
     `common/platform/metadata/${params ? ObjectToQueryString(params) : ""}`,
   );
+}
+
+export async function updateMetaData(data: object): Promise<MetaDataResponse> {
+  return apiFetch(`common/platform/metadata/update/`, {
+    method: "put",
+    body: JSON.stringify(data),
+    auth: { token: undefined },
+  });
 }

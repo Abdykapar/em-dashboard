@@ -3,6 +3,7 @@
 import ProfileForm from "@/components/elements/ProfileForm";
 // import UpdatesCard from '@/components/elements/UpdatesCard';
 import MainLayout from "@/components/layouts/MainLayout";
+import DirectorNameForm from "@/components/pages/general/DirectorNameForm";
 import LanguageSelectForm from "@/components/pages/general/LanguageSelectForm";
 import SignatureForm from "@/components/pages/general/SignatureForm";
 import ThemeSelectForm from "@/components/pages/general/ThemeSelectForm";
@@ -34,6 +35,7 @@ export default function page() {
                   <LanguageSelectForm />
                   <ThemeSelectForm />
                   <SignatureForm />
+                  <DirectorNameForm />
                   {/* <DashboardSettings /> */}
                   {/* <PushNotificationCard /> */}
                 </Box>
