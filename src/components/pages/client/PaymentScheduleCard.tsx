@@ -22,7 +22,7 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
 
   return (
     <Box sx={{ display: "block", maxHeight: "70vh", overflowY: "auto", marginTop: "1rem" }}>
-      <table className='payment-schedule-table'>
+      <table className="payment-schedule-table">
         <thead>
           <tr>
             <th>#</th>
@@ -40,7 +40,7 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
                 <td>{formatDate(item.payment_date)}</td>
                 <td>{paymentAmount(item.amount_income)}</td>
                 <td>{paymentAmount(item.amount_expense)}</td>
-                <td>{item.status === "paid" ? "Оплачен" : "Не опл"}</td>
+                <td>{["overpay", "paid"].includes(item.status) ? "Оплачен" : "Не оплачен"}</td>
               </tr>
             ))
           ) : (

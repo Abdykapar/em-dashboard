@@ -54,18 +54,20 @@ function MainCard({
 export default function MainCards({
   activeCard,
   setActiveCard,
-  bankCash
+  bankCash,
+  employeeStats
 }: {
   activeCard?: string;
   setActiveCard?: (card: string) => void;
   bankCash?: AnalyticsBankCashInterface | null;
+  employeeStats?: { total_employees: number; sum_of_salaries: number } | null;
 }) {
   const cards = useMemo(
     () => [
       {
         title: "Банковский счет",
         Icon: <BankIcon />,
-        mainText: "34 000 000 сом",
+        mainText: `${bankCash?.data.bank_total.toLocaleString() ?? 0} сом`,
         date: "Обновлен: 14:45 10.02.2025",
         key: "bank",
         handleClick: () => {
@@ -75,7 +77,7 @@ export default function MainCards({
       {
         title: "Касса",
         Icon: <WalletIcon />,
-        mainText: "4 000 000 сом",
+        mainText: `${bankCash?.data.cash_total.toLocaleString() ?? 0} сом`,
         date: "Обновлен: 14:45 10.02.2025",
         extra: "+03%",
         key: "cash",
@@ -94,15 +96,18 @@ export default function MainCards({
       {
         title: "Сотрудники",
         Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
-        mainText:
-          activeCard === "bank"
-            ? `${bankCash?.data.bank_total.toLocaleString() ?? 0} сом`
-            : `${bankCash?.data.cash_total.toLocaleString() ?? 0} сом`,
-        date: `Всего ${bankCash?.data.total ?? 0} сотрудников`,
+        mainText: `${employeeStats?.sum_of_salaries.toLocaleString() ?? 0} сом`,
+        date: `Всего ${employeeStats?.total_employees ?? 0} сотрудников`,
         key: "sales"
       }
     ],
-    [activeCard, bankCash?.data.bank_total, bankCash?.data.cash_total, bankCash?.data.total, setActiveCard]
+    [
+      bankCash?.data.bank_total,
+      bankCash?.data.cash_total,
+      employeeStats?.sum_of_salaries,
+      employeeStats?.total_employees,
+      setActiveCard
+    ]
   );
 
   return (

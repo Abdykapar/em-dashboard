@@ -45,8 +45,14 @@ export interface AnalyticsBankCashInterface {
 export async function analyticsBankStatistics(params?: object): Promise<AnalyticsInterface> {
   return apiFetch(`analytics/bank-statistics/${params ? ObjectToQueryString(params) : ""}`);
 }
+export async function analyticsBankStatisticsTotal(params?: object): Promise<AnalyticsInterface> {
+  return apiFetch(`analytics/bank-statistics-total/${params ? ObjectToQueryString(params) : ""}`);
+}
 export async function analyticsCashStatistics(params?: object): Promise<AnalyticsInterface> {
   return apiFetch(`analytics/cash-statistics/${params ? ObjectToQueryString(params) : ""}`);
+}
+export async function analyticsCashStatisticsTotal(params?: object): Promise<AnalyticsInterface> {
+  return apiFetch(`analytics/cash-statistics-total/${params ? ObjectToQueryString(params) : ""}`);
 }
 
 export async function analyticsBankDocuments(params?: object): Promise<AnalyticsDocumentsInterface> {
@@ -57,4 +63,12 @@ export async function analyticsCashDocuments(params?: object): Promise<Analytics
 }
 export async function analyticsBankCash(params?: object): Promise<AnalyticsBankCashInterface> {
   return apiFetch(`analytics/bank-cash-amounts/${params ? ObjectToQueryString(params) : ""}`);
+}
+export async function analyticsBankCashTotal(params?: object): Promise<AnalyticsBankCashInterface> {
+  return apiFetch(`analytics/bank-cash-amounts-total/${params ? ObjectToQueryString(params) : ""}`);
+}
+export async function analyticsEmployeeStats(
+  params?: object
+): Promise<{ total_employees: number; sum_of_salaries: number }> {
+  return apiFetch(`analytics/employee-stats/${params ? ObjectToQueryString(params) : ""}`);
 }

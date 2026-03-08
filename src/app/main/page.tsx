@@ -1,21 +1,14 @@
 "use client";
 import MainLayout from "@/components/layouts/MainLayout";
-import MainCards from "@/components/pages/main/MainCards";
-import MainCharts from "@/components/pages/main/MainCharts";
-import MainUsersCards from "@/components/pages/main/MainUsersCards";
+import MainPage from "@/components/pages/main/MainPage";
 import Auth from "@/utils/Auth";
-import { Stack } from "@mui/material";
 import React from "react";
 
 export default function page() {
   return (
     <Auth>
       <MainLayout>
-        <Stack spacing={2}>
-          <MainCards />
-          <MainCharts />
-          <MainUsersCards />
-        </Stack>
+        <MainPage />
       </MainLayout>
     </Auth>
   );
