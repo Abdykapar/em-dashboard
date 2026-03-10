@@ -67,7 +67,7 @@ export default function MainCards({
       {
         title: "Банковский счет",
         Icon: <BankIcon />,
-        mainText: `${bankCash?.data.bank_total.toLocaleString() ?? 0} сом`,
+        mainText: `${bankCash?.data?.bank_total?.toLocaleString() ?? 0} сом`,
         date: "Обновлен: 14:45 10.02.2025",
         key: "bank",
         handleClick: () => {
@@ -77,7 +77,7 @@ export default function MainCards({
       {
         title: "Касса",
         Icon: <WalletIcon />,
-        mainText: `${bankCash?.data.cash_total.toLocaleString() ?? 0} сом`,
+        mainText: `${bankCash?.data?.cash_total?.toLocaleString() ?? 0} сом`,
         date: "Обновлен: 14:45 10.02.2025",
         extra: "+03%",
         key: "cash",
@@ -96,14 +96,14 @@ export default function MainCards({
       {
         title: "Сотрудники",
         Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
-        mainText: `${employeeStats?.sum_of_salaries.toLocaleString() ?? 0} сом`,
-        date: `Всего ${employeeStats?.total_employees ?? 0} сотрудников`,
+        mainText: `${employeeStats?.sum_of_salaries?.toLocaleString() ?? 0} сом`,
+        date: `Всего ${employeeStats?.total_employees?.toLocaleString() ?? 0} сотрудников`,
         key: "sales"
       }
     ],
     [
-      bankCash?.data.bank_total,
-      bankCash?.data.cash_total,
+      bankCash?.data?.bank_total,
+      bankCash?.data?.cash_total,
       employeeStats?.sum_of_salaries,
       employeeStats?.total_employees,
       setActiveCard
