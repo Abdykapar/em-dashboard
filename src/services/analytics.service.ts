@@ -42,33 +42,87 @@ export interface AnalyticsBankCashInterface {
   };
 }
 
-export async function analyticsBankStatistics(params?: object): Promise<AnalyticsInterface> {
-  return apiFetch(`analytics/bank-statistics/${params ? ObjectToQueryString(params) : ""}`);
-}
-export async function analyticsBankStatisticsTotal(params?: object): Promise<AnalyticsInterface> {
-  return apiFetch(`analytics/bank-statistics-total/${params ? ObjectToQueryString(params) : ""}`);
-}
-export async function analyticsCashStatistics(params?: object): Promise<AnalyticsInterface> {
-  return apiFetch(`analytics/cash-statistics/${params ? ObjectToQueryString(params) : ""}`);
-}
-export async function analyticsCashStatisticsTotal(params?: object): Promise<AnalyticsInterface> {
-  return apiFetch(`analytics/cash-statistics-total/${params ? ObjectToQueryString(params) : ""}`);
+export interface AnalyticsApartmentSalesInterface {
+  year: number;
+  total_apartments: number;
+  total_sold: number;
+  monthly_sales: [
+    {
+      month: number;
+      count: number;
+    },
+  ];
 }
 
-export async function analyticsBankDocuments(params?: object): Promise<AnalyticsDocumentsInterface> {
-  return apiFetch(`analytics/bank-documents/${params ? ObjectToQueryString(params) : ""}`);
+export async function analyticsBankStatistics(
+  params?: object,
+): Promise<AnalyticsInterface> {
+  return apiFetch(
+    `analytics/bank-statistics/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }
-export async function analyticsCashDocuments(params?: object): Promise<AnalyticsDocumentsInterface> {
-  return apiFetch(`analytics/cash-documents/${params ? ObjectToQueryString(params) : ""}`);
+export async function analyticsBankStatisticsTotal(
+  params?: object,
+): Promise<AnalyticsInterface> {
+  return apiFetch(
+    `analytics/bank-statistics-total/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }
-export async function analyticsBankCash(params?: object): Promise<AnalyticsBankCashInterface> {
-  return apiFetch(`analytics/bank-cash-amounts/${params ? ObjectToQueryString(params) : ""}`);
+export async function analyticsCashStatistics(
+  params?: object,
+): Promise<AnalyticsInterface> {
+  return apiFetch(
+    `analytics/cash-statistics/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }
-export async function analyticsBankCashTotal(params?: object): Promise<AnalyticsBankCashInterface> {
-  return apiFetch(`analytics/bank-cash-amounts-total/${params ? ObjectToQueryString(params) : ""}`);
+export async function analyticsCashStatisticsTotal(
+  params?: object,
+): Promise<AnalyticsInterface> {
+  return apiFetch(
+    `analytics/cash-statistics-total/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+
+export async function analyticsBankDocuments(
+  params?: object,
+): Promise<AnalyticsDocumentsInterface> {
+  return apiFetch(
+    `analytics/bank-documents/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+export async function analyticsCashDocuments(
+  params?: object,
+): Promise<AnalyticsDocumentsInterface> {
+  return apiFetch(
+    `analytics/cash-documents/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+export async function analyticsBankCash(
+  params?: object,
+): Promise<AnalyticsBankCashInterface> {
+  return apiFetch(
+    `analytics/bank-cash-amounts/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+export async function analyticsBankCashTotal(
+  params?: object,
+): Promise<AnalyticsBankCashInterface> {
+  return apiFetch(
+    `analytics/bank-cash-amounts-total/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }
 export async function analyticsEmployeeStats(
-  params?: object
+  params?: object,
 ): Promise<{ total_employees: number; sum_of_salaries: number }> {
-  return apiFetch(`analytics/employee-stats/${params ? ObjectToQueryString(params) : ""}`);
+  return apiFetch(
+    `analytics/employee-stats/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+
+export async function analyticsApartmentSales(
+  params?: object,
+): Promise<AnalyticsApartmentSalesInterface> {
+  return apiFetch(
+    `analytics/apartment-sales/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }

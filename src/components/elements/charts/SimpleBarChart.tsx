@@ -7,7 +7,9 @@ export default function SimpleBarChart({ data }: any) {
   const date = new Date();
   const currentMonth = date.getMonth() + 1;
   const lastSixMonths = month.filter((m) =>
-    currentMonth <= 6 ? m.key <= 6 : m.key > currentMonth - 6 && m.key <= currentMonth
+    currentMonth <= 6
+      ? m.key <= 6
+      : m.key > currentMonth - 6 && m.key <= currentMonth,
   );
   const monthLabels = lastSixMonths.map((m) => m.name);
   const normalizedData = Array.from({ length: 12 }, (_, index) => {
@@ -16,7 +18,7 @@ export default function SimpleBarChart({ data }: any) {
     return {
       income: found?.income ?? 0,
       expense: found?.expense ?? 0,
-      profit: found?.profit ?? 0
+      profit: found?.profit ?? 0,
     };
   });
 
@@ -25,41 +27,46 @@ export default function SimpleBarChart({ data }: any) {
   const profitData = normalizedData.map((m) => m.profit);
   return (
     <BarChart
-      xAxis={[{ data: monthLabels, valueFormatter: (value: string) => value.substring(0, 3) }]}
+      xAxis={[
+        {
+          data: monthLabels,
+          valueFormatter: (value: string) => value.substring(0, 3),
+        },
+      ]}
       series={[
         {
           data: incomeData,
-          label: "Доход"
+          label: "Доход",
         },
         {
           data: expenseData,
-          label: "Расход"
+          label: "Расход",
         },
         {
           data: profitData,
-          label: "Маржа"
-        }
+          label: "Маржа",
+        },
       ]}
       height={300}
       grid={{ vertical: true, horizontal: true }}
-      colors={["#22C55E", "#EF4444", "#A3F1B7"]}
+      colors={["#22C55E", "#EF4444", "#2664EB"]}
       hideLegend
       yAxis={[
         {
           width: 0,
           disableLine: true,
           disableTicks: true,
-          tickLabelStyle: { display: "none" }
-        }
+          tickLabelStyle: { display: "none" },
+        },
       ]}
       sx={{
         "& .MuiBarElement-root": {
           "& .MuiBarLabel-root": {
             fontSize: "12px",
             fontWeight: "bold",
-            fill: "#000"
-          }
-        }
+            fill: "#000",
+          },
+        },
       }}
     />
   );

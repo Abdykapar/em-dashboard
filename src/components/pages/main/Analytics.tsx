@@ -5,10 +5,20 @@ import MainCards from "./MainCards";
 import MainCharts from "./MainCharts";
 import AnalyticsBottomCards from "../analytics/AnalyticsBottomCards";
 import useAnalyticsHook from "@/hooks/useAnalyticsHook";
+import { useApartmentSales } from "@/hooks/service/useApartmentSales";
 
 export default function Analytics() {
-  const { data, bankCash, employeeStats, handleSelect, handleAvtiveCard, activeCard, building } =
-    useAnalyticsHook();
+  const {
+    data,
+    bankCash,
+    employeeStats,
+    handleSelect,
+    handleAvtiveCard,
+    activeCard,
+    building,
+  } = useAnalyticsHook();
+
+  const { data: apartmentSalesData } = useApartmentSales(true);
 
   return (
     <Stack spacing={2}>
@@ -20,7 +30,12 @@ export default function Analytics() {
         setActiveCard={handleAvtiveCard}
       />
       <MainCharts data={{ bankStatistics: data }} />
-      <AnalyticsBottomCards data={data} source={building?.id || ""} activeCard={activeCard} />
+      <AnalyticsBottomCards
+        apartmentSalesData={apartmentSalesData}
+        data={data}
+        source={building?.id || ""}
+        activeCard={activeCard}
+      />
     </Stack>
   );
 }

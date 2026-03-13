@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 const settings = {
   margin: { right: 5 },
   width: 126,
-  height: 126
+  height: 126,
 };
 
 function LegendItem({ color, title }: { color: string; title: string }) {
@@ -21,7 +21,7 @@ function LegendItem({ color, title }: { color: string; title: string }) {
           width: "16px",
           height: "16px",
           borderRadius: "50%",
-          backgroundColor: color
+          backgroundColor: color,
         }}
       />
       <BaseText>{title}</BaseText>
@@ -31,14 +31,14 @@ function LegendItem({ color, title }: { color: string; title: string }) {
 
 const compactFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
-  compactDisplay: "short"
+  compactDisplay: "short",
 });
 
 export default function SimpelPieChart({
   title,
   data,
   source,
-  activeCard
+  activeCard,
 }: {
   title: string;
   data: any;
@@ -48,9 +48,9 @@ export default function SimpelPieChart({
   const router = useRouter();
   const series = useMemo(() => {
     return [
-      { label: "Прибыль", value: data?.income || 0, color: "#0088FE" },
-      { label: "Расходы", value: data?.expense || 0, color: "#00C49F" },
-      { label: "Маржа", value: data?.profit || 0, color: "#FFBB28" }
+      { label: "Прибыль", value: data?.income || 0, color: "#00C49F" },
+      { label: "Расходы", value: data?.expense || 0, color: "#EF4444" },
+      { label: "Маржа", value: data?.profit || 0, color: "#2664EB" },
     ];
   }, [data]);
   return (
@@ -59,7 +59,11 @@ export default function SimpelPieChart({
         <BaseText>{title}</BaseText>
       </Box>
       <Box sx={{ position: "relative" }}>
-        <PieChart series={[{ innerRadius: 51, outerRadius: 60, data: series }]} hideLegend {...settings} />
+        <PieChart
+          series={[{ innerRadius: 51, outerRadius: 60, data: series }]}
+          hideLegend
+          {...settings}
+        />
         <Stack
           spacing={1}
           sx={{
@@ -67,11 +71,13 @@ export default function SimpelPieChart({
             position: "absolute",
             top: "50%",
             left: "50%",
-            transform: "translate(-50%, -50%)"
+            transform: "translate(-50%, -50%)",
           }}
         >
           <BaseText>{compactFormatter.format(data?.income || 0)}</BaseText>
-          <BaseText sxStyle={{ color: "red.main" }}>{compactFormatter.format(data?.expense || 0)}</BaseText>
+          <BaseText sxStyle={{ color: "red.main" }}>
+            {compactFormatter.format(data?.expense || 0)}
+          </BaseText>
         </Stack>
       </Box>
       {series && series.length > 0 && (
@@ -89,9 +95,11 @@ export default function SimpelPieChart({
             textDecoration: "underline",
             background: "none",
             border: "none",
-            cursor: "pointer"
+            cursor: "pointer",
           }}
-          onClick={() => router.push(`/analytics/${activeCard}?source=${source}`)}
+          onClick={() =>
+            router.push(`/analytics/${activeCard}?source=${source}`)
+          }
         >
           Подробнее
         </button>

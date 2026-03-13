@@ -4,9 +4,12 @@ import MainCharts from "./MainCharts";
 import MainUsersCards from "./MainUsersCards";
 import { Stack } from "@mui/material";
 import useAnalyticsHook from "@/hooks/useAnalyticsHook";
+import { useClientsList } from "@/hooks/service/useClientsList";
 
 export default function MainPage() {
-  const { data, bankCash, employeeStats, handleAvtiveCard, activeCard } = useAnalyticsHook();
+  const { data, bankCash, employeeStats, handleAvtiveCard, activeCard } =
+    useAnalyticsHook();
+  const { count } = useClientsList();
 
   return (
     <Stack spacing={2}>
@@ -15,6 +18,7 @@ export default function MainPage() {
         setActiveCard={handleAvtiveCard}
         employeeStats={employeeStats}
         bankCash={bankCash}
+        totalClients={count}
       />
       <MainCharts data={{ bankStatistics: data }} />
       <MainUsersCards />

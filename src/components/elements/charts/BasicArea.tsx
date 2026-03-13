@@ -5,57 +5,57 @@ import { LineChart } from "@mui/x-charts/LineChart";
 const month = [
   {
     key: 1,
-    label: "Янв"
+    label: "Янв",
   },
   {
     key: 2,
-    label: "Фев"
+    label: "Фев",
   },
   {
     key: 3,
-    label: "Мар"
+    label: "Мар",
   },
   {
     key: 4,
-    label: "Апр"
+    label: "Апр",
   },
   {
     key: 5,
-    label: "Май"
+    label: "Май",
   },
   {
     key: 6,
-    label: "Июн"
+    label: "Июн",
   },
   {
     key: 7,
-    label: "Июл"
+    label: "Июл",
   },
   {
     key: 8,
-    label: "Авг"
+    label: "Авг",
   },
   {
     key: 9,
-    label: "Сен"
+    label: "Сен",
   },
   {
     key: 10,
-    label: "Окт"
+    label: "Окт",
   },
   {
     key: 11,
-    label: "Ноя"
+    label: "Ноя",
   },
   {
     key: 12,
-    label: "Дек"
-  }
+    label: "Дек",
+  },
 ];
 
 const compactFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
-  compactDisplay: "short"
+  compactDisplay: "short",
 });
 
 export default function BasicArea({ data }: { data: AnalyticsInterface }) {
@@ -66,7 +66,7 @@ export default function BasicArea({ data }: { data: AnalyticsInterface }) {
     return {
       income: found?.income ?? 0,
       expense: found?.expense ?? 0,
-      profit: found?.profit ?? 0
+      profit: found?.profit ?? 0,
     };
   });
 
@@ -78,40 +78,40 @@ export default function BasicArea({ data }: { data: AnalyticsInterface }) {
       xAxis={[
         {
           scaleType: "point",
-          data: monthLabels
-        }
+          data: monthLabels,
+        },
       ]}
       yAxis={[
         {
-          valueFormatter: (value: number) => compactFormatter.format(value)
-        }
+          valueFormatter: (value: number) => compactFormatter.format(value),
+        },
       ]}
       series={[
         {
           data: incomeData,
           label: "Поступление",
-          color: "#22C55E"
+          color: "#22C55E",
         },
         {
           data: expenseData,
           label: "Расходы",
-          color: "#EF4444"
+          color: "#EF4444",
         },
         {
           data: profitData,
           label: "Маржа",
           area: true,
-          color: "#A3F1B7" // line color
-        }
+          color: "#2664EB", // line color
+        },
       ]}
       height={280}
       sx={{
         "& .MuiAreaElement-root": {
-          fill: "url(#profitGradient)"
+          fill: "url(#profitGradient)",
         },
         "& .MuiLineElement-root": {
-          strokeWidth: 1
-        }
+          strokeWidth: 1,
+        },
       }}
     >
       <defs>

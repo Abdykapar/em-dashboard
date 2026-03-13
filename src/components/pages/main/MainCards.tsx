@@ -1,12 +1,14 @@
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import { BaseText2, BigText } from "@/components/elements/Texts";
 import BankIcon from "@/components/icons/BankIcon";
+import EyeSlashIcon from "@/components/icons/EyeSlashIcon";
 import PeopleIcon from "@/components/icons/PeopleIcon";
 import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
+import TwotoneEye from "@/components/icons/TwotoneEye";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { AnalyticsBankCashInterface } from "@/services/analytics.service";
-import { Box, Stack } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import React, { ReactNode, useMemo } from "react";
 
 function MainCard({
@@ -16,7 +18,8 @@ function MainCard({
   date,
   extra,
   active,
-  handleClick
+  handleClick,
+  showEye = false,
 }: {
   title: string;
   mainText: string;
@@ -25,20 +28,41 @@ function MainCard({
   extra?: string;
   handleClick?: () => void;
   active: boolean;
+  showEye?: boolean;
 }) {
+  const [showHidden, setShowHidden] = React.useState(true);
   return (
     <CardLayout handleClick={handleClick} active={active}>
       <Stack spacing={2}>
-        <ContainerTitle base title={title} Icon={Icon} />
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <ContainerTitle base title={title} Icon={Icon} />
+          {showEye && (
+            <IconButton onClick={() => setShowHidden((prev) => !prev)}>
+              {showHidden ? (
+                <TwotoneEye />
+              ) : (
+                <EyeSlashIcon color="var(--mui-palette-red-main)" />
+              )}
+            </IconButton>
+          )}
+        </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <BigText color="var(--mui-palette-text4-main)">{mainText}</BigText>
+          <BigText color="var(--mui-palette-text4-main)">
+            {showHidden ? mainText : "--------"}
+          </BigText>
           {extra && (
             <Box
               sx={{
                 backgroundColor: "var(--mui-palette-grey-200)",
                 padding: "4px 8px",
                 color: "var(--mui-palette-warning-main)",
-                borderRadius: "8px"
+                borderRadius: "8px",
               }}
             >
               {extra}
@@ -55,12 +79,14 @@ export default function MainCards({
   activeCard,
   setActiveCard,
   bankCash,
-  employeeStats
+  employeeStats,
+  totalClients,
 }: {
   activeCard?: string;
   setActiveCard?: (card: string) => void;
   bankCash?: AnalyticsBankCashInterface | null;
   employeeStats?: { total_employees: number; sum_of_salaries: number } | null;
+  totalClients?: number;
 }) {
   const cards = useMemo(
     () => [
@@ -72,42 +98,42 @@ export default function MainCards({
         key: "bank",
         handleClick: () => {
           setActiveCard?.("bank");
-        }
+        },
+        showEye: true,
       },
       {
         title: "Касса",
         Icon: <WalletIcon />,
         mainText: `${bankCash?.data?.cash_total?.toLocaleString() ?? 0} сом`,
         date: "Обновлен: 14:45 10.02.2025",
-        extra: "+03%",
         key: "cash",
         handleClick: () => {
           setActiveCard?.("cash");
-        }
+        },
+        showEye: true,
       },
       {
         title: "Общие клиенты",
         Icon: <PeopleIcon />,
-        mainText: "367",
+        mainText: `${totalClients?.toLocaleString() ?? 0}`,
         date: "Обновлен: 14:45 10.02.2025",
-        extra: "+3",
-        key: "clients"
+        key: "clients",
       },
       {
         title: "Сотрудники",
         Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
         mainText: `${employeeStats?.sum_of_salaries?.toLocaleString() ?? 0} сом`,
         date: `Всего ${employeeStats?.total_employees?.toLocaleString() ?? 0} сотрудников`,
-        key: "sales"
-      }
+        key: "sales",
+      },
     ],
     [
       bankCash?.data?.bank_total,
       bankCash?.data?.cash_total,
       employeeStats?.sum_of_salaries,
       employeeStats?.total_employees,
-      setActiveCard
-    ]
+      setActiveCard,
+    ],
   );
 
   return (
@@ -115,7 +141,7 @@ export default function MainCards({
       sx={{
         display: "grid",
         gap: "1rem",
-        gridTemplateColumns: "repeat(4, 1fr)"
+        gridTemplateColumns: "repeat(4, 1fr)",
       }}
     >
       {cards.map((i) => (
@@ -125,9 +151,9 @@ export default function MainCards({
           mainText={i.mainText}
           Icon={i.Icon}
           date={i.date}
-          extra={i.extra}
           handleClick={i.handleClick}
           active={activeCard === i.key}
+          showEye={i.showEye}
         />
       ))}
     </Box>
