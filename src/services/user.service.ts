@@ -13,6 +13,10 @@ export interface UserInterface {
   phone: string;
   role: RoleInterface;
   status: string;
+  profile_picture: {
+    id: string;
+    file: string;
+  } | null;
 }
 
 export interface ClientInterface extends UserInterface {
@@ -32,16 +36,16 @@ export interface ClientInterface extends UserInterface {
 }
 
 export async function usersList(
-  params?: object
+  params?: object,
 ): Promise<RequestResponse<UserInterface>> {
   return apiFetch(`accounts/${params ? ObjectToQueryString(params) : ""}`);
 }
 
 export async function clientList(
-  params: object
+  params: object,
 ): Promise<RequestResponse<ClientInterface>> {
   return apiFetch(
-    `accounts/clients/${params ? ObjectToQueryString(params) : ""}`
+    `accounts/clients/${params ? ObjectToQueryString(params) : ""}`,
   );
 }
 

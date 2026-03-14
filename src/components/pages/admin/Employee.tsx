@@ -8,6 +8,7 @@ import * as yup from "yup";
 import UserForm from "./UserForm";
 import RoleForm from "./RoleForm";
 import EmailForm from "./EmailForm";
+import useHandleFiles from "@/hooks/useHandleFiles";
 
 const schema = yup.object().shape({
   first_name: yup.string().required("Обязательное поле"),
@@ -20,15 +21,21 @@ const schema = yup.object().shape({
   role: yup.string().required("Обязательное поле"),
 });
 
-export default function Employee({
-  data: user,
-  onClose,
-}: {
-  data?: any;
-  onClose?: () => void;
-}) {
-  console.log("user", user);
+export default function Employee({ data: user }: { data?: any }) {
+  const [image, setImage] = useState<File | null>(null);
+  const [lastImage, setLastImage] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const { uploadFile } = useHandleFiles();
+
+  const url = useMemo(() => {
+    if (lastImage) {
+      return URL.createObjectURL(lastImage);
+    } else if (user?.profile_picture?.file) {
+      return user.profile_picture.file;
+    }
+    return null;
+  }, [lastImage, user]);
+
   const initValues = useMemo(
     () =>
       user
@@ -46,48 +53,44 @@ export default function Employee({
             email: "",
             role: "",
           },
-    [user]
+    [user],
   );
 
   async function handleSubmit(
     data: any,
-    { resetForm }: { resetForm: () => void }
+    { resetForm }: { resetForm: () => void },
   ) {
-    if (user?.id) {
-      try {
-        setLoading(true);
+    try {
+      setLoading(true);
+      if (image) {
+        const res = await uploadFile(image);
+        data.profile_picture = res?.id;
+        user.profile_picture = res?.id;
+        setImage(null);
+      }
+      if (user?.id) {
         await updateUser(data, user.id);
         resetForm();
         enqueueSnackbar("Сотрудник успешно обновлен", {
           variant: "success",
           anchorOrigin: { vertical: "top", horizontal: "right" },
         });
-        onClose?.();
-      } catch {
-        enqueueSnackbar("Ошибка при обновлении", {
-          variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
-        });
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      try {
-        setLoading(true);
+      } else {
         await create(data);
         resetForm();
         enqueueSnackbar("Сотрудник успешно создан", {
           variant: "success",
           anchorOrigin: { vertical: "top", horizontal: "right" },
         });
-      } catch {
-        enqueueSnackbar("Ошибка при создание", {
-          variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
-        });
-      } finally {
-        setLoading(false);
       }
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Что то пошло не так", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setLoading(false);
     }
   }
   return (
@@ -107,7 +110,15 @@ export default function Employee({
         }}
       >
         <Stack spacing={2}>
-          <UserForm />
+          <UserForm
+            user={user}
+            url={url}
+            imageId={user?.profile_picture?.id || user?.profile_picture || null}
+            setImage={(img) => {
+              setLastImage(img);
+              setImage(img);
+            }}
+          />
           <RoleForm />
           <EmailForm loading={loading} />
         </Stack>

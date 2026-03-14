@@ -14,6 +14,10 @@ export interface LoginUser {
   role: RoleInterface;
   is_administrator: boolean;
   phone: string;
+  profile_picture: {
+    id: string;
+    file: string;
+  } | null;
 }
 
 export interface CreateUser {
