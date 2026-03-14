@@ -90,7 +90,7 @@ export default function BasicArea({ data }: { data: AnalyticsInterface }) {
         {
           data: incomeData,
           label: "Поступление",
-          color: "#22C55E",
+          color: "#2664EB",
         },
         {
           data: expenseData,
@@ -101,7 +101,7 @@ export default function BasicArea({ data }: { data: AnalyticsInterface }) {
           data: profitData,
           label: "Маржа",
           area: true,
-          color: "#2664EB", // line color
+          color: "#22C55E",
         },
       ]}
       height={280}

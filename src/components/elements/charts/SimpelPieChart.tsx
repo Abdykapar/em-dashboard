@@ -48,9 +48,9 @@ export default function SimpelPieChart({
   const router = useRouter();
   const series = useMemo(() => {
     return [
-      { label: "Прибыль", value: data?.income || 0, color: "#00C49F" },
+      { label: "Прибыль", value: data?.income || 0, color: "#2664EB" },
       { label: "Расходы", value: data?.expense || 0, color: "#EF4444" },
-      { label: "Маржа", value: data?.profit || 0, color: "#2664EB" },
+      { label: "Маржа", value: data?.profit || 0, color: "#00C49F" },
     ];
   }, [data]);
   return (

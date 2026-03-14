@@ -49,7 +49,7 @@ export default function SimpleBarChart({ data }: any) {
       ]}
       height={300}
       grid={{ vertical: true, horizontal: true }}
-      colors={["#22C55E", "#EF4444", "#2664EB"]}
+      colors={["#2664EB", "#EF4444", "#22C55E"]}
       hideLegend
       yAxis={[
         {
