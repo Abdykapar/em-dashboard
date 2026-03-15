@@ -10,6 +10,8 @@ import ObjectCreateModal from "./ObjectCreateModal";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import useModalHook from "@/hooks/useModalHook";
 import ApartmentCreateModal from "./ApartmentCreateModal";
+import SelectObjects from "@/components/elements/SelectObjects";
+import { BuildingInterface } from "@/services/building.service";
 
 export function ObjectsTabs() {
   const context = useContext(SinglePageContext);
@@ -50,19 +52,41 @@ export default function ObjectMenu() {
   const { setOpen: setOpenApartment, Modal: ApartmentModal } =
     useModalHook(ApartmentCreateModal);
 
+  const context = useContext(SinglePageContext);
+  const { value, setValue } = context ?? {};
+
+  const handleTab = useCallback(
+    (building: BuildingInterface | null) => {
+      setValue?.({
+        ...value,
+        tab: { name: building?.name, id: building?.id },
+        apartmentParams: {
+          building: building?.id,
+          search: "",
+          all: "",
+          reserved: "",
+          available: "",
+          sold: ""
+        }
+      });
+      value?.fetchApartments({ building: building?.id });
+    },
+    [setValue, value]
+  );
+
   return (
     <>
-      <Box
-        sx={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}
-      >
-        <Box sx={{ display: "flex", gap: "1rem" }}>
-          <IconButton onClick={() => setOpen(true)}>
-            <AddSquareIcon />
-          </IconButton>
-          <ObjectsTabs />
-        </Box>
+      <Box sx={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
+        {/* <Box sx={{ display: "flex", gap: "1rem" }}> */}
+        <IconButton onClick={() => setOpen(true)}>
+          <AddSquareIcon />
+        </IconButton>
+        {/* <ObjectsTabs /> */}
+        <SelectObjects handleSelect={handleTab} />
+        {/* </Box> */}
         <GreenButton
-          label="Добавить новую квартиру"
+          sx={{ width: "250px" }}
+          label="Добавить квартиру"
           onClick={() => setOpenApartment(true)}
         />
       </Box>

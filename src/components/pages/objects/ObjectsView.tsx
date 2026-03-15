@@ -1,8 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IconButton, Stack } from "@mui/material";
-import React, { useCallback, useState } from "react";
-import { ObjectsTabs } from "./ObjectMenu";
+import React, { useCallback, useContext, useState } from "react";
 import ObjectFilterCard from "./ObjectFilterCard";
 import ObjectListControl from "./ObjectListControl";
 import DotsIcon from "@/components/icons/DotsIcon";
@@ -13,6 +12,9 @@ import ObjectBookModal from "./ObjectBookModal";
 import ObjectsPage from "./ObjectsPage";
 import { soldApartment } from "@/services/apartment.service";
 import { enqueueSnackbar } from "notistack";
+import SinglePageContext from "@/utils/context/SinglePageContext";
+import { BuildingInterface } from "@/services/building.service";
+import SelectObjects from "@/components/elements/SelectObjects";
 
 function DotsButton(props: React.PropsWithChildren) {
   return (
@@ -68,10 +70,30 @@ const Actions = ({ data }: { data?: any }) => {
 };
 
 export default function ObjectsView() {
+  const context = useContext(SinglePageContext);
+  const { value, setValue } = context ?? {};
+  const handleTab = useCallback(
+    (building: BuildingInterface | null) => {
+      setValue?.({
+        ...value,
+        tab: { name: building?.name, id: building?.id },
+        apartmentParams: {
+          building: building?.id,
+          search: "",
+          all: "",
+          reserved: "",
+          available: "",
+          sold: ""
+        }
+      });
+      value?.fetchApartments({ building: building?.id });
+    },
+    [setValue, value]
+  );
   return (
     <ObjectsPage>
       <Stack spacing={2}>
-        <ObjectsTabs />
+        <SelectObjects handleSelect={handleTab} />
         <ObjectFilterCard />
         <ObjectListControl Actions={(params) => <Actions {...params} />} />
       </Stack>
