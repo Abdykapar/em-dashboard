@@ -48,7 +48,7 @@ export default function UserProfilePicture({
     } else {
       setImage(null);
     }
-  }, [setImage]);
+  }, [imageId, setImage]);
 
   const onDelete = useCallback(async () => {
     if (imageId) {
@@ -57,7 +57,7 @@ export default function UserProfilePicture({
       user.profile_picture = null;
     }
     setConfirmOpen(false);
-  }, [handleDeleteImage]);
+  }, [deleteFile, imageId, setImage, user]);
 
   return (
     <>

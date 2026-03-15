@@ -1,5 +1,5 @@
 import BaseTextAreaForm from "@/components/elements/forms/BaseTextAreaForm";
-import BaseText, { BaseTextSmall, BaseTitle } from "@/components/elements/Texts";
+import BaseText, { BaseTitle } from "@/components/elements/Texts";
 import UserAvatar from "@/components/elements/UserAvatar";
 import { deleteStaffRequest, updateStaffRequest } from "@/services/staff-request.service";
 import { APPLICATION_STATUSES } from "@/utils/contstants";
@@ -187,7 +187,7 @@ export default function ApplicationItem({
           </Box>
         ) : null}
 
-        <BaseTextSmall>{formatDate}</BaseTextSmall>
+        <BaseText>{formatDate}</BaseText>
 
         {[APPLICATION_STATUSES.PENDING, APPLICATION_STATUSES.REJECTED].includes(item.status) ? (
           <IconButton onClick={() => setConfirm(true)}>

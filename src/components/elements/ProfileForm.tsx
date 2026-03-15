@@ -6,32 +6,50 @@ import ContainerTitle from "./ContainerTitle";
 import UserEditIcon from "../icons/UserEditIcon";
 import InputForm from "./forms/InputForm";
 import PrimaryButton from "./buttons/Buttons";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import FormikForm from "./forms/FormikForm";
 import * as yup from "yup";
-import { updateMe } from "@/services/auth.service";
+import { getCurrentUser, updateMe } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import UserProfilePicture from "../pages/admin/UserProfilePicture";
 import useHandleFiles from "@/hooks/useHandleFiles";
-
-const schema = yup.object().shape({
-  first_name: yup.string().required("Обязательное поле"),
-  last_name: yup.string().required("Обязательное поле"),
-  phone: yup.string().required("Обязательное поле"),
-  email: yup
-    .string()
-    .email("Неверный формат почты")
-    .required("Обязательное поле"),
-  role: yup.string().required("Обязательное поле"),
-});
+import { useLocalStorage } from "usehooks-ts";
+import { setCurrentUser } from "@/store/slices/userSlice";
 
 export default function ProfileForm() {
   const currentUser = useAppSelector((state) => state.user.currentUser);
   const [isLoading, setIsLoading] = React.useState(false);
   const [image, setImage] = React.useState<File | null>(null);
   const [lastImage, setLastImage] = React.useState<File | null>(null);
+  const dispatch = useAppDispatch();
+  const [, setUser] = useLocalStorage<{
+    email: string;
+    first_name: string;
+    last_name: string;
+  }>("user", { email: "", first_name: "", last_name: "" });
+
+  const schema = useMemo(() => {
+    return yup.object().shape({
+      first_name: yup.string().required("Обязательное поле"),
+      last_name: yup.string().required("Обязательное поле"),
+      phone: yup.string().required("Обязательное поле"),
+      email: yup.string().email("Неверный формат почты").required("Обязательное поле"),
+      role: currentUser?.is_owner ? yup.string().nullable() : yup.string().required("Обязательное поле")
+    });
+  }, [currentUser?.is_owner]);
 
   const { uploadFile } = useHandleFiles();
+
+  const fetchUser = async () => {
+    try {
+      const user = await getCurrentUser();
+      setUser(user);
+      dispatch(setCurrentUser(user));
+      console.log(user);
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   const url = useMemo(() => {
     if (lastImage) {
@@ -42,15 +60,17 @@ export default function ProfileForm() {
     return null;
   }, [lastImage, currentUser]);
 
+  console.log("url", url);
+
   const initValues = useMemo(
     () => ({
       first_name: currentUser?.first_name || "",
       last_name: currentUser?.last_name || "",
       phone: currentUser?.phone || "",
       email: currentUser?.email || "",
-      role: currentUser?.role?.name || "",
+      role: currentUser?.role?.name || ""
     }),
-    [currentUser],
+    [currentUser]
   );
 
   const handleSubmit = async (data: any) => {
@@ -62,15 +82,16 @@ export default function ProfileForm() {
         setImage(null);
       }
       await updateMe(data);
+      fetchUser();
       enqueueSnackbar("Профиль успешно обновлен", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Ошибка при обновлении профиля", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } finally {
       setIsLoading(false);
@@ -87,31 +108,18 @@ export default function ProfileForm() {
             setLastImage(img);
           }}
           imageId={currentUser?.profile_picture?.id ?? null}
-          user={currentUser}
+          user={{ ...currentUser }}
         />
 
-        <FormikForm
-          schema={schema}
-          init={initValues}
-          handleSubmit={handleSubmit}
-        >
+        <FormikForm schema={schema} init={initValues} handleSubmit={handleSubmit}>
           <Stack spacing={2}>
             <InputForm label="Имя:" fullWidth name="first_name" />
             <InputForm label="Фамилия:" fullWidth name="last_name" />
             {/* <InputForm label='Должность:' fullWidth name='position' /> */}
             <InputForm label="Номер:" fullWidth name="phone" />
-            <InputForm
-              inputProps={{ disabled: true }}
-              label="Почта:"
-              fullWidth
-              name="email"
-            />
+            <InputForm inputProps={{ disabled: true }} label="Почта:" fullWidth name="email" />
             <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-              <PrimaryButton
-                disabled={isLoading}
-                type="submit"
-                label="Сохранить"
-              />
+              <PrimaryButton loading={isLoading} disabled={isLoading} type="submit" label="Сохранить" />
             </Box>
           </Stack>
         </FormikForm>
