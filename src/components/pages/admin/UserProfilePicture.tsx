@@ -22,16 +22,16 @@ export default function UserProfilePicture({
   url,
   setImage,
   imageId,
-  user,
+  removeProfilePicture
 }: {
   url: string | null;
   setImage: (image: File | null) => void;
   imageId: string | null;
-  user: any;
+  removeProfilePicture: () => void;
 }) {
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const { deleteFile } = useHandleFiles();
+  const { deleteFile, deleting } = useHandleFiles();
 
   const handlePickImage = () => {
     fileInputRef.current?.click();
@@ -54,10 +54,10 @@ export default function UserProfilePicture({
     if (imageId) {
       await deleteFile(imageId);
       setImage(null);
-      user.profile_picture = null;
+      removeProfilePicture();
     }
     setConfirmOpen(false);
-  }, [deleteFile, imageId, setImage, user]);
+  }, [deleteFile, imageId, removeProfilePicture, setImage]);
 
   return (
     <>
@@ -69,25 +69,21 @@ export default function UserProfilePicture({
             background: url ? `url(${url})` : "#AEADAD",
             backgroundSize: "cover",
             backgroundPosition: "center",
-            borderRadius: "8px",
+            borderRadius: "8px"
           }}
         ></Box>
         <Stack>
           <IconButton onClick={handlePickImage}>
             <GalleryEdit />
           </IconButton>
-          <VisuallyHiddenInput
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-          />
+          <VisuallyHiddenInput ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChange} />
           <IconButton onClick={handleDeleteImage}>
             <TrashIcon />
           </IconButton>
         </Stack>
       </Box>
       <ConfirmModal
+        isDeleting={deleting}
         open={confirmOpen}
         handleClose={() => setConfirmOpen(false)}
         handleConfirm={onDelete}

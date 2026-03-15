@@ -1,8 +1,9 @@
 import { createDocument, deleteDocument } from "@/services/document.service";
 import { enqueueSnackbar } from "notistack";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 export default function useHandleFiles() {
+  const [deleting, setDeleting] = useState(false);
   const uploadFile = useCallback(async (file: File) => {
     const maxSizeBytes = 5 * 1024 * 1024;
     if (file.size > maxSizeBytes) {
@@ -20,22 +21,26 @@ export default function useHandleFiles() {
 
   const deleteFile = useCallback(async (id: string) => {
     try {
+      setDeleting(true);
       await deleteDocument(id);
       enqueueSnackbar("Файл успешно удален", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Ошибка при удалении файла", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
+    } finally {
+      setDeleting(false);
     }
   }, []);
 
   return {
     uploadFile,
     deleteFile,
+    deleting
   };
 }

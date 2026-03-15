@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import CardLayout from "../layouts/CardLayout";
 import { Box, Stack } from "@mui/material";
 import ContainerTitle from "./ContainerTitle";
@@ -9,7 +9,7 @@ import PrimaryButton from "./buttons/Buttons";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import FormikForm from "./forms/FormikForm";
 import * as yup from "yup";
-import { getCurrentUser, updateMe } from "@/services/auth.service";
+import { getCurrentUser, LoginUser, updateMe } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import UserProfilePicture from "../pages/admin/UserProfilePicture";
 import useHandleFiles from "@/hooks/useHandleFiles";
@@ -22,11 +22,7 @@ export default function ProfileForm() {
   const [image, setImage] = React.useState<File | null>(null);
   const [lastImage, setLastImage] = React.useState<File | null>(null);
   const dispatch = useAppDispatch();
-  const [, setUser] = useLocalStorage<{
-    email: string;
-    first_name: string;
-    last_name: string;
-  }>("user", { email: "", first_name: "", last_name: "" });
+  const [, setUser] = useLocalStorage<LoginUser>("user", {} as LoginUser);
 
   const schema = useMemo(() => {
     return yup.object().shape({
@@ -59,8 +55,6 @@ export default function ProfileForm() {
     }
     return null;
   }, [lastImage, currentUser]);
-
-  console.log("url", url);
 
   const initValues = useMemo(
     () => ({
@@ -97,6 +91,14 @@ export default function ProfileForm() {
       setIsLoading(false);
     }
   };
+
+  const removeProfilePicture = useCallback(() => {
+    if (!currentUser) return;
+    dispatch(setCurrentUser({ ...currentUser, profile_picture: null } as any));
+    setUser({ ...currentUser, profile_picture: null });
+  }, [currentUser, dispatch, setUser]);
+
+
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -108,14 +110,13 @@ export default function ProfileForm() {
             setLastImage(img);
           }}
           imageId={currentUser?.profile_picture?.id ?? null}
-          user={{ ...currentUser }}
+          removeProfilePicture={removeProfilePicture}
         />
 
         <FormikForm schema={schema} init={initValues} handleSubmit={handleSubmit}>
           <Stack spacing={2}>
             <InputForm label="Имя:" fullWidth name="first_name" />
             <InputForm label="Фамилия:" fullWidth name="last_name" />
-            {/* <InputForm label='Должность:' fullWidth name='position' /> */}
             <InputForm label="Номер:" fullWidth name="phone" />
             <InputForm inputProps={{ disabled: true }} label="Почта:" fullWidth name="email" />
             <Box sx={{ display: "flex", justifyContent: "flex-end" }}>

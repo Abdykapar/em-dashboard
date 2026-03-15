@@ -25,7 +25,10 @@ export default function UserForm({
           url={url}
           setImage={setImage}
           imageId={imageId}
-          user={user}
+          removeProfilePicture={() => {
+            setImage(null);
+            user.profile_picture = null;
+          }}
         />
 
         <Stack spacing={2} sx={{ width: { xs: "100%", md: "60%" } }}>
