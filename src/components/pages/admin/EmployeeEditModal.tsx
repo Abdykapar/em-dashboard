@@ -14,7 +14,7 @@ export default function EmployeeEditModal({
 }) {
   return (
     <TransitionModal open={openModal} onClose={setOpenModal}>
-      <Employee data={data} onClose={setOpenModal} />
+      <Employee data={data} />
     </TransitionModal>
   );
 }
