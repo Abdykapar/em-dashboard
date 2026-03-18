@@ -21,7 +21,7 @@ const schema = yup.object().shape({
   name: yup.string().required("Обязательное поле"),
   description: yup.string().required("Обязательное поле"),
   price: yup.number().required("Обязательное поле"),
-  quantity: yup.string().required("Обязательное поле")
+  quantity: yup.number().required("Обязательное поле")
 });
 
 const VisuallyHiddenInput = styled("input")({
@@ -208,7 +208,7 @@ export default function ApplicationCreateModal({
               }}
             >
               <InputForm label="Цена:" name="price" inputProps={{ type: "number" }} />
-              <InputForm label="Количество:" name="quantity" />
+              <InputForm label="Количество:" name="quantity" inputProps={{ type: "number" }} />
             </Box>
 
             <Stack spacing={1}>
