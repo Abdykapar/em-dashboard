@@ -1,22 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseText from "@/components/elements/Texts";
-import SinglePageContext from '@/utils/context/SinglePageContext';
 import { FormatNumberWithSpaces } from '@/utils/helpers';
 import { Box, Stack } from '@mui/material';
-import React, { useContext } from 'react';
+import React from "react";
 
-export default function ObjectList({ Actions }: { Actions?: React.ComponentType<{ data?: any }> }) {
-  const context = useContext(SinglePageContext);
-  const { value } = context ?? {};
-
-  const { apartments = [] } = value ?? {};
-
+export default function ObjectList({
+  Actions,
+  data: apartments
+}: {
+  Actions?: React.ComponentType<{ data?: any }>;
+  data: any[];
+}) {
   return (
-    <table className='objects-list-table'>
+    <table className="objects-list-table">
       <tbody>
         {apartments?.map((a: any) => (
           <tr key={a.id}>
-            <td width='200px'>
+            <td width="200px">
               <Box
                 sx={{
                   gap: "1rem",
@@ -25,7 +25,7 @@ export default function ObjectList({ Actions }: { Actions?: React.ComponentType<
                 }}
               >
                 {a.photo && a.photo.file ? (
-                  <img alt='' width={56} height={56} src={a.photo?.file} />
+                  <img alt="" width={56} height={56} src={a.photo?.file} />
                 ) : (
                   <Box
                     sx={{

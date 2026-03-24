@@ -3,8 +3,7 @@ import React from 'react';
 import ArrowLeft from '../icons/ArrowLeft';
 import ArrowRight from '../icons/ArrowRight';
 import { BuildingInterface } from '@/services/building.service';
-import { WhiteButton } from './buttons/Buttons';
-import { useSourceList } from '@/hooks/service/useSourceList';
+import { WhiteButton } from "./buttons/Buttons";
 
 const modalStyle = {
   width: '100%',
@@ -43,8 +42,8 @@ function SelectContent<T>({
   return (
     <Box
       sx={{
-        position: 'absolute',
-        top: '100%',
+        position: "absolute",
+        top: "100%",
         left: 0,
         right: 0,
         mt: 1,
@@ -55,36 +54,36 @@ function SelectContent<T>({
         <Box
           sx={{
             ...modalStyle,
-            bgcolor: 'background.paper',
+            bgcolor: "background.paper",
             boxShadow: 24,
-            borderRadius: '8px',
-            outline: 'none'
+            borderRadius: "8px",
+            outline: "none"
           }}
         >
           <Stack>
             <WhiteButton
               label={allLabel}
               sx={{
-                width: '100%',
-                borderBottom: '0.5px solid var(--mui-palette-border-main)',
-                borderRadius: '0 !important',
-                borderTopLeftRadius: '8px !important',
-                borderTopRightRadius: '8px !important'
+                width: "100%",
+                borderBottom: "0.5px solid var(--mui-palette-border-main)",
+                borderRadius: "0 !important",
+                borderTopLeftRadius: "8px !important",
+                borderTopRightRadius: "8px !important"
               }}
               onClick={() => onSelect(null)}
             />
-            {options.length
+            {options?.length
               ? options.map((option, index) => (
                   <WhiteButton
                     label={getOptionLabel(option)}
                     key={getOptionId(option)}
                     sx={{
-                      width: '100%',
-                      borderBottom: '0.5px solid var(--mui-palette-border-main)',
-                      borderRadius: '0 !important',
+                      width: "100%",
+                      borderBottom: "0.5px solid var(--mui-palette-border-main)",
+                      borderRadius: "0 !important",
                       ...(index === options.length - 1 && {
-                        borderBottomLeftRadius: '8px !important',
-                        borderBottomRightRadius: '8px !important'
+                        borderBottomLeftRadius: "8px !important",
+                        borderBottomRightRadius: "8px !important"
                       })
                     }}
                     onClick={() => onSelect(option)}
@@ -165,13 +164,15 @@ function GenericSelect<T>({
 }
 
 export default function SelectObjects({
-  handleSelect
+  handleSelect,
+  options,
+  isLoading = false
 }: {
   handleSelect?: (building: BuildingInterface | null) => void;
+  options: BuildingInterface[];
+  isLoading?: boolean;
 }) {
   const [selected, setSelected] = React.useState<Selection>(null);
-  const { data, isLoading } = useSourceList();
-  const options = (data ?? []) as BuildingInterface[];
 
   const onSelect = (building: BuildingInterface | null) => {
     setSelected(building);

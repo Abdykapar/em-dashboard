@@ -29,13 +29,13 @@ export function ObjectsTabs() {
         ...value,
         tab,
         apartmentParams: {
-          building: tab.value,
+          data_source: tab.value,
           search: "",
           all: "",
           reserved: "",
           available: "",
-          sold: "",
-        },
+          sold: ""
+        }
       });
       value?.fetchApartments({ building: tab.value });
     },
@@ -61,7 +61,7 @@ export default function ObjectMenu() {
         ...value,
         tab: { name: building?.name, id: building?.id },
         apartmentParams: {
-          building: building?.id,
+          data_source: building?.id,
           search: "",
           all: "",
           reserved: "",
@@ -69,10 +69,12 @@ export default function ObjectMenu() {
           sold: ""
         }
       });
-      value?.fetchApartments({ building: building?.id });
+      value?.fetchApartments({ data_source: building?.id });
     },
     [setValue, value]
   );
+
+  console.log("value", value);
 
   return (
     <>
@@ -82,7 +84,11 @@ export default function ObjectMenu() {
           <AddSquareIcon />
         </IconButton>
         {/* <ObjectsTabs /> */}
-        <SelectObjects handleSelect={handleTab} />
+        <SelectObjects
+          options={value?.sourceOptions ?? []}
+          isLoading={value?.isSourceLoading}
+          handleSelect={handleTab}
+        />
         {/* </Box> */}
         <GreenButton
           sx={{ width: "250px" }}

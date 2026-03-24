@@ -70,6 +70,14 @@ const Actions = ({ data }: { data?: any }) => {
 };
 
 export default function ObjectsView() {
+  return (
+    <ObjectsPage>
+      <ObjectsViewContent />
+    </ObjectsPage>
+  );
+}
+
+function ObjectsViewContent() {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
   const handleTab = useCallback(
@@ -78,7 +86,7 @@ export default function ObjectsView() {
         ...value,
         tab: { name: building?.name, id: building?.id },
         apartmentParams: {
-          building: building?.id,
+          data_source: building?.id,
           search: "",
           all: "",
           reserved: "",
@@ -86,17 +94,20 @@ export default function ObjectsView() {
           sold: ""
         }
       });
-      value?.fetchApartments({ building: building?.id });
+      value?.fetchApartments({ data_source: building?.id });
     },
     [setValue, value]
   );
+
   return (
-    <ObjectsPage>
-      <Stack spacing={2}>
-        <SelectObjects handleSelect={handleTab} />
-        <ObjectFilterCard />
-        <ObjectListControl Actions={(params) => <Actions {...params} />} />
-      </Stack>
-    </ObjectsPage>
+    <Stack spacing={2}>
+      <SelectObjects
+        options={value?.sourceOptions}
+        isLoading={value?.isSourceLoading}
+        handleSelect={handleTab}
+      />
+      <ObjectFilterCard />
+      <ObjectListControl Actions={(params) => <Actions {...params} />} />
+    </Stack>
   );
 }
