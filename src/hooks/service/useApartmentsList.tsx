@@ -16,9 +16,13 @@ export function useApartmentsList(initialize: boolean = true) {
     room?: number;
     search?: string;
     status?: string;
+    data_source?: string;
   }) => {
     setIsLoading(true);
-    apartmentsList({ ...params, status: params?.status === 'all' ? '' : params?.status })
+    apartmentsList({
+      ...params,
+      status: params?.status === "all" ? "" : params?.status,
+    })
       .then((res: any) => {
         setData(res.results);
       })
