@@ -7,7 +7,7 @@ import PrimaryButton, {
 import { BaseTitle } from "@/components/elements/Texts";
 import Edit2Icon from "@/components/icons/Edit2Icon";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { Box, IconButton, Stack, styled } from "@mui/material";
+import { Box, Button, IconButton, Stack, styled } from "@mui/material";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ObjectList from "./ObjectsList";
 import { useSourceId } from "@/hooks/service/useSourceId";
@@ -16,6 +16,7 @@ import { useApartmentsList } from "@/hooks/service/useApartmentsList";
 import useHandleFiles from "@/hooks/useHandleFiles";
 import { dataSourceUpdate } from "@/services/building.service";
 import { enqueueSnackbar } from "notistack";
+import BuildingPlans from "./BuildingPlans";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -31,6 +32,7 @@ const VisuallyHiddenInput = styled("input")({
 
 export default function SingleBuilding() {
   const { data, fetch, setData } = useSourceId();
+  const [tab, setTab] = useState<"main" | "plan">("plan");
   const params = useParams<{ id: string }>();
   const [photo, setPhoto] = useState<File | null>(null);
   const { data: apartments, fetch: fetchApartments } = useApartmentsList(false);
@@ -80,7 +82,7 @@ export default function SingleBuilding() {
   );
 
   return (
-    <Stack>
+    <Stack spacing={2}>
       <Box
         sx={{
           display: "flex",
@@ -144,12 +146,28 @@ export default function SingleBuilding() {
         </Box>
 
         <Box sx={{ display: "flex", gap: "1rem" }}>
-          <PrimaryButton label="1c квартиры" />
-          <WhiteButton label="Планировки (фото)" />
+          <Button
+            loadingPosition="end"
+            className={tab === "main" ? "primary-btn" : "white-btn"}
+            onClick={() => setTab("main")}
+          >
+            1c квартиры
+          </Button>
+          <Button
+            onClick={() => setTab("plan")}
+            loadingPosition="end"
+            className={tab === "plan" ? "primary-btn" : "white-btn"}
+          >
+            Планировки (фото)
+          </Button>
         </Box>
       </Box>
 
-      <ObjectList data={apartments ?? []} />
+      {tab === "main" ? (
+        <ObjectList data={apartments ?? []} />
+      ) : (
+        <BuildingPlans />
+      )}
     </Stack>
   );
 }
