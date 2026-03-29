@@ -166,7 +166,7 @@ export default function SingleBuilding() {
       {tab === "main" ? (
         <ObjectList data={apartments ?? []} />
       ) : (
-        <BuildingPlans />
+        <BuildingPlans id={params.id} />
       )}
     </Stack>
   );

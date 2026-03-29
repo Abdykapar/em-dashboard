@@ -23,8 +23,17 @@ export interface ApartmentInterface {
   } | null;
 }
 
+export interface ApartmentOption {
+  apartment_layout: any;
+  block: string;
+  floor: number;
+  id: string;
+  number: string;
+  room: number;
+}
+
 export async function createApartment(
-  data: object
+  data: object,
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(`buildings/apartments/create/`, {
     method: "post",
@@ -35,7 +44,7 @@ export async function createApartment(
 
 export async function updateApartment(
   data: object,
-  id: string
+  id: string,
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(`buildings/apartments/${id}/update/`, {
     method: "PATCH",
@@ -46,32 +55,42 @@ export async function updateApartment(
 
 export async function reserveApartment(
   data: object,
-  id: string
+  id: string,
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(`buildings/apartments/${id}/reserve/`, {
     method: "PATCH",
     body: JSON.stringify(data),
-    auth: { token: undefined }
+    auth: { token: undefined },
   });
 }
 
-export async function soldApartment(id: string): Promise<RequestResponse<ApartmentInterface>> {
+export async function soldApartment(
+  id: string,
+): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(`buildings/apartments/${id}/mark-as-sold/`, {
     method: "PATCH",
-    auth: { token: undefined }
+    auth: { token: undefined },
   });
 }
 
 export async function apartmentsList(
-  params?: object
+  params?: object,
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(
-    `buildings/apartments/${params ? ObjectToQueryString(params) : ""}`
+    `buildings/apartments/${params ? ObjectToQueryString(params) : ""}`,
+  );
+}
+
+export async function apartmentOptions(
+  params?: object,
+): Promise<RequestResponse<ApartmentOption[]>> {
+  return apiFetch(
+    `buildings/apartment-layouts/apartment-options/${params ? ObjectToQueryString(params) : ""}`,
   );
 }
 
 export async function deleteApartment(
-  id: string
+  id: string,
 ): Promise<RequestResponse<ApartmentInterface>> {
   return apiFetch(`buildings/apartments/${id}/delete/`, {
     method: "delete",

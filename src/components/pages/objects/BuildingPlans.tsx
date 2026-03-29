@@ -10,7 +10,7 @@ import { Box, IconButton, Stack } from "@mui/material";
 import React, { useState } from "react";
 import BuildingPlanModal from "./BuildingPlanModal";
 
-export default function BuildingPlans() {
+export default function BuildingPlans({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Stack spacing={2}>
@@ -120,7 +120,14 @@ export default function BuildingPlans() {
         </Box>
       </Box>
 
-      <BuildingPlanModal openModal={open} setOpenModal={setOpen} data={null} />
+      {open ? (
+        <BuildingPlanModal
+          openModal={open}
+          setOpenModal={setOpen}
+          data={null}
+          id={id}
+        />
+      ) : null}
     </Stack>
   );
 }
