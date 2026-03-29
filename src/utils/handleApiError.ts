@@ -9,8 +9,13 @@ export default function handleApiError(error: any) {
   console.log('handleApiError', error, err);
   if (err) {
     enqueueSnackbar(err.message, {
-      variant: 'error',
-      anchorOrigin: { vertical: 'top', horizontal: 'right' }
+      variant: "error",
+      anchorOrigin: { vertical: "top", horizontal: "right" }
+    });
+  } else {
+    enqueueSnackbar("Что-то пошло не так", {
+      variant: "error",
+      anchorOrigin: { vertical: "top", horizontal: "right" }
     });
   }
 }

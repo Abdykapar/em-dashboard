@@ -78,7 +78,7 @@ export default function AccountingPage() {
     <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
       <MainLayout>
         <Stack spacing={2}>
-          <SelectObjects handleSelect={handleSelect} />
+          <SelectObjects handleSelect={handleSelect} options={[]} />
           <AccountingCards />
           <AccountingTabs
             selectedTab={selectedTab}

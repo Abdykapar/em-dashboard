@@ -24,7 +24,7 @@ export default function Analytics() {
 
   return (
     <Stack spacing={2}>
-      <SelectObjects handleSelect={handleSelect} />
+      <SelectObjects options={[]} handleSelect={handleSelect} />
       <MainCards
         employeeStats={employeeStats}
         bankCash={bankCash}

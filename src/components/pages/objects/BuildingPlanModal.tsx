@@ -1,6 +1,5 @@
-import PrimaryButton, {
-  BlackButton,
-} from "@/components/elements/buttons/Buttons";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import PrimaryButton, { BlackButton } from "@/components/elements/buttons/Buttons";
 import CheckboxForm from "@/components/elements/forms/CheckboxForm";
 import FormikForm from "@/components/elements/forms/FormikForm";
 import InputForm from "@/components/elements/forms/InputForm";
@@ -12,13 +11,26 @@ import FilterSearchIcon from "@/components/icons/FilterSearchIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { useApartmentOptions } from "@/hooks/service/useApartmentOptions";
-import { Box, IconButton, Stack } from "@mui/material";
-import React, { ReactElement, useEffect, useMemo } from "react";
+import useHandleFiles from "@/hooks/useHandleFiles";
+import { createApartmentOptions, updateApartmentOptions } from "@/services/apartment.service";
+import handleApiError from "@/utils/handleApiError";
+import { Box, IconButton, Stack, styled } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
+import React, { ReactElement, useCallback, useEffect, useMemo, useState } from "react";
 import * as yup from "yup";
 
-function ImageBox({ children }: { children: ReactElement }) {
+function ImageBox({
+  children,
+  onClose,
+  onClick
+}: {
+  children: ReactElement;
+  onClose?: () => void;
+  onClick?: () => void;
+}) {
   return (
     <Box
+      onClick={() => onClick?.()}
       sx={{
         height: "96px",
         width: "96px",
@@ -29,104 +41,213 @@ function ImageBox({ children }: { children: ReactElement }) {
         justifyContent: "center",
         borderRadius: "4px",
         padding: "4px",
-        position: "relative",
+        position: "relative"
       }}
     >
-      <IconButton
-        sx={{ position: "absolute", top: "2px", right: "2px", padding: 0 }}
-      >
-        <CloseRedIcon />
-      </IconButton>
+      {onClose ? (
+        <IconButton onClick={onClose} sx={{ position: "absolute", top: "2px", right: "2px", padding: 0 }}>
+          <CloseRedIcon />
+        </IconButton>
+      ) : null}
       {children}
     </Box>
   );
 }
 
-function Item({ item }: { item: any }) {
+function Item({ rooms }: { rooms: any[] }) {
+  const floorNumber = rooms?.[0].floor;
   return (
     <Stack spacing={1} sx={{ marginLeft: "-10px" }}>
-      <BaseText>{item?.floor} этаж</BaseText>
+      <BaseText>{floorNumber} этаж</BaseText>
       <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-        <CheckboxForm label="А-1" name="floors.a1" />
-        <CheckboxForm label="А-2" name="floors.a2" />
+        {rooms.map((r) => (
+          <CheckboxForm key={r.id} label={`${r.block}${r.number}`} name={r.id} />
+        ))}
       </Box>
     </Stack>
   );
 }
 
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1
+});
+
 const schema = yup.object().shape({
   name: yup.string().required("Обязательное поле"),
-  floors: yup.array(),
   room: yup.number(),
-  block: yup.string(),
+  block: yup.string()
 });
 
 export default function BuildingPlanModal({
   openModal,
-  setOpenModal,
+  onClose,
   data: current,
   id,
+  fetch: fetchList
 }: {
   openModal: boolean;
-  setOpenModal: (open: boolean) => void;
+  onClose: () => void;
   data: any;
   id: string;
+  fetch: () => void;
 }) {
-  const initData = {};
+  const initData = useMemo(() => {
+    if (current) {
+      const ids: Record<string, boolean> = {};
+      current.apartments?.forEach((ap: any) => {
+        ids[ap.id] = true;
+      });
+      return {
+        name: current?.name,
+        ...ids
+      };
+    }
+    return {};
+  }, [current]);
   const { data, fetch } = useApartmentOptions(false);
+  const { uploadFile } = useHandleFiles();
+  const [images, setImages] = useState<File[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch({ data_source: id });
   }, []);
 
   const options = useMemo(() => {
-    return data?.reduce((acc: Record<string | number, any>, item) => {
-      return Array.isArray(acc[item.floor])
-        ? acc[item.floor].push(item)
-        : (acc[item.floor] = [item]);
+    return data?.reduce((acc: Record<string, any>, item) => {
+      const key = `key__${item.floor}`;
+
+      if (Array.isArray(acc[key])) {
+        acc[key].push(item);
+      } else {
+        acc[key] = [item];
+      }
+      return acc;
     }, {});
   }, [data]);
 
-  console.log("options", options);
+  const roomOptions = useMemo(() => {
+    const floors: any[] = [];
+    data?.forEach((d) => {
+      if (!floors.includes(d.room)) {
+        floors.push(d.room);
+      }
+    });
+    return floors.map((f) => ({ label: f, value: f })).sort((a: any, b: any) => a.label - b.label);
+  }, [data]);
+
+  const blockOptions = useMemo(() => {
+    const blocks: any[] = [];
+    data?.forEach((d) => {
+      if (!blocks.includes(d.block)) {
+        blocks.push(d.block);
+      }
+    });
+    return blocks.map((f) => ({ label: f, value: f })).sort((a: any, b: any) => a.label - b.label);
+  }, [data]);
+
+  const handleSubmit = useCallback(
+    async (values: any) => {
+      try {
+        setIsLoading(true);
+        const fileIds = [];
+        for await (const image of images) {
+          const file = await uploadFile(image);
+          fileIds.push(file?.id);
+        }
+        const ids = data?.filter((d) => Object.keys(values).includes(d.id)).map((i) => i.id);
+        const body = {
+          name: values.name,
+          apartment_ids: ids,
+          data_source: id,
+          images: fileIds
+        };
+
+        if (current && current.id) {
+          await updateApartmentOptions(body, current.id);
+        } else await createApartmentOptions(body);
+        enqueueSnackbar("Операция успешно выполнено", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
+        });
+        fetchList();
+        onClose();
+      } catch (err) {
+        handleApiError(err);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [current, data, fetchList, id, images, onClose, uploadFile]
+  );
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files ?? [];
+    if (files) {
+      const fs = Array.from(files);
+      const all = [...images, ...fs];
+      if (all.length > 5 || current?.images?.length + all.length > 5) {
+        enqueueSnackbar("Вы можете загрузить не более 5 файлов", {
+          variant: "warning",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
+        });
+        return;
+      }
+      setImages(all);
+    }
+  };
+
+  const handleClose = (index: number) => {
+    setImages(images.filter((i, ind) => index !== ind));
+  };
 
   return (
-    <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
-      <FormikForm
-        schema={schema}
-        init={initData}
-        handleSubmit={(...props) => {
-          console.log("props", ...props);
-          // handleSubmit(...props);
-        }}
-      >
-        <Stack
-          spacing={2}
-          sx={{ width: "90vw", height: "90vh", padding: "24px" }}
-        >
+    <TransitionModal open={openModal} onClose={onClose}>
+      <FormikForm schema={schema} init={initData} handleSubmit={handleSubmit}>
+        <Stack spacing={2} sx={{ width: "90vw", height: "90vh", padding: "24px" }}>
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "flex-start" }}>
             <Box sx={{ width: "400px" }}>
-              <InputForm
-                name="name"
-                fullWidth
-                label="Наименование"
-                placeholder="Напишите..."
-              />
+              <InputForm name="name" fullWidth label="Наименование" placeholder="Напишите..." />
             </Box>
-
-            <Box sx={{ display: "flex", gap: "1rem" }}>
-              <ImageBox>
-                <PlusIcon />
+            <Box
+              sx={{
+                display: "flex",
+                gap: "1rem",
+                width: "70vw",
+                overflowX: "auto",
+                overflowY: "hidden",
+                flexWrap: "nowrap",
+                "& > *": { flexShrink: 0 }
+              }}
+            >
+              <ImageBox onClick={() => fileInputRef.current?.click()}>
+                <>
+                  <PlusIcon />
+                  <VisuallyHiddenInput
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageChange}
+                  />
+                </>
               </ImageBox>
 
-              <ImageBox>
-                <img
-                  src={
-                    "https://img.freepik.com/free-photo/woman-beach-with-her-baby-enjoying-sunset_52683-144131.jpg?size=626&ext=jpg"
-                  }
-                  style={{ objectFit: "contain" }}
-                  width={"100%"}
-                />
-              </ImageBox>
+              {images.map((image, index) => (
+                <ImageBox key={index} onClose={() => handleClose(index)}>
+                  <img src={URL.createObjectURL(image)} style={{ objectFit: "contain" }} width={"100%"} />
+                </ImageBox>
+              ))}
             </Box>
           </Box>
 
@@ -137,25 +258,9 @@ export default function BuildingPlanModal({
             </Box>
 
             <Box sx={{ display: "flex", gap: "1rem", alignItems: "flex-end" }}>
-              <SelectForm
-                width="220px"
-                label="Комнат"
-                name="room"
-                options={[]}
-              />
-              <SelectForm
-                width="220px"
-                label="Блок"
-                name="block"
-                options={[]}
-              />
-              <InputForm
-                placeholder="42"
-                fullWidth
-                Icon={SearchIcon}
-                name="search"
-                handleChange={() => {}}
-              />
+              <SelectForm width="220px" label="Комнат" name="room" options={roomOptions} />
+              <SelectForm width="220px" label="Блок" name="block" options={blockOptions} />
+              <InputForm placeholder="42" fullWidth Icon={SearchIcon} name="search" handleChange={() => {}} />
             </Box>
 
             <Box
@@ -164,24 +269,24 @@ export default function BuildingPlanModal({
                 borderRadius: "8px",
                 backgroundColor: "var(--mui-palette-background-default)",
                 height: "calc(100vh - 480px)",
-                overflow: "auto",
+                overflow: "auto"
               }}
             >
               <Stack spacing={3}>
                 <BigText>Выберите этажи</BigText>
 
                 <Stack spacing={2}>
-                  {/* {Object.entries(options)?.map((key, values) => (
-                    <Item key={key} floor={key} rooms={values} />
-                  ))} */}
+                  {Object.entries(options ?? {})?.map(([, values]) => (
+                    <Item key={values?.[0].floorNumber} rooms={values} />
+                  ))}
                 </Stack>
               </Stack>
             </Box>
           </Stack>
 
           <Box sx={{ display: "flex", gap: "1rem" }}>
-            <PrimaryButton type="submit" label="Сохранить" />
-            <BlackButton onClick={() => setOpenModal(false)} label="Отмена" />
+            <PrimaryButton loading={isLoading} type="submit" label="Сохранить" />
+            <BlackButton onClick={onClose} label="Отмена" />
           </Box>
         </Stack>
       </FormikForm>

@@ -16,7 +16,7 @@ export default function BuildingPage() {
           display: "flex",
           flexWrap: "wrap",
           columnGap: "1rem",
-          rowGap: "24px",
+          rowGap: "24px"
         }}
       >
         {data?.map((building) => (
@@ -34,14 +34,16 @@ export default function BuildingPage() {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                background: "#D9D9D9",
+                background: "#D9D9D9"
               }}
             >
-              <img src={"/images/pic.png"} alt="" />
+              {building?.photo?.file ? (
+                <img src={building.photo.file} alt="" width={208} style={{ objectFit: "contain" }} />
+              ) : (
+                <img src={"/images/pic.png"} alt="" />
+              )}
             </Box>
-            <BaseTitle sxStyle={{ fontSize: "18px" }}>
-              {building?.name}
-            </BaseTitle>
+            <BaseTitle sxStyle={{ fontSize: "18px" }}>{building?.name}</BaseTitle>
           </Stack>
         ))}
       </Box>

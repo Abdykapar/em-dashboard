@@ -96,18 +96,18 @@ export default function ClientListForm() {
       <Stack spacing={4}>
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '1rem'
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "1rem"
           }}
         >
           {/* <Box sx={{ display: 'flex', gap: '1rem' }}> */}
           {/* <PrimaryButton label="Все" /> */}
-          <SelectObjects handleSelect={handleSelectObject} />
+          <SelectObjects options={[]} handleSelect={handleSelectObject} />
           {/* </Box> */}
 
-          <BaseInputForm handleChange={handleSearch} placeholder='Кого ищите?' Icon={SearchIcon} />
+          <BaseInputForm handleChange={handleSearch} placeholder="Кого ищите?" Icon={SearchIcon} />
         </Box>
 
         <DefaultTable

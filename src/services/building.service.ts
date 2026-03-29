@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RequestResponse } from "@/types";
 import { apiFetch } from "./http";
 import { ObjectToQueryString } from "@/utils/helpers";
@@ -19,43 +20,30 @@ export interface BuildingInterface {
   floor_count: number;
 }
 
-export async function dataSource(
-  params: object,
-): Promise<RequestResponse<SourceInterface>> {
-  return apiFetch(
-    `accounts/data-source/${params ? ObjectToQueryString(params) : ""}`,
-  );
+export async function dataSource(params: object): Promise<RequestResponse<SourceInterface>> {
+  return apiFetch(`accounts/data-source/${params ? ObjectToQueryString(params) : ""}`);
 }
 
 export async function dataSourceId(id: string): Promise<SourceInterface> {
   return apiFetch(`accounts/data-source/${id}/`);
 }
 
-export async function dataSourceUpdate(
-  body: any,
-  id: string,
-): Promise<SourceInterface> {
+export async function dataSourceUpdate(body: any, id: string): Promise<SourceInterface> {
   return apiFetch(`accounts/data-source/${id}/update/`, {
     method: "put",
     body: JSON.stringify(body),
-    auth: { token: undefined },
+    auth: { token: undefined }
   });
 }
 
-export async function createBuilding(
-  data: object,
-): Promise<RequestResponse<BuildingInterface>> {
+export async function createBuilding(data: object): Promise<RequestResponse<BuildingInterface>> {
   return apiFetch(`buildings/buildings/create/`, {
     method: "post",
     body: JSON.stringify(data),
-    auth: { token: undefined },
+    auth: { token: undefined }
   });
 }
 
-export async function buildingsList(
-  params?: object,
-): Promise<RequestResponse<BuildingInterface>> {
-  return apiFetch(
-    `buildings/buildings/${params ? ObjectToQueryString(params) : ""}`,
-  );
+export async function buildingsList(params?: object): Promise<RequestResponse<BuildingInterface>> {
+  return apiFetch(`buildings/buildings/${params ? ObjectToQueryString(params) : ""}`);
 }

@@ -1,9 +1,6 @@
 "use client";
 
 import BackButton from "@/components/elements/buttons/BackButton";
-import PrimaryButton, {
-  WhiteButton,
-} from "@/components/elements/buttons/Buttons";
 import { BaseTitle } from "@/components/elements/Texts";
 import Edit2Icon from "@/components/icons/Edit2Icon";
 import TrashIcon from "@/components/icons/TrashIcon";
@@ -32,7 +29,7 @@ const VisuallyHiddenInput = styled("input")({
 
 export default function SingleBuilding() {
   const { data, fetch, setData } = useSourceId();
-  const [tab, setTab] = useState<"main" | "plan">("plan");
+  const [tab, setTab] = useState<"main" | "plan">("main");
   const params = useParams<{ id: string }>();
   const [photo, setPhoto] = useState<File | null>(null);
   const { data: apartments, fetch: fetchApartments } = useApartmentsList(false);
