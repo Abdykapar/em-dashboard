@@ -27,6 +27,7 @@ export default function useHandleFiles() {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" }
       });
+      return true;
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Ошибка при удалении файла", {

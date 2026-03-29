@@ -22,11 +22,13 @@ import * as yup from "yup";
 function ImageBox({
   children,
   onClose,
-  onClick
+  onClick,
+  deleting
 }: {
   children: ReactElement;
   onClose?: () => void;
   onClick?: () => void;
+  deleting?: boolean;
 }) {
   return (
     <Box
@@ -45,7 +47,11 @@ function ImageBox({
       }}
     >
       {onClose ? (
-        <IconButton onClick={onClose} sx={{ position: "absolute", top: "2px", right: "2px", padding: 0 }}>
+        <IconButton
+          loading={deleting}
+          onClick={onClose}
+          sx={{ position: "absolute", top: "2px", right: "2px", padding: 0 }}
+        >
           <CloseRedIcon />
         </IconButton>
       ) : null}
@@ -113,7 +119,7 @@ export default function BuildingPlanModal({
     return {};
   }, [current]);
   const { data, fetch } = useApartmentOptions(false);
-  const { uploadFile } = useHandleFiles();
+  const { uploadFile, deleteFile, deleting } = useHandleFiles();
   const [images, setImages] = useState<File[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -211,6 +217,13 @@ export default function BuildingPlanModal({
     setImages(images.filter((i, ind) => index !== ind));
   };
 
+  const handleDeleteImage = async (id: string) => {
+    const v = await deleteFile(id);
+    if (v) {
+      current.images = current.images.filter((i: any) => i.id !== id);
+    }
+  };
+
   return (
     <TransitionModal open={openModal} onClose={onClose}>
       <FormikForm schema={schema} init={initData} handleSubmit={handleSubmit}>
@@ -243,6 +256,11 @@ export default function BuildingPlanModal({
                 </>
               </ImageBox>
 
+              {current?.images.map((image: any) => (
+                <ImageBox deleting={deleting} key={image.id} onClose={() => handleDeleteImage(image.id)}>
+                  <img src={image.file} style={{ objectFit: "contain" }} width={"100%"} />
+                </ImageBox>
+              ))}
               {images.map((image, index) => (
                 <ImageBox key={index} onClose={() => handleClose(index)}>
                   <img src={URL.createObjectURL(image)} style={{ objectFit: "contain" }} width={"100%"} />
