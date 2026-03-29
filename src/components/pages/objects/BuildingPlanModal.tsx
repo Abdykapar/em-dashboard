@@ -294,9 +294,11 @@ export default function BuildingPlanModal({
                 <BigText>Выберите этажи</BigText>
 
                 <Stack spacing={2}>
-                  {Object.entries(options ?? {})?.map(([, values]) => (
-                    <Item key={values?.[0].floorNumber} rooms={values} />
-                  ))}
+                  {Object.entries(options ?? {})
+                    ?.sort((a: any, b: any) => a?.key?.localeCompare(b.key))
+                    .map(([key, values]) => (
+                      <Item key={key} rooms={values} />
+                    ))}
                 </Stack>
               </Stack>
             </Box>

@@ -4,6 +4,7 @@ import ArrowLeft from '../icons/ArrowLeft';
 import ArrowRight from '../icons/ArrowRight';
 import { BuildingInterface } from '@/services/building.service';
 import { WhiteButton } from "./buttons/Buttons";
+import BaseText from "./Texts";
 
 const modalStyle = {
   width: '100%',
@@ -12,29 +13,42 @@ const modalStyle = {
 
 type Selection = BuildingInterface | null;
 
-type SelectContentProps<T> = {
+type SelectContentProps = {
   open: boolean;
   onClose: () => void;
-  options: T[];
+  options: BuildingInterface[];
   selectedId: string | null;
-  onSelect: (option: T | null) => void;
+  onSelect: (option: BuildingInterface | null) => void;
   isLoading: boolean;
-  getOptionId: (option: T) => string;
-  getOptionLabel: (option: T) => string;
+  getOptionId: (option: BuildingInterface) => string;
+  getOptionLabel: (option: BuildingInterface) => string;
   allLabel?: string;
   emptyLabel?: string;
   loadingLabel?: string;
 };
 
-function SelectContent<T>({
-  open,
-  onClose,
-  options,
-  onSelect,
-  getOptionId,
-  getOptionLabel,
-  allLabel = 'Все'
-}: SelectContentProps<T>) {
+function Building({ option, onClick }: { option: BuildingInterface; onClick: () => void }) {
+  return (
+    <Stack spacing={1} onClick={onClick} sx={{ cursor: "pointer" }}>
+      <Box
+        sx={{
+          display: "flex",
+          width: "124px",
+          height: "124px",
+          borderRadius: "8px",
+          backgroundColor: "var(--mui-palette-background-default)"
+        }}
+      >
+        {option?.photo?.file ? (
+          <img src={option.photo.file} width={124} height={124} style={{ objectFit: "contain" }} />
+        ) : null}
+      </Box>
+      <BaseText>{option.name}</BaseText>
+    </Stack>
+  );
+}
+
+function SelectContent({ open, onClose, options, onSelect, allLabel = "Все" }: SelectContentProps) {
   if (!open) {
     return null;
   }
@@ -65,31 +79,19 @@ function SelectContent<T>({
               label={allLabel}
               sx={{
                 width: "100%",
-                borderBottom: "0.5px solid var(--mui-palette-border-main)",
                 borderRadius: "0 !important",
                 borderTopLeftRadius: "8px !important",
                 borderTopRightRadius: "8px !important"
               }}
               onClick={() => onSelect(null)}
             />
-            {options?.length
-              ? options.map((option, index) => (
-                  <WhiteButton
-                    label={getOptionLabel(option)}
-                    key={getOptionId(option)}
-                    sx={{
-                      width: "100%",
-                      borderBottom: "0.5px solid var(--mui-palette-border-main)",
-                      borderRadius: "0 !important",
-                      ...(index === options.length - 1 && {
-                        borderBottomLeftRadius: "8px !important",
-                        borderBottomRightRadius: "8px !important"
-                      })
-                    }}
-                    onClick={() => onSelect(option)}
-                  />
-                ))
-              : null}
+            <Box sx={{ display: "flex", gap: "1rem", padding: "0 1rem 1rem", flexWrap: "wrap" }}>
+              {options?.length
+                ? options.map((option, index) => (
+                    <Building onClick={() => onSelect(option)} option={option} key={index} />
+                  ))
+                : null}
+            </Box>
           </Stack>
         </Box>
       </ClickAwayListener>
@@ -97,13 +99,13 @@ function SelectContent<T>({
   );
 }
 
-type GenericSelectProps<T> = {
-  options: T[];
-  selected: T | null;
-  onSelect: (option: T | null) => void;
+type GenericSelectProps = {
+  options: BuildingInterface[];
+  selected: BuildingInterface | null;
+  onSelect: (option: BuildingInterface | null) => void;
   isLoading: boolean;
-  getOptionId: (option: T) => string;
-  getOptionLabel: (option: T) => string;
+  getOptionId: (option: BuildingInterface) => string;
+  getOptionLabel: (option: BuildingInterface) => string;
   allLabel?: string;
   emptyLabel?: string;
   loadingLabel?: string;
@@ -112,34 +114,34 @@ type GenericSelectProps<T> = {
   buttonClassName?: string;
 };
 
-function GenericSelect<T>({
+function GenericSelect({
   options,
   selected,
   onSelect,
   isLoading,
   getOptionId,
   getOptionLabel,
-  allLabel = 'Все',
+  allLabel = "Все",
   emptyLabel,
   loadingLabel,
   startAdornment,
   endAdornment,
-  buttonClassName = 'white-btn'
-}: GenericSelectProps<T>) {
+  buttonClassName = "white-btn"
+}: GenericSelectProps) {
   const [openModal, setOpenModal] = React.useState(false);
   const selectedId = selected ? getOptionId(selected) : null;
 
-  const handleSelect = (option: T | null) => {
+  const handleSelect = (option: BuildingInterface | null) => {
     onSelect(option);
     setOpenModal(false);
   };
 
   return (
-    <Box sx={{ display: 'flex', position: 'relative', width: '100%' }}>
+    <Box sx={{ display: "flex", position: "relative", width: "100%" }}>
       <Button
         onClick={() => setOpenModal(true)}
         className={buttonClassName}
-        sx={{ width: '100%', justifyContent: 'space-between' }}
+        sx={{ width: "100%", justifyContent: "space-between" }}
       >
         {startAdornment}
         {selected ? getOptionLabel(selected) : allLabel}

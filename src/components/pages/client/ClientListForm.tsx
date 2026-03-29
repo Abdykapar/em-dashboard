@@ -12,6 +12,8 @@ import DefaultTable from "@/components/elements/table/DefaultTable";
 import debounce from "lodash.debounce";
 import PaymentStatus from "@/components/elements/PaymentStatus";
 import SelectObjects from '@/components/elements/SelectObjects';
+import { useSourceList } from "@/hooks/service/useSourceList";
+import { BuildingInterface } from "@/services/building.service";
 
 const columns = [
   { key: 'manager', title: 'Менеджер' },
@@ -25,6 +27,8 @@ export default function ClientListForm() {
   const router = useRouter();
   const { data, count, fetch, currentPage, isLoading } = useClientsList();
   const [search, setSearch] = useState('');
+  const { data: sources } = useSourceList();
+  const options = (sources ?? []) as BuildingInterface[];
 
   const rows = useMemo(() => {
     return data.map((item) => ({
@@ -104,7 +108,7 @@ export default function ClientListForm() {
         >
           {/* <Box sx={{ display: 'flex', gap: '1rem' }}> */}
           {/* <PrimaryButton label="Все" /> */}
-          <SelectObjects options={[]} handleSelect={handleSelectObject} />
+          <SelectObjects options={options} handleSelect={handleSelectObject} />
           {/* </Box> */}
 
           <BaseInputForm handleChange={handleSearch} placeholder="Кого ищите?" Icon={SearchIcon} />

@@ -24,7 +24,7 @@ import useSearchHook from '@/hooks/useSearchHook';
 function ContentHeader({ count }: { count?: number }) {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
-  const fetchSearchFunc = (params: any) => value?.fetch({ data_source: value?.tab?.value, ...params });
+  const fetchSearchFunc = (params: any) => value?.fetch({ data_source: value?.data_source, ...params });
   const { debouncedRef } = useSearchHook(fetchSearchFunc);
 
   const handleSearch = useCallback(
@@ -113,7 +113,7 @@ export default function UsersContent({
     (sort: any) => {
       if (sort)
         fetch({
-          data_source: value?.tab?.value,
+          data_source: value?.data_source,
           search: value?.search,
           status: value?.status?.value,
           sort
@@ -149,7 +149,7 @@ export default function UsersContent({
     }
     isFetchingRef.current = true;
     fetch({
-      data_source: value?.tab?.value,
+      data_source: value?.data_source,
       search: value?.search,
       status: value?.status?.value,
       sort: value?.sort,
@@ -160,10 +160,10 @@ export default function UsersContent({
     data.length,
     fetch,
     isLoading,
+    value?.data_source,
     value?.search,
     value?.sort,
-    value?.status?.value,
-    value?.tab?.value
+    value?.status?.value
   ]);
 
   const tableLoadingType = isLoading ? "progress" : "none";

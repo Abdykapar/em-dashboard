@@ -1,7 +1,7 @@
 import React from "react";
 import TransitionModal from "./TransitionModal";
 import { Box, IconButton } from "@mui/material";
-import CloseSquare from "../icons/CloseSquare";
+import { X } from "lucide-react";
 
 export default function ViewImage({
   link,
@@ -31,9 +31,22 @@ export default function ViewImage({
         p: 0
       }}
     >
-      <IconButton sx={{ position: "absolute", top: "10px", right: "10px" }} onClick={onClose}>
-        <CloseSquare color="var(--mui-palette-grey-300)" />
-      </IconButton>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          width: "100%",
+          height: "100px",
+          backgroundColor: "rgba(0, 0, 0, .5)",
+          position: "absolute",
+          alignItems: "center",
+          paddingRight: "10px"
+        }}
+      >
+        <IconButton sx={{ width: "40px", height: "40px" }} onClick={onClose}>
+          <X color="#fff" />
+        </IconButton>
+      </Box>
       <Box
         sx={{
           backgroundImage: `url(${link})`,

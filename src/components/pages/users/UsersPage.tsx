@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Stack } from "@mui/material";
-import React, { useMemo, useState } from 'react';
+import React, { useState } from "react";
 import UsersHeader from "./UsersHeader";
 import UsersContent from "./UsersContent";
 import { useClientsList } from "@/hooks/service/useClientsList";
@@ -8,6 +8,7 @@ import { useSourceList } from "@/hooks/service/useSourceList";
 import RowVerticalIcon from "@/components/icons/RowVerticalIcon";
 import LinearSettingsIcon from "@/components/icons/LinearSettingsIcon";
 import SinglePageContext from '@/utils/context/SinglePageContext';
+import { BuildingInterface } from "@/services/building.service";
 
 const all = { name: "Все", value: "all" };
 
@@ -23,15 +24,15 @@ export default function UsersPage() {
     tab: all,
     view: menus[0],
     search: "",
+    data_source: "all"
   });
-  const sourcesTabs = useMemo(() => {
-    return [all, ...sources.map((s) => ({ name: s.name, value: s.id }))];
-  }, [sources]);
+
+    const options = (sources ?? []) as BuildingInterface[];
 
   return (
     <SinglePageContext.Provider value={{ value: { ...value, fetch }, setValue }}>
       <Stack spacing={3}>
-        <UsersHeader tabs={sourcesTabs} menus={menus} />
+        <UsersHeader sources={options} menus={menus} />
         <UsersContent
           fetch={fetch}
           data={data}

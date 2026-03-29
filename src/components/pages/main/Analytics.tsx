@@ -7,6 +7,8 @@ import AnalyticsBottomCards from "../analytics/AnalyticsBottomCards";
 import useAnalyticsHook from "@/hooks/useAnalyticsHook";
 import { useApartmentSales } from "@/hooks/service/useApartmentSales";
 import { useClientsList } from "@/hooks/service/useClientsList";
+import { useSourceList } from "@/hooks/service/useSourceList";
+import { BuildingInterface } from "@/services/building.service";
 
 export default function Analytics() {
   const {
@@ -21,10 +23,12 @@ export default function Analytics() {
 
   const { data: apartmentSalesData } = useApartmentSales(true);
   const { count } = useClientsList();
+  const { data: sources } = useSourceList();
+  const options = (sources ?? []) as BuildingInterface[];
 
   return (
     <Stack spacing={2}>
-      <SelectObjects options={[]} handleSelect={handleSelect} />
+      <SelectObjects options={options} handleSelect={handleSelect} />
       <MainCards
         employeeStats={employeeStats}
         bankCash={bankCash}

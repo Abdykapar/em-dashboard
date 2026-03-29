@@ -18,6 +18,10 @@ export interface BuildingInterface {
   name: string;
   data_source: string;
   floor_count: number;
+  photo: {
+    file: string;
+    id: string;
+  };
 }
 
 export async function dataSource(params: object): Promise<RequestResponse<SourceInterface>> {

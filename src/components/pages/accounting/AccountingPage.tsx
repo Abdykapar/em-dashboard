@@ -10,6 +10,8 @@ import { Tab } from '@/components/elements/Tabs';
 import { statusTabs } from '@/utils/contstants';
 import { useClientsList } from '@/hooks/service/useClientsList';
 import SelectObjects from '@/components/elements/SelectObjects';
+import { useSourceList } from "@/hooks/service/useSourceList";
+import { BuildingInterface } from "@/services/building.service";
 
 export default function AccountingPage() {
   const [selectedTab, setSelectedTab] = useState<Tab>(statusTabs[0]);
@@ -17,6 +19,8 @@ export default function AccountingPage() {
   const [search, setSearch] = useState('');
   const [dataSource, setDataSource] = useState('');
   const isFetchingRef = useRef(false);
+  const { data: sources } = useSourceList();
+  const options = (sources ?? []) as BuildingInterface[];
 
   useEffect(() => {
     fetch();
@@ -78,7 +82,7 @@ export default function AccountingPage() {
     <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
       <MainLayout>
         <Stack spacing={2}>
-          <SelectObjects handleSelect={handleSelect} options={[]} />
+          <SelectObjects handleSelect={handleSelect} options={options} />
           <AccountingCards />
           <AccountingTabs
             selectedTab={selectedTab}
