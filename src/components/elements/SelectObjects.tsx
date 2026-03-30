@@ -3,7 +3,6 @@ import React from "react";
 import ArrowLeft from "../icons/ArrowLeft";
 import ArrowRight from "../icons/ArrowRight";
 import { BuildingInterface } from "@/services/building.service";
-import { WhiteButton } from "./buttons/Buttons";
 import BaseText from "./Texts";
 
 const modalStyle = {
