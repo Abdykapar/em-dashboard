@@ -85,7 +85,7 @@ export default function SingleBuilding() {
           display: "flex",
           alignItems: "flex-start",
           columnGap: "1rem",
-          justifyContent: "space-between",
+          justifyContent: "space-between"
         }}
       >
         <Box sx={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
@@ -98,13 +98,13 @@ export default function SingleBuilding() {
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              background: "#D9D9D9",
+              background: "#D9D9D9"
             }}
           >
             {imageUrl ? (
               <img
                 src={imageUrl}
-                style={{ objectFit: "contain" }}
+                style={{ objectFit: "cover", borderRadius: "8px" }}
                 width={208}
                 height={208}
               />
@@ -118,12 +118,10 @@ export default function SingleBuilding() {
               flexDirection: "column",
               justifyContent: "space-between",
               alignItems: "flex-start",
-              height: "208px",
+              height: "208px"
             }}
           >
-            <BaseTitle sxStyle={{ fontSize: "18px", mt: "0.5rem" }}>
-              {data?.name}
-            </BaseTitle>
+            <BaseTitle sxStyle={{ fontSize: "18px", mt: "0.5rem" }}>{data?.name}</BaseTitle>
 
             <Stack spacing={1}>
               <IconButton onClick={handleDelete} loading={deleting}>
@@ -160,11 +158,7 @@ export default function SingleBuilding() {
         </Box>
       </Box>
 
-      {tab === "main" ? (
-        <ObjectList data={apartments ?? []} />
-      ) : (
-        <BuildingPlans id={params.id} />
-      )}
+      {tab === "main" ? <ObjectList data={apartments ?? []} /> : <BuildingPlans id={params.id} />}
     </Stack>
   );
 }

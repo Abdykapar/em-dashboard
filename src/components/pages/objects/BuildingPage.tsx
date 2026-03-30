@@ -38,7 +38,13 @@ export default function BuildingPage() {
               }}
             >
               {building?.photo?.file ? (
-                <img src={building.photo.file} alt="" width={208} style={{ objectFit: "contain" }} />
+                <img
+                  src={building.photo.file}
+                  alt=""
+                  width={208}
+                  height={208}
+                  style={{ objectFit: "cover", borderRadius: "8px" }}
+                />
               ) : (
                 <img src={"/images/pic.png"} alt="" />
               )}

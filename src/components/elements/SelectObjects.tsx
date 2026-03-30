@@ -40,7 +40,12 @@ function Building({ option, onClick }: { option: BuildingInterface; onClick: () 
         }}
       >
         {option?.photo?.file ? (
-          <img src={option.photo.file} width={124} height={124} style={{ objectFit: "contain" }} />
+          <img
+            src={option.photo.file}
+            width={124}
+            height={124}
+            style={{ objectFit: "cover", borderRadius: "8px" }}
+          />
         ) : null}
       </Box>
       <BaseText>{option.name}</BaseText>
