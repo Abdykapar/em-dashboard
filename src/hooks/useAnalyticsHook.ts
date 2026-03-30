@@ -11,13 +11,20 @@ import { useBankCash } from "./service/useBankCash";
 export default function useAnalyticsHook() {
   const { data: bankStatistics, fetch: fetchBank } = useBankStatistics();
   const { data: cashStatistics, fetch: fetchCash } = useCashStatistics();
-  const { data: cashStatisticsTotal, fetch: fetchCashTotal } = useCashStatisticsTotal();
-  const { data: bankStatisticsTotal, fetch: fetchBankTotal } = useBankStatisticsTotal();
-  const { data: bankCashStatisticsTotal, fetch: fetchBankCashTotal } = useBankCashTotal();
+  const { data: cashStatisticsTotal, fetch: fetchCashTotal } =
+    useCashStatisticsTotal();
+  const { data: bankStatisticsTotal, fetch: fetchBankTotal } =
+    useBankStatisticsTotal();
+  const { data: bankCashStatisticsTotal, fetch: fetchBankCashTotal } =
+    useBankCashTotal();
   const { data: employeeStats, fetch: fetchEmployeeStats } = useEmployeeStats();
   const { data: bankCashStatistics, fetch: fetchBankCash } = useBankCash();
-  const [activeCard, setActiveCard] = React.useState<string | undefined>("bank");
-  const [building, setBuilding] = React.useState<BuildingInterface | null>(null);
+  const [activeCard, setActiveCard] = React.useState<string | undefined>(
+    "bank",
+  );
+  const [building, setBuilding] = React.useState<BuildingInterface | null>(
+    null,
+  );
 
   const year = new Date().getFullYear();
 
@@ -28,7 +35,8 @@ export default function useAnalyticsHook() {
       else fetchBankTotal({ year });
     } else {
       fetchBankCash({ data_source_id: building?.id || "" });
-      if (activeCard === "cash") fetchCash({ data_source_id: building?.id, year });
+      if (activeCard === "cash")
+        fetchCash({ data_source_id: building?.id, year });
       else fetchBank({ data_source_id: building?.id, year });
     }
     fetchEmployeeStats();
@@ -37,11 +45,13 @@ export default function useAnalyticsHook() {
   const handleSelect = useCallback(
     (building?: BuildingInterface | null) => {
       setBuilding(building || null);
-      if (activeCard === "cash") fetchCash({ data_source_id: building?.id, year });
+      if (!building) return;
+      if (activeCard === "cash")
+        fetchCash({ data_source_id: building?.id, year });
       else fetchBank({ data_source_id: building?.id, year: year });
       fetchBankCash({ data_source_id: building?.id || "" });
     },
-    [activeCard, fetchBank, fetchBankCash, fetchCash, year]
+    [activeCard, fetchBank, fetchBankCash, fetchCash, year],
   );
 
   const handleAvtiveCard = useCallback(
@@ -55,7 +65,15 @@ export default function useAnalyticsHook() {
         else fetchBank({ data_source_id: building?.id, year: year });
       }
     },
-    [building, activeCard, fetchCashTotal, year, fetchBankTotal, fetchCash, fetchBank]
+    [
+      building,
+      activeCard,
+      fetchCashTotal,
+      year,
+      fetchBankTotal,
+      fetchCash,
+      fetchBank,
+    ],
   );
 
   const data = useMemo(
@@ -67,12 +85,19 @@ export default function useAnalyticsHook() {
         : activeCard === "bank"
           ? bankStatistics
           : cashStatistics,
-    [activeCard, bankStatistics, bankStatisticsTotal, building, cashStatistics, cashStatisticsTotal]
+    [
+      activeCard,
+      bankStatistics,
+      bankStatisticsTotal,
+      building,
+      cashStatistics,
+      cashStatisticsTotal,
+    ],
   );
 
   const bankCash = useMemo(
     () => (!building ? bankCashStatisticsTotal : bankCashStatistics),
-    [bankCashStatistics, bankCashStatisticsTotal, building]
+    [bankCashStatistics, bankCashStatisticsTotal, building],
   );
 
   return {
@@ -82,6 +107,6 @@ export default function useAnalyticsHook() {
     handleSelect,
     handleAvtiveCard,
     activeCard,
-    building
+    building,
   };
 }

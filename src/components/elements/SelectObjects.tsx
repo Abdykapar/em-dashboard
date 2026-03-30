@@ -1,13 +1,12 @@
-import { Box, Button, ClickAwayListener, Stack } from '@mui/material';
-import React from 'react';
-import ArrowLeft from '../icons/ArrowLeft';
-import ArrowRight from '../icons/ArrowRight';
-import { BuildingInterface } from '@/services/building.service';
-import { WhiteButton } from "./buttons/Buttons";
+import { Box, Button, ClickAwayListener, Stack } from "@mui/material";
+import React from "react";
+import ArrowLeft from "../icons/ArrowLeft";
+import ArrowRight from "../icons/ArrowRight";
+import { BuildingInterface } from "@/services/building.service";
 import BaseText from "./Texts";
 
 const modalStyle = {
-  width: '100%',
+  width: "100%",
   minWidth: 240
 };
 
@@ -48,7 +47,7 @@ function Building({ option, onClick }: { option: BuildingInterface; onClick: () 
           />
         ) : null}
       </Box>
-      <BaseText>{option.name}</BaseText>
+      <BaseText sxStyle={{ color: "text6.main" }}>{option.name}</BaseText>
     </Stack>
   );
 }
@@ -73,24 +72,35 @@ function SelectContent({ open, onClose, options, onSelect, allLabel = "Все" }
         <Box
           sx={{
             ...modalStyle,
-            bgcolor: "background.paper",
+            bgcolor: "whiteDark.main",
             boxShadow: 24,
             borderRadius: "8px",
             outline: "none"
           }}
         >
           <Stack>
-            <WhiteButton
-              label={allLabel}
+            <Button
               sx={{
                 width: "100%",
                 borderRadius: "0 !important",
                 borderTopLeftRadius: "8px !important",
-                borderTopRightRadius: "8px !important"
+                borderTopRightRadius: "8px !important",
+                bgcolor: "whiteDark.main",
+                color: "text6.main"
               }}
+              className="btn"
               onClick={() => onSelect(null)}
-            />
-            <Box sx={{ display: "flex", gap: "1rem", padding: "0 1rem 1rem", flexWrap: "wrap" }}>
+            >
+              {allLabel}
+            </Button>
+            <Box
+              sx={{
+                display: "flex",
+                gap: "1rem",
+                padding: "0 1rem 1rem",
+                flexWrap: "wrap"
+              }}
+            >
               {options?.length
                 ? options.map((option, index) => (
                     <Building onClick={() => onSelect(option)} option={option} key={index} />
