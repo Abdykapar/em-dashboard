@@ -43,7 +43,12 @@ function MainCard({
         >
           <ContainerTitle base title={title} Icon={Icon} />
           {showEye && (
-            <IconButton onClick={() => setShowHidden((prev) => !prev)}>
+            <IconButton
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowHidden((prev) => !prev);
+              }}
+            >
               {showHidden ? (
                 <TwotoneEye />
               ) : (

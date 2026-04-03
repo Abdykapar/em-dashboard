@@ -23,7 +23,7 @@ function ApplicationsCard() {
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <ContainerTitle title='Заявки' Icon={<NoteIcon />} />
+        <ContainerTitle title="Заявки" Icon={<NoteIcon />} />
         {data.map((d: any) => (
           <ApplicationItem key={d.id} item={d} handleClick={handleClick} />
         ))}
@@ -32,10 +32,14 @@ function ApplicationsCard() {
   );
 }
 
-export default function MainUsersCards() {
+export default function MainUsersCards({
+  clientsData,
+}: {
+  clientsData: any[];
+}) {
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: "3fr 1fr", gap: "1rem" }}>
-      <MainUsersList />
+      <MainUsersList clientsData={clientsData} />
 
       <ApplicationsCard />
     </Box>

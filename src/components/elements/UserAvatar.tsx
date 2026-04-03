@@ -7,13 +7,13 @@ export default function UserAvatar({
   title,
 }: {
   link?: string;
-  title: string;
+  title?: string;
 }) {
   return (
     <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
       <Avatar sx={{ width: 24, height: 24 }} alt={title} src={link} />
 
-      <BaseText>{title}</BaseText>
+      {title && <BaseText>{title}</BaseText>}
     </Box>
   );
 }

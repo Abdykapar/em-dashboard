@@ -4,17 +4,22 @@ export default function InfoCard({
   status,
   count,
   active = false,
-  handleClick
+  info = false,
+  handleClick,
 }: {
   status: string;
   count: number;
   active?: boolean;
+  info?: boolean;
   handleClick?: () => void;
 }) {
   return (
-    <div onClick={handleClick} className={`info-card ${active ? 'active' : ''}`}>
+    <div
+      onClick={handleClick}
+      className={`info-card ${active ? "active" : ""} ${info ? "info" : ""}`}
+    >
       <span>{status}</span>
-      <strong>{count}</strong>
+      <strong className="info-card__count">{count}</strong>
     </div>
   );
 }

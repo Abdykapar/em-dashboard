@@ -12,26 +12,24 @@ import UserInfoModal from "@/components/elements/UserInfoModal";
 import DollarSignIcon from "@/components/icons/DollarSignIcon";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { useClientsList } from "@/hooks/service/useClientsList";
 import { paymentAmount } from "@/utils/helpers";
 import { Box, Stack } from "@mui/material";
 import React, { useCallback, useMemo, useState } from "react";
 
-export default function MainUsersList() {
-  const { data, isLoading } = useClientsList();
+export default function MainUsersList({ clientsData }: { clientsData: any[] }) {
   const [show, setShow] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const today = new Date();
   const columns: DefaultTableColumnType[] = [
-    { key: 'name', title: 'ФИО' },
-    { key: 'date', title: 'Дата' },
-    { key: 'phone', title: 'Номер' },
-    { key: 'payment', title: 'Оплата' },
-    { key: 'status', title: 'Статус' },
-    { key: 'ac', title: '' }
+    { key: "name", title: "ФИО" },
+    { key: "date", title: "Дата" },
+    { key: "phone", title: "Номер" },
+    { key: "payment", title: "Оплата" },
+    { key: "status", title: "Статус" },
+    { key: "ac", title: "" },
   ];
   const rows: any[] = useMemo(() => {
-    return data.map((item) => ({
+    return clientsData.map((item) => ({
       id: item.id,
       name: item.full_name,
       date: <CompletionDate date={item.completion_date} />,
@@ -49,9 +47,9 @@ export default function MainUsersList() {
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <NotificationIconV2 color="var(--mui-palette-info-main)" />
         </Box>
-      )
+      ),
     }));
-  }, [data]);
+  }, [clientsData]);
 
   const handleClick = useCallback((data: any) => {
     setShow(true);
@@ -62,13 +60,13 @@ export default function MainUsersList() {
       <Stack spacing={2}>
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          <Box sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <DollarSignIcon color='var(--mui-palette-info-main)' />
+          <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+            <DollarSignIcon color="var(--mui-palette-info-main)" />
             <BaseText>Оплата Клиентов</BaseText>
           </Box>
 
@@ -78,12 +76,15 @@ export default function MainUsersList() {
         <DefaultTable
           rows={rows}
           columns={columns}
-          isLoading={isLoading}
           handleClick={(row: DefaultTableRowType) => handleClick(row?.data)}
         />
       </Stack>
 
-      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
+      <UserInfoModal
+        openModal={show}
+        setOpenModal={setShow}
+        data={selectedUser}
+      />
     </CardLayout>
   );
 }

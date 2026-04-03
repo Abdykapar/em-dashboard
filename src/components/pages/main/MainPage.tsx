@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import MainCards from "./MainCards";
 import MainCharts from "./MainCharts";
 import MainUsersCards from "./MainUsersCards";
@@ -9,7 +9,11 @@ import { useClientsList } from "@/hooks/service/useClientsList";
 export default function MainPage() {
   const { data, bankCash, employeeStats, handleAvtiveCard, activeCard } =
     useAnalyticsHook();
-  const { count } = useClientsList();
+  const { count, fetch, data: clientsData } = useClientsList(false);
+
+  useEffect(() => {
+    fetch({ pageSize: 10 });
+  }, []);
 
   return (
     <Stack spacing={2}>
@@ -21,7 +25,7 @@ export default function MainPage() {
         totalClients={count}
       />
       <MainCharts data={{ bankStatistics: data }} />
-      <MainUsersCards />
+      <MainUsersCards clientsData={clientsData} />
     </Stack>
   );
 }

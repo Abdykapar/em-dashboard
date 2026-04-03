@@ -1,37 +1,68 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import CardLayout from "../layouts/CardLayout";
-import TableHeader from "../elements/table/TableHeader";
-import TableContent from "../elements/table/TableContent";
 import { Box } from "@mui/material";
 import PrimaryButton, { SecondaryButton } from "../elements/buttons/Buttons";
+import { useActivityLogsList } from "@/hooks/service/useActivityLogsList";
+import DefaultTable from "../elements/table/DefaultTable";
+import { ActivityInterface } from "@/services/activity.service";
+
+const columns = [
+  { key: "name", title: "ФИО", width: "200px" },
+  { key: "action", title: "Действия" },
+  { key: "old", title: "Было", width: "200px" },
+  { key: "new", title: "Стало", width: "200px" },
+];
 
 export default function JournalPage() {
-  const columns = [
-    { key: "name", title: "ФИО" },
-    { key: "action", title: "Действия" },
-  ];
-  const rows = [
-    { name: "Иванов Иван Иванович", action: "Редактировать" },
-    { name: "Петров Петр Петрович", action: "Редактировать" },
-  ];
+  const { data, count, fetch } = useActivityLogsList();
+
+  const rows = useMemo(
+    () =>
+      data?.map((log: ActivityInterface) => ({
+        name: `${log?.user?.first_name} ${log?.user?.last_name}`,
+        action: log.action,
+      })) ?? [],
+    [data],
+  );
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({ offset: (page - 1) * 20 });
+    },
+    [fetch],
+  );
+
+  const paginationProps = useMemo(
+    () => ({
+      count: Math.ceil(count / 10),
+      onChange: handlePagination,
+    }),
+    [count, handlePagination],
+  );
+
   return (
     <CardLayout>
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
+          marginBottom: "1rem",
         }}
       >
-        <TableHeader columns={columns} />
         <Box sx={{ display: "flex", gap: "16px" }}>
-          <PrimaryButton label='Активные' />
-          <SecondaryButton label='Подозрительные' />
+          <PrimaryButton label="Активные" />
+          <SecondaryButton label="Подозрительные" />
         </Box>
       </Box>
-      <TableContent columns={columns} rows={rows} handleClick={() => {}} />
+      <DefaultTable
+        columns={columns}
+        rows={rows}
+        paginationProps={paginationProps}
+      />
     </CardLayout>
   );
 }
