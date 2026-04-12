@@ -27,13 +27,19 @@ export async function getDocument(id: string): Promise<DocumentInterface> {
   return apiFetch(`documents/${id}/`);
 }
 
-export async function deleteDocument(id: string): Promise<DocumentInterface> {
-  return apiFetch(`documents/${id}/delete/`, { method: 'DELETE' });
+export async function downloadDocument(id: string): Promise<DocumentInterface> {
+  return apiFetch(`documents/${id}/download/`);
 }
 
-export async function createDocument(data: FormData): Promise<DocumentInterface> {
+export async function deleteDocument(id: string): Promise<DocumentInterface> {
+  return apiFetch(`documents/${id}/delete/`, { method: "DELETE" });
+}
+
+export async function createDocument(
+  data: FormData,
+): Promise<DocumentInterface> {
   return apiFetch(`documents/create/`, {
-    method: 'POST',
-    body: data
+    method: "POST",
+    body: data,
   });
 }
