@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -11,7 +12,7 @@ import dayjs from "dayjs";
 export default function DateTimePickerForm({
   fullWidth,
   label,
-  name,
+  name
 }: {
   fullWidth?: boolean;
   label?: string;
@@ -27,7 +28,7 @@ export default function DateTimePickerForm({
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? "100%" : "auto",
+        width: fullWidth ? "100%" : "auto"
       }}
     >
       {label && <BaseText>{label}</BaseText>}
@@ -40,7 +41,7 @@ export default function DateTimePickerForm({
           onChange={(newValue) => setFieldValue(name, newValue)}
           value={dayjs(fieldValue)}
           slots={{
-            openPickerIcon: () => null,
+            openPickerIcon: () => null
           }}
           slotProps={{
             textField: {
@@ -52,8 +53,8 @@ export default function DateTimePickerForm({
                   backgroundColor: `var(--mui-palette-secondary-main) !important`,
                   borderRadius: "8px",
                   "&:before, &:after, &:hover:before": {
-                    display: "none !important",
-                  },
+                    display: "none !important"
+                  }
                 },
                 startAdornment: (
                   <InputAdornment position="end">
@@ -61,9 +62,9 @@ export default function DateTimePickerForm({
                       <CalendarIcon />
                     </IconButton>
                   </InputAdornment>
-                ),
-              },
-            },
+                )
+              }
+            }
           }}
         />
       </LocalizationProvider>

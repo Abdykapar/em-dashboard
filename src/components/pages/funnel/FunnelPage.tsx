@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import InfoCard from "@/components/elements/cards/InfoCard";
 import BaseText, { BaseText2 } from "@/components/elements/Texts";
 import UserAvatar from "@/components/elements/UserAvatar";
@@ -7,7 +8,7 @@ import { useSalesFunnelStatusCount } from "@/hooks/service/useSalesFunnelStatusC
 import { useUsersQuery } from "@/hooks/service/useUsersQuery";
 import { Box, IconButton, Stack } from "@mui/material";
 import { useRouter } from "next/navigation";
-import React, { use, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 
 function ManagerCard({ user }: { user: any }) {
   const router = useRouter();
@@ -20,7 +21,7 @@ function ManagerCard({ user }: { user: any }) {
             sx={{
               display: "flex",
               justifyContent: "space-between",
-              alignItems: "center",
+              alignItems: "center"
             }}
           >
             <UserAvatar link={user?.profile_picture?.file} />
@@ -35,7 +36,7 @@ function ManagerCard({ user }: { user: any }) {
             sx={{
               display: "flex",
               justifyContent: "space-between",
-              alignItems: "flex-end",
+              alignItems: "flex-end"
             }}
           >
             <Stack spacing={1}>
@@ -67,18 +68,18 @@ export default function FunnelPage() {
       {
         label: "В обработке",
         value: "pending",
-        count: statusCountData.in_progress || 0,
+        count: statusCountData.in_progress || 0
       },
       {
         label: "Подготовка документов",
         value: "awaiting_documents",
-        count: statusCountData.document_preparation || 0,
+        count: statusCountData.document_preparation || 0
       },
       {
         label: "Закрытие сделки",
         value: "done",
-        count: statusCountData.deal_closing || 0,
-      },
+        count: statusCountData.deal_closing || 0
+      }
     ];
   }, [statusCountData]);
 

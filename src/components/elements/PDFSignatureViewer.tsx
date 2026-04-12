@@ -2,6 +2,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useRef, useEffect } from 'react';
 
+declare global {
+  interface Window {
+    PDFLib: any;
+    pdfjsLib: any;
+  }
+}
+
 const PDFSignatureComponent = () => {
   const [pdfFile, setPdfFile] = useState<any>(null);
   const [pdfDoc, setPdfDoc] = useState<any>(null);
