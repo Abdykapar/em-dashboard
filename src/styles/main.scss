@@ -105,6 +105,8 @@
   border-radius: 8px;
   width: 272px;
   color: var(--mui-palette-text-primary);
+  display: flex;
+  justify-content: space-between;
 }
 
 .board {

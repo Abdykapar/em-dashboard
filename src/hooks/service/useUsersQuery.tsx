@@ -1,13 +1,15 @@
-import { UserInterface, usersList } from '@/services/user.service';
-import { useEffect, useState } from 'react';
+import { UserInterface, usersList } from "@/services/user.service";
+import { useEffect, useState } from "react";
 
-export function useUsersQuery() {
+export function useUsersQuery(init = true) {
   const [data, setData] = useState<UserInterface[]>([]);
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    getData();
+    if (init) {
+      getData();
+    }
   }, []);
 
   const getData = (params?: {
@@ -15,14 +17,22 @@ export function useUsersQuery() {
     page?: number;
     pageSize?: number;
     status?: string;
+    permission?: string;
   }) => {
-    const { exclude_clients = true, page = 0, pageSize = 10, status } = params ?? {};
+    const {
+      exclude_clients = true,
+      page = 0,
+      pageSize = 10,
+      status,
+      permission,
+    } = params ?? {};
     setIsLoading(true);
     usersList({
       exclude_clients,
       limit: pageSize,
       offset: page * pageSize,
-      status: status === 'all' ? '' : status
+      status: status === "all" ? "" : status,
+      permission,
     })
       .then((res) => {
         setData(res.results);

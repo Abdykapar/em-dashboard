@@ -16,6 +16,7 @@ export default function SelectForm({
   inlineLabel = false,
   options,
   name,
+  placeholder,
 }: {
   label?: string;
   fullWidth?: boolean;
@@ -24,6 +25,7 @@ export default function SelectForm({
   backgroundSecondary?: boolean;
   options?: { value: string | number; label: string | number }[];
   name: string;
+  placeholder?: string;
 }) {
   const { setFieldValue, errors, values } =
     useFormikContext<Record<string, any>>();
@@ -85,6 +87,7 @@ export default function SelectForm({
         onChange={(selectedOption) => {
           setFieldValue(name, selectedOption?.value);
         }}
+        placeholder={placeholder}
         value={value}
       />
       {errors?.[name || ""] && (

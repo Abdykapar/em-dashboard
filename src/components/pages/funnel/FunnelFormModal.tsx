@@ -1,6 +1,5 @@
 import PrimaryButton, {
   GreyOutlineButton,
-  TextButton,
 } from "@/components/elements/buttons/Buttons";
 import CommentsSection from "@/components/elements/CommentsSection";
 import DateTimePickerForm from "@/components/elements/forms/DateTimePicker";
@@ -9,70 +8,111 @@ import InputForm from "@/components/elements/forms/InputForm";
 import SelectForm from "@/components/elements/forms/SelectForm";
 import TextAreaForm from "@/components/elements/forms/TextAreaForm";
 import TransitionModal from "@/components/elements/TransitionModal";
-import UserCircleAddIcon from "@/components/icons/UserCircleAddIcon";
 import CardLayout from "@/components/layouts/CardLayout";
+import {
+  createSalesFunnel,
+  updateSalesFunnel,
+} from "@/services/sales-funnels.service";
+import { FUNNEL_STATUSES, FUNNEL_STATUSES_LABELS } from "@/utils/contstants";
 import { Box, Stack } from "@mui/material";
-import React from "react";
+import { enqueueSnackbar } from "notistack";
+import React, { useMemo } from "react";
+import * as yup from "yup";
+
+const schema = yup.object({
+  full_name: yup.string().required("ФИО обязательно"),
+  description: yup.string().required("Краткое описание обязательно"),
+  phone_number: yup.string().required("Номер телефона обязателен"),
+  status: yup.string().default(FUNNEL_STATUSES.NEW_CLIENT),
+  remind_at: yup.date().nullable(),
+});
 
 export default function FunnelFormModal({
   openModal,
   setOpenModal,
+  data,
+  fetch,
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
+  data: any;
+  fetch: () => void;
 }) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setOpenModal(false);
+  const handleSubmit = async (values: any) => {
+    try {
+      if (data?.id) {
+        await updateSalesFunnel(values, data.id);
+        enqueueSnackbar("Успешно обновлено", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" },
+        });
+      } else {
+        await createSalesFunnel(values);
+        enqueueSnackbar("Успешно сохранено", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" },
+        });
+      }
+      setOpenModal(false);
+      fetch();
+    } catch (error) {
+      console.error("Error saving funnel:", error);
+    } finally {
+    }
   };
+
+  const options = Object.values(FUNNEL_STATUSES).map((status) => ({
+    label: FUNNEL_STATUSES_LABELS[status],
+    value: status,
+  }));
+
+  const init = useMemo(() => {
+    if (data) {
+      return {
+        full_name: data.full_name,
+        description: data.description,
+        phone_number: data.phone_number,
+        status: data.status,
+        remind_at: data.remind_at,
+      };
+    }
+    return { status: FUNNEL_STATUSES.NEW_CLIENT, remind_at: null };
+  }, [data]);
+
   return (
     <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
       <CardLayout>
-        <FormikForm handleSubmit={handleSubmit} init={{}} schema={{}}>
+        <FormikForm handleSubmit={handleSubmit} init={init} schema={schema}>
           <Box sx={{ display: "flex", gap: "1rem" }}>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                flexDirection: "column",
-              }}
-            >
-              <Stack spacing={2}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "148px",
-                    height: "150px",
-                    backgroundColor: "secondary.main",
-                  }}
-                >
-                  <UserCircleAddIcon />
-                </Box>
-
-                <SelectForm label="Статус" name="status" />
-              </Stack>
-
-              <Stack spacing={1}>
-                <PrimaryButton label="Сохранить" />
-                <GreyOutlineButton label="Отмена" />
-                <TextButton
-                  sx={{ color: "var(--mui-palette-red-main) !important" }}
-                  label="Удалить"
-                />
-              </Stack>
-            </Box>
-
             <Stack spacing={2}>
-              <InputForm fullWidth label="ФИО" />
+              <InputForm name="full_name" fullWidth label="ФИО" />
               <Box sx={{ display: "flex", gap: "1rem" }}>
-                <InputForm fullWidth label="Номер" />
-                <SelectForm fullWidth label="Менеджер" name="manager" />
+                <InputForm name="phone_number" fullWidth label="Номер" />
+                <SelectForm
+                  fullWidth
+                  label="Статус"
+                  name="status"
+                  options={options}
+                  placeholder="Выберите статус"
+                />
+                {/* <SelectForm fullWidth label="Менеджер" name="manager" /> */}
               </Box>
-              <TextAreaForm label="Краткое описание" />
-              <CommentsSection label="Комментарии" />
-              <DateTimePickerForm label="Напомнить" />
+              <TextAreaForm name="description" label="Краткое описание" />
+              <CommentsSection label="Комментарии" id={data?.id} />
+              <DateTimePickerForm name="remind_at" label="Напомнить" />
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: "1rem",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <GreyOutlineButton
+                  onClick={() => setOpenModal(false)}
+                  label="Отмена"
+                />
+                <PrimaryButton type="submit" label="Сохранить" />
+              </Box>
             </Stack>
           </Box>
         </FormikForm>

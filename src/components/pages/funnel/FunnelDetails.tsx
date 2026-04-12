@@ -1,33 +1,33 @@
+"use client";
+
 import BackButton from "@/components/elements/buttons/BackButton";
-import BaseSelectForm from "@/components/elements/forms/BaseSelectForm";
 import TaskBoard from "@/components/elements/taskBoard";
-import { Box, Stack } from "@mui/material";
-import React from "react";
+import { useSalesFunnelsList } from "@/hooks/service/useSalesFunnelsList";
+import { useSingleUser } from "@/hooks/service/useSingleUser";
+import { Stack } from "@mui/material";
+import { useParams } from "next/navigation";
+import React, { useEffect } from "react";
 
 export default function FunnelDetails() {
+  const params = useParams<{ id: string }>();
+  const { data, fetch } = useSalesFunnelsList({}, false);
+  const { data: user } = useSingleUser(params.id);
+
+  const userName = `${user?.first_name ?? ""} ${user?.last_name ?? ""}`;
+
+  useEffect(() => {
+    fetchData();
+  }, [params.id]);
+
+  const fetchData = () => {
+    fetch({ manager: params.id });
+  };
+
   return (
     <Stack gap="1rem">
-      <BackButton label="Анна Де Армас" />
-      {/* <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Box sx={{ display: "flex", gap: "0.5rem" }}>
-          <Box>НК: 45</Box>
-          <Box>ВО: 134</Box>
-          <Box>ПД: 13</Box>
-          <Box>ЗС: 13</Box>
-        </Box>
+      <BackButton label={userName} />
 
-        <Box sx={{ display: "flex", gap: "1rem" }}>
-          <BaseSelectForm backgroundSecondary width="272px" />
-        </Box>
-      </Box> */}
-
-      <TaskBoard />
+      <TaskBoard data={data} fetch={fetchData} />
     </Stack>
   );
 }

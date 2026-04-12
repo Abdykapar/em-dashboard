@@ -8,8 +8,18 @@ import NewRoleForm from "./NewRoleForm";
 import RoleList from "./RoleList";
 import RoleSettingsForm from "./RoleSettingsForm";
 import ExtraFunctions from "./ExtraFunctions";
-import { getList, getRoleModules, RoleInterface, updateModules, UserModule } from "@/services/role.service";
-import { getPermissions, Permission, PermissionInterface } from "@/services/permission.service";
+import {
+  getList,
+  getRoleModules,
+  RoleInterface,
+  updateModules,
+  UserModule,
+} from "@/services/role.service";
+import {
+  getPermissions,
+  Permission,
+  PermissionInterface,
+} from "@/services/permission.service";
 import * as yup from "yup";
 import FormikForm from "@/components/elements/forms/FormikForm";
 import { enqueueSnackbar } from "notistack";
@@ -20,7 +30,7 @@ const schema = yup.object({
   role_name: yup.string(),
   role_id: yup.string(),
   permissions: yup.object(),
-  extra_functions: yup.object()
+  extra_functions: yup.object(),
 });
 
 interface RolePageProps {
@@ -35,7 +45,7 @@ function RoleForm({
   roles,
   permissions,
   fetchRoles,
-  loading
+  loading,
 }: {
   handleSubmit: (values: RolePageProps) => void;
   roles: RoleInterface[];
@@ -43,7 +53,9 @@ function RoleForm({
   fetchRoles: () => Promise<void>;
   loading: boolean;
 }) {
-  const [roleModules, setRoleModules] = useState<Record<string, UserModule[]>>({});
+  const [roleModules, setRoleModules] = useState<Record<string, UserModule[]>>(
+    {},
+  );
 
   const fetchRoleModules = useCallback(
     async (id: string) => {
@@ -52,7 +64,7 @@ function RoleForm({
 
       return m;
     },
-    [roleModules]
+    [roleModules],
   );
 
   return (
@@ -61,7 +73,7 @@ function RoleForm({
         role_id: roles[0]?.id || "",
         role_name: "",
         permissions: null,
-        extra_functions: {}
+        extra_functions: {},
       }}
       schema={schema}
       handleSubmit={handleSubmit}
@@ -70,14 +82,14 @@ function RoleForm({
         sx={{
           display: "grid",
           gap: "1rem",
-          gridTemplateColumns: "1fr 1fr 1fr"
+          gridTemplateColumns: "1fr 1fr 1fr",
         }}
       >
         <Box
           sx={{
             display: "grid",
             gridTemplateRows: "200px auto",
-            gap: "1rem"
+            gap: "1rem",
           }}
         >
           <NewRoleForm fetchRoles={fetchRoles} />
@@ -103,7 +115,10 @@ function RolePageImpl() {
 
   const fetchRoles = async () => {
     const { results } = await getList();
-    setRoles(results?.sort((a, b) => (a?.name || "").localeCompare(b?.name || "")) || []);
+    setRoles(
+      results?.sort((a, b) => (a?.name || "").localeCompare(b?.name || "")) ||
+        [],
+    );
   };
 
   const fetchAll = async () => {
@@ -123,12 +138,14 @@ function RolePageImpl() {
 
     const extraAccess: string[] = [];
     const selectedPerms = permissions.filter((p) => values?.permissions[p.id]);
-    const allPerms: Permission[] = permissions.flatMap((p) => p.permissions ?? []);
+    const allPerms: Permission[] = permissions.flatMap(
+      (p) => p?.permissions ?? [],
+    );
     selectedPerms.forEach((s) => {
-      const extra = EXTRA_PERMISSIONS_NEEDED[s.code_name];
+      const extra = EXTRA_PERMISSIONS_NEEDED[s?.code_name];
       if (extra) {
         extra.forEach((r) => {
-          const cur = allPerms.find((p: Permission) => p.codename === r);
+          const cur = allPerms.find((p: Permission) => p?.codename === r);
           if (cur && !extraAccess.includes(cur.id)) {
             extraAccess.push(cur.id);
           }
@@ -143,18 +160,18 @@ function RolePageImpl() {
     updateModules({
       id: values?.role_id,
       name: values?.role_name,
-      permissions: [...perms.filter((i) => i), ...extraAccess]
+      permissions: [...perms.filter((i) => i), ...extraAccess],
     })
       .then(() => {
         enqueueSnackbar("Роль успешно обновлена", {
           variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" }
+          anchorOrigin: { vertical: "top", horizontal: "right" },
         });
       })
       .catch(() => {
         enqueueSnackbar("Ошибка при обновлении роли", {
           variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" }
+          anchorOrigin: { vertical: "top", horizontal: "right" },
         });
       })
       .finally(() => setSaving(false));

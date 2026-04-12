@@ -254,7 +254,8 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   send_mailings: "Отправлять рассылки",
   view_chat: "Только чат",
   view_others_clients: "Видеть других клиентов",
-  view_sales_funnels: "Только свои",
+  full_sales_funnels_access: "Менеджер продаж",
+  manage_sales_funnels: "Продавец",
   manage_signatures: "Бухгалтер",
   full_users_access: "Админ",
   manage_buildings: "Менеджер продаж",
@@ -534,6 +535,11 @@ export const EXTRA_PERMISSIONS_NEEDED = {
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
   [PERMISSIONS.CLIENTS]: ["view_clients"],
+  [PERMISSIONS.SALES_FUNNELS]: [
+    "full_sales_funnels_access",
+    "manage_sales_funnels",
+    "full_users_access",
+  ],
 };
 
 export const PERMISSION_ACCESSES = {
@@ -557,4 +563,18 @@ export const PERMISSION_ACCESSES = {
   [PERMISSIONS.SETTINGS]: "/settings",
   [PERMISSIONS.JOURNAL]: "/journal",
   [PERMISSIONS.ISSUES]: "/tasks",
+};
+
+export const FUNNEL_STATUSES = {
+  NEW_CLIENT: "new_client",
+  IN_PROGRESS: "in_progress",
+  DOCUMENT_PREPARATION: "document_preparation",
+  DEAL_CLOSING: "deal_closing",
+};
+
+export const FUNNEL_STATUSES_LABELS: { [key: string]: string } = {
+  [FUNNEL_STATUSES.NEW_CLIENT]: "Новый клиент",
+  [FUNNEL_STATUSES.IN_PROGRESS]: "В обработке",
+  [FUNNEL_STATUSES.DOCUMENT_PREPARATION]: "Подготовка документов",
+  [FUNNEL_STATUSES.DEAL_CLOSING]: "Закрытие сделки",
 };
