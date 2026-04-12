@@ -5,7 +5,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import CardLayout from "../../layouts/CardLayout";
 import { Box, IconButton, Stack, styled } from "@mui/material";
 import { PDFDocument as PDFLibDocument } from "pdf-lib";
-import { pdfjs } from "react-pdf";
 import DocumentText from "../../icons/DocumentText";
 import BaseText, { BaseText2 } from "../Texts";
 import FrameIcon from "../../icons/FrameIcon";
@@ -17,10 +16,16 @@ import ZoomInIcon from "../../icons/ZoomInIcon";
 import ZoomOutIcon from "../../icons/ZoomOutIcon";
 import PrimaryButton, { GreenButton } from "../buttons/Buttons";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url,
-).toString();
+type PdfJsLib = {
+  GlobalWorkerOptions: {
+    workerSrc: string;
+  };
+  getDocument: (source: {
+    data: ArrayBuffer;
+  }) => {
+    promise: Promise<PDFDocument>;
+  };
+};
 
 interface PageImage {
   pageNumber: number;
@@ -857,8 +862,22 @@ export default function SimplePDFViewer({ data }: { data: any }) {
     useState<PreparedAsset | null>(null);
   const [zoom, setZoom] = useState(1);
   const pdfDocRef = useRef<PDFDocument | null>(null);
+  const pdfjsRef = useRef<PdfJsLib | null>(null);
   const renderingPagesRef = useRef<Set<number>>(new Set());
   const renderedPagesRef = useRef<Set<number>>(new Set());
+
+  const ensurePdfJs = useCallback(async (): Promise<PdfJsLib> => {
+    if (pdfjsRef.current) return pdfjsRef.current;
+
+    const { pdfjs } = await import("react-pdf");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      "pdfjs-dist/build/pdf.worker.min.mjs",
+      import.meta.url,
+    ).toString();
+
+    pdfjsRef.current = pdfjs as unknown as PdfJsLib;
+    return pdfjsRef.current;
+  }, []);
 
   const convertUrlToPreparedAsset = useCallback(
     async (url: string): Promise<PreparedAsset> => {
@@ -1001,6 +1020,7 @@ export default function SimplePDFViewer({ data }: { data: any }) {
     setPdfFile(file);
 
     try {
+      const pdfjs = await ensurePdfJs();
       const arrayBuffer = await file.arrayBuffer();
       const pdf: PDFDocument = await pdfjs.getDocument({
         data: arrayBuffer,
@@ -1022,6 +1042,10 @@ export default function SimplePDFViewer({ data }: { data: any }) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void ensurePdfJs();
+  }, [ensurePdfJs]);
 
   const downloadSignedPDF = async () => {
     if (!pdfFile || signatures.length === 0) {
