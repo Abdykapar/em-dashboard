@@ -8,7 +8,6 @@ import { PDFDocument as PDFLibDocument } from "pdf-lib";
 import DocumentText from "../../icons/DocumentText";
 import BaseText, { BaseText2 } from "../Texts";
 import FrameIcon from "../../icons/FrameIcon";
-import PrintIcon from "../../icons/PrintIcon";
 import ExportIcon from "../../icons/ExportIcon";
 import ArrowLeft from "../../icons/ArrowLeft";
 import ArrowRight from "../../icons/ArrowRight";

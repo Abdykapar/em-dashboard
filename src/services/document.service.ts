@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RequestResponse } from "@/types";
 import { API_URL, apiFetch } from "./http";
 import { ObjectToQueryString } from "@/utils/helpers";
@@ -20,9 +21,7 @@ export interface DocumentInterface {
   description: string;
 }
 
-export async function getList(
-  params: object,
-): Promise<RequestResponse<DocumentInterface>> {
+export async function getList(params: object): Promise<RequestResponse<DocumentInterface>> {
   return apiFetch(`documents/${params ? ObjectToQueryString(params) : ""}`);
 }
 
@@ -37,8 +36,8 @@ export async function downloadDocument(id: string): Promise<any> {
     method: "GET",
     credentials: "include",
     headers: {
-      Authorization: `Bearer ${token}`,
-    },
+      Authorization: `Bearer ${token}`
+    }
   });
 }
 
@@ -46,11 +45,9 @@ export async function deleteDocument(id: string): Promise<DocumentInterface> {
   return apiFetch(`documents/${id}/delete/`, { method: "DELETE" });
 }
 
-export async function createDocument(
-  data: FormData,
-): Promise<DocumentInterface> {
+export async function createDocument(data: FormData): Promise<DocumentInterface> {
   return apiFetch(`documents/create/`, {
     method: "POST",
-    body: data,
+    body: data
   });
 }

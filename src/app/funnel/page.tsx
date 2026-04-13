@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import MainLayout from "@/components/layouts/MainLayout";
 import React, { useEffect } from "react";
@@ -36,18 +37,16 @@ function ShowFunnelDetails() {
   );
 }
 
-export default function page() {
+function HandleFunnelPage() {
   const user = useAppSelector((state) => state.user.currentUser);
 
   if (!user?.is_owner) {
     return <ShowFunnelDetails />;
   }
 
-  return (
-    <Auth>
-      <MainLayout>
-        <FunnelPage />
-      </MainLayout>
-    </Auth>
-  );
+  return <FunnelPage />;
+}
+
+export default function page() {
+  return <HandleFunnelPage />;
 }

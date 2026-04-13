@@ -1,20 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box } from "@mui/material";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import SignatureListCard from "./SignatureListCard";
 import SimplePDFViewer from "@/components/elements/pdf/SimplePDFViewer";
 import { useMetaDataQuery } from "@/hooks/service/useMetaDataQuery";
-import { downloadDocument, getDocument } from "@/services/document.service";
+import { getDocument } from "@/services/document.service";
 import { useAppSelector } from "@/store/hooks";
 import { isOwner } from "@/store/slices/userSlice";
 import { useDocumentsList } from "@/hooks/service/useDocumentsList";
 
 export default function SignatureContent() {
   const { data } = useMetaDataQuery();
-  const {
-    data: documentsData,
-    fetch,
-    count,
-  } = useDocumentsList({ sign_status: "pending" }, true);
+  const { data: documentsData, fetch, count } = useDocumentsList({ sign_status: "pending" }, true);
   const [selectedDocument, setSelectedDocument] = React.useState<any>(null);
   const [selectedTab, setSelectedTab] = React.useState("pending");
   const isCEO = useAppSelector(isOwner);

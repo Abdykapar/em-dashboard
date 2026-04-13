@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import FormikForm from "@/components/elements/forms/FormikForm";
@@ -13,7 +14,7 @@ import React from "react";
 function SignatureListItem({
   active,
   item,
-  handleClick,
+  handleClick
 }: {
   active?: boolean;
   item: any;
@@ -27,9 +28,7 @@ function SignatureListItem({
         alignItems: "center",
         padding: "8px",
         borderRadius: "8px",
-        ...(active
-          ? { backgroundColor: "grey.200", color: "info.main" }
-          : { cursor: "pointer" }),
+        ...(active ? { backgroundColor: "grey.200", color: "info.main" } : { cursor: "pointer" })
       }}
       onClick={handleClick}
     >
@@ -41,7 +40,7 @@ function SignatureListItem({
             maxWidth: "220px",
             overflow: "hidden",
             textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            whiteSpace: "nowrap"
           }}
           title={item.original_file_name}
         >
@@ -55,14 +54,13 @@ function SignatureListItem({
 
 export default function SignatureListCard({
   data: documentsData,
-  isCEO,
   selectedDocument,
   setSelectedDocument,
   onSelectDocument,
   fetchDocuments,
   selectedTab,
   setSelectedTab,
-  count,
+  count
 }: {
   data?: any[];
   isCEO: boolean;
@@ -85,33 +83,25 @@ export default function SignatureListCard({
         <Stack spacing={3}>
           <Stack spacing={2}>
             <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
-              <InputForm
-                fullWidth
-                placeholder="Поиск документа"
-                Icon={SearchIcon}
-              />
+              <InputForm fullWidth placeholder="Поиск документа" Icon={SearchIcon} />
             </FormikForm>
 
             <Box
               sx={{
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
+                gap: "1rem"
               }}
             >
               <Button
-                className={
-                  selectedTab === "pending" ? "primary-btn" : "text-btn"
-                }
+                className={selectedTab === "pending" ? "primary-btn" : "text-btn"}
                 variant={selectedTab === "pending" ? "contained" : "text"}
                 onClick={() => handleTab("pending")}
               >
                 Новые
               </Button>
               <Button
-                className={
-                  selectedTab === "signed" ? "primary-btn" : "text-btn"
-                }
+                className={selectedTab === "signed" ? "primary-btn" : "text-btn"}
                 variant={selectedTab === "signed" ? "contained" : "text"}
                 onClick={() => handleTab("signed")}
               >
@@ -120,10 +110,7 @@ export default function SignatureListCard({
             </Box>
           </Stack>
 
-          <Stack
-            spacing={1}
-            sx={{ height: "calc(100vh - 300px)", overflow: "auto" }}
-          >
+          <Stack spacing={1} sx={{ height: "calc(100vh - 300px)", overflow: "auto" }}>
             {documentsData?.map((doc) => (
               <SignatureListItem
                 key={doc.id}
@@ -135,10 +122,7 @@ export default function SignatureListCard({
           </Stack>
         </Stack>
       </CardLayout>
-      <Box
-        className="board-summary"
-        sx={{ position: "absolute", left: "0", right: "0", bottom: "0" }}
-      >
+      <Box className="board-summary" sx={{ position: "absolute", left: "0", right: "0", bottom: "0" }}>
         <BaseText2>{count} документов</BaseText2>
       </Box>
     </Box>

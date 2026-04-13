@@ -6,7 +6,7 @@ import Auth from "@/utils/Auth";
 import { useParams } from "next/navigation";
 import React from "react";
 
-export default function page() {
+function ShowFunnelDetails() {
   const params = useParams<{ id: string }>();
   return (
     <Auth>
@@ -15,4 +15,8 @@ export default function page() {
       </MainLayout>
     </Auth>
   );
+}
+
+export default function page() {
+  return <ShowFunnelDetails />;
 }
