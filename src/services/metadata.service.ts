@@ -9,10 +9,12 @@ export interface MetaDataResponse {
   privacy_policy: string;
   signature: {
     file: string;
+    id: string;
   };
   socials: string;
   stamp: {
     file: string;
+    id: string;
   };
   support_email: string;
   support_phone: string;

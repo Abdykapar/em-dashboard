@@ -15,14 +15,18 @@ import ArrowRight from "../../icons/ArrowRight";
 import ZoomInIcon from "../../icons/ZoomInIcon";
 import ZoomOutIcon from "../../icons/ZoomOutIcon";
 import PrimaryButton, { GreenButton } from "../buttons/Buttons";
+import {
+  createDocument,
+  deleteDocument,
+  downloadDocument,
+} from "@/services/document.service";
+import { enqueueSnackbar } from "notistack";
 
 type PdfJsLib = {
   GlobalWorkerOptions: {
     workerSrc: string;
   };
-  getDocument: (source: {
-    data: ArrayBuffer;
-  }) => {
+  getDocument: (source: { data: ArrayBuffer }) => {
     promise: Promise<PDFDocument>;
   };
 };
@@ -64,6 +68,14 @@ interface SignatureType {
 
 type PlacementMode = "signature" | "stamp" | null;
 type PreparedAsset = { dataURL: string; mimeType: string };
+type CachedPdfEntry = {
+  file: File;
+  pdf: PDFDocument;
+  totalPages: number;
+  pageImages: PageImage[];
+};
+
+const pdfDocumentCache = new Map<string, CachedPdfEntry>();
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -107,9 +119,9 @@ function ViewerHeader({
         <IconButton onClick={downloadSignedPDF}>
           <FrameIcon width="24px" height="24px" />
         </IconButton>
-        <IconButton>
+        {/* <IconButton>
           <PrintIcon />
-        </IconButton>
+        </IconButton> */}
         <IconButton component="label" role={undefined}>
           <ExportIcon />
           <VisuallyHiddenInput
@@ -370,7 +382,7 @@ function PdfView({
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
         <BaseText>
-          {pdfFile ? "Загрузка страницы..." : "Выберите документ для чтение"}
+          {pdfFile ? "Загрузка страницы..." : "Выберите документ для просмотра"}
         </BaseText>
       </Box>
     );
@@ -751,6 +763,10 @@ function ViewerFooter({
   startStampPlacement,
   zoom,
   setZoom,
+  isOwner,
+  onSend,
+  isSending,
+  hasPlacedAssets,
 }: {
   currentPage: number;
   totalPages: number;
@@ -760,6 +776,10 @@ function ViewerFooter({
   startStampPlacement: () => void;
   zoom: number;
   setZoom: (zoom: number) => void;
+  isOwner: boolean;
+  onSend: () => void;
+  isSending: boolean;
+  hasPlacedAssets: boolean;
 }) {
   const handlePrevious = () => {
     if (currentPage > 1) {
@@ -825,29 +845,47 @@ function ViewerFooter({
           padding: "12px",
         }}
       >
-        <PrimaryButton
-          label={
-            placementMode === "signature"
-              ? "Подпись: выберите место"
-              : "Подпись"
-          }
-          onClick={startSignaturePlacement}
-        />
-        <PrimaryButton
-          label={
-            placementMode === "stamp" ? "Печать: выберите место" : "Печать"
-          }
-          onClick={startStampPlacement}
-        />
-        <GreenButton label="Отправить" />
+        {isOwner && (
+          <>
+            <PrimaryButton
+              label={
+                placementMode === "signature"
+                  ? "Подпись: выберите место"
+                  : "Подпись"
+              }
+              onClick={startSignaturePlacement}
+            />
+            <PrimaryButton
+              label={
+                placementMode === "stamp" ? "Печать: выберите место" : "Печать"
+              }
+              onClick={startStampPlacement}
+            />
+          </>
+        )}
+        {hasPlacedAssets && (
+          <GreenButton onClick={onSend} loading={isSending} label="Отправить" />
+        )}
       </Box>
     </Stack>
   );
 }
 
-export default function SimplePDFViewer({ data }: { data: any }) {
-  const signatureImageUrlFromDb = data?.signature?.file;
-  const stampImageUrlFromDb = data?.stamp?.file;
+export default function SimplePDFViewer({
+  stamp,
+  signature,
+  isOwner,
+  selectedDocument,
+  fetchDocuments,
+}: {
+  stamp: any;
+  signature: any;
+  isOwner: boolean;
+  selectedDocument: { id: string; file: string } | null;
+  fetchDocuments: () => void;
+}) {
+  const signatureImageUrlFromDb = signature;
+  const stampImageUrlFromDb = stamp;
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -865,6 +903,10 @@ export default function SimplePDFViewer({ data }: { data: any }) {
   const pdfjsRef = useRef<PdfJsLib | null>(null);
   const renderingPagesRef = useRef<Set<number>>(new Set());
   const renderedPagesRef = useRef<Set<number>>(new Set());
+  const [isSending, setIsSending] = useState(false);
+  const [hasNewAddedFile, setHasNewAddedFile] = useState(false);
+  const [documentId, setDocumentId] = useState<string | null>(null);
+  const activeDocumentCacheKeyRef = useRef<string | null>(null);
 
   const ensurePdfJs = useCallback(async (): Promise<PdfJsLib> => {
     if (pdfjsRef.current) return pdfjsRef.current;
@@ -881,7 +923,7 @@ export default function SimplePDFViewer({ data }: { data: any }) {
 
   const convertUrlToPreparedAsset = useCallback(
     async (url: string): Promise<PreparedAsset> => {
-      const response = await fetch(url);
+      const response = await downloadDocument(url);
       if (!response.ok) {
         throw new Error(`Failed to fetch image: ${response.status}`);
       }
@@ -1006,6 +1048,67 @@ export default function SimplePDFViewer({ data }: { data: any }) {
     }
   }, []);
 
+  const loadPdfFile = useCallback(
+    async (file: File, cacheKey?: string) => {
+      setLoading(true);
+      try {
+        if (cacheKey) {
+          setHasNewAddedFile(false);
+          const cached = pdfDocumentCache.get(cacheKey);
+          if (cached) {
+            activeDocumentCacheKeyRef.current = cacheKey;
+            pdfDocRef.current = cached.pdf;
+            setPdfFile(cached.file);
+            setTotalPages(cached.totalPages);
+            setCurrentPage(1);
+            setPageImages(cached.pageImages);
+            setSignatures([]);
+            renderingPagesRef.current.clear();
+            renderedPagesRef.current.clear();
+            for (const page of cached.pageImages) {
+              renderedPagesRef.current.add(page.pageNumber);
+            }
+            return;
+          }
+        } else {
+          activeDocumentCacheKeyRef.current = null;
+        }
+
+        setPdfFile(file);
+        const pdfjs = await ensurePdfJs();
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf: PDFDocument = await pdfjs.getDocument({
+          data: arrayBuffer,
+        }).promise;
+        pdfDocRef.current = pdf;
+        renderedPagesRef.current.clear();
+        renderingPagesRef.current.clear();
+        setPageImages([]);
+        setTotalPages(pdf.numPages);
+        setCurrentPage(1);
+        await renderPage(1);
+        void renderPage(2);
+        setSignatures([]);
+
+        if (cacheKey) {
+          activeDocumentCacheKeyRef.current = cacheKey;
+          pdfDocumentCache.set(cacheKey, {
+            file,
+            pdf,
+            totalPages: pdf.numPages,
+            pageImages: [],
+          });
+        }
+      } catch (error) {
+        console.error("Error loading PDF:", error);
+        alert("Error loading PDF file");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [ensurePdfJs, renderPage],
+  );
+
   const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -1016,57 +1119,113 @@ export default function SimplePDFViewer({ data }: { data: any }) {
       return;
     }
 
-    setLoading(true);
-    setPdfFile(file);
-
-    try {
-      const pdfjs = await ensurePdfJs();
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf: PDFDocument = await pdfjs.getDocument({
-        data: arrayBuffer,
-      }).promise;
-      pdfDocRef.current = pdf;
-      renderedPagesRef.current.clear();
-      renderingPagesRef.current.clear();
-      setPageImages([]);
-      setTotalPages(pdf.numPages);
-      setCurrentPage(1);
-      await renderPage(1);
-      void renderPage(2);
-
-      setSignatures([]);
-    } catch (error) {
-      console.error("Error loading PDF:", error);
-      alert("Error loading PDF file");
-    } finally {
-      setLoading(false);
-    }
+    setHasNewAddedFile(true);
+    await loadPdfFile(file);
   };
 
   useEffect(() => {
-    void ensurePdfJs();
-  }, [ensurePdfJs]);
-
-  const downloadSignedPDF = async () => {
-    if (!pdfFile || signatures.length === 0) {
-      alert("No signatures to save");
+    if (!selectedDocument?.file) {
+      setDocumentId(null);
+      setPdfFile(null);
+      setCurrentPage(1);
+      setTotalPages(0);
+      setPageImages([]);
+      setSignatures([]);
+      setHasNewAddedFile(false);
+      setPlacementMode(null);
+      setLoading(false);
+      activeDocumentCacheKeyRef.current = null;
+      pdfDocRef.current = null;
+      renderingPagesRef.current.clear();
+      renderedPagesRef.current.clear();
       return;
     }
 
-    setLoading(true);
+    let isCancelled = false;
+    const cacheKey = `${selectedDocument.id}:${selectedDocument.file}`;
+    setDocumentId(selectedDocument.id);
 
-    try {
-      // Load the original PDF
-      const arrayBuffer = await pdfFile.arrayBuffer();
-      const signedPdfDoc = await PDFLibDocument.load(arrayBuffer);
-      const pages = signedPdfDoc.getPages();
-      const sourcePdf = pdfDocRef.current;
-      if (!sourcePdf) {
-        alert("PDF is not ready yet. Please try again.");
+    const loadSelectedDocument = async () => {
+      const cached = pdfDocumentCache.get(cacheKey);
+      if (cached) {
+        await loadPdfFile(cached.file, cacheKey);
         return;
       }
 
-      // Group signatures by page
+      try {
+        setLoading(true);
+        const response = await downloadDocument(selectedDocument.id);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch PDF: ${response.status}`);
+        }
+        const blob = await response.blob();
+        if (isCancelled) return;
+
+        const urlFileName =
+          selectedDocument.file.split("/").pop()?.split("?")[0] || "";
+        const fileName =
+          urlFileName ||
+          `document-${selectedDocument.id}.${blob.type.includes("pdf") ? "pdf" : "bin"}`;
+        const file = new File([blob], fileName, {
+          type: blob.type || "application/pdf",
+        });
+
+        await loadPdfFile(file, cacheKey);
+      } catch (error) {
+        console.error("Error loading selected document:", error);
+        if (!isCancelled) {
+          alert("Error loading selected document");
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadSelectedDocument();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedDocument, loadPdfFile]);
+
+  useEffect(() => {
+    const cacheKey = activeDocumentCacheKeyRef.current;
+    const pdf = pdfDocRef.current;
+    if (!cacheKey || !pdf || !pdfFile) return;
+
+    const previous = pdfDocumentCache.get(cacheKey);
+    const nextImages =
+      pageImages.length >= (previous?.pageImages.length || 0)
+        ? pageImages
+        : (previous?.pageImages ?? []);
+
+    pdfDocumentCache.set(cacheKey, {
+      file: pdfFile,
+      pdf,
+      totalPages,
+      pageImages: nextImages,
+    });
+  }, [pageImages, totalPages, pdfFile]);
+
+  const generateSignedPdfBytes = useCallback(
+    async (sourceFile?: File | null): Promise<Uint8Array> => {
+      const targetPdfFile = sourceFile ?? pdfFile;
+      if (!targetPdfFile) {
+        throw new Error("No PDF file provided");
+      }
+
+      if (signatures.length === 0) {
+        return new Uint8Array(await targetPdfFile.arrayBuffer());
+      }
+
+      const sourcePdf = pdfDocRef.current;
+      if (!sourcePdf) {
+        throw new Error("Source PDF is not ready");
+      }
+
+      const arrayBuffer = await targetPdfFile.arrayBuffer();
+      const signedPdfDoc = await PDFLibDocument.load(arrayBuffer);
+      const pages = signedPdfDoc.getPages();
+
       const signaturesByPage: { [key: string]: SignatureType[] } = {};
       signatures.forEach((sig) => {
         if (!signaturesByPage[sig.page]) {
@@ -1075,48 +1234,51 @@ export default function SimplePDFViewer({ data }: { data: any }) {
         signaturesByPage[sig.page].push(sig);
       });
 
-      // Add signatures to each page
+      const embeddedImageCache = new Map<string, any>();
+
       for (const [pageNum, pageSignatures] of Object.entries(
         signaturesByPage,
       )) {
-        const pageIndex = parseInt(pageNum);
+        const pageIndex = parseInt(pageNum, 10);
         const page = pages[pageIndex - 1];
+        if (!page) continue;
+
         const { width: pdfWidth, height: pdfHeight } = page.getSize();
         const sourcePage: PDFPage = await sourcePdf.getPage(pageIndex);
         const sourceViewport: PDFViewport = sourcePage.getViewport({
           scale: 2,
         });
 
-        // Display dimensions are viewport/2 in PdfView
         const originalDisplayWidth = sourceViewport.width / 2;
         const originalDisplayHeight = sourceViewport.height / 2;
-
-        // Scale factors to convert from display coordinates to PDF coordinates
         const scaleX = pdfWidth / originalDisplayWidth;
         const scaleY = pdfHeight / originalDisplayHeight;
 
         for (const signature of pageSignatures) {
           try {
-            // Convert signature to PNG and embed it
-            const signatureImageBytes = await fetch(signature.dataURL).then(
-              (res) => res.arrayBuffer(),
-            );
-            const isJpg =
-              signature.mimeType === "image/jpeg" ||
-              signature.mimeType === "image/jpg";
-            const signatureImage = isJpg
-              ? await signedPdfDoc.embedJpg(signatureImageBytes)
-              : await signedPdfDoc.embedPng(signatureImageBytes);
+            const mimeType = signature.mimeType || "image/png";
+            const cacheKey = `${mimeType}:${signature.dataURL}`;
+            let embeddedImage = embeddedImageCache.get(cacheKey);
 
-            // Convert display coordinates to PDF coordinates
-            // Note: signature coordinates are stored in original display coordinates (before any scaling)
+            if (!embeddedImage) {
+              const signatureImageBytes = await fetch(signature.dataURL).then(
+                (res) => res.arrayBuffer(),
+              );
+              const isJpg =
+                mimeType === "image/jpeg" || mimeType === "image/jpg";
+              embeddedImage = isJpg
+                ? await signedPdfDoc.embedJpg(signatureImageBytes)
+                : await signedPdfDoc.embedPng(signatureImageBytes);
+              embeddedImageCache.set(cacheKey, embeddedImage);
+            }
+
             const pdfX = signature.x * scaleX;
             const pdfY =
               pdfHeight - signature.y * scaleY - signature.height * scaleY;
             const pdfSigWidth = signature.width * scaleX;
             const pdfSigHeight = signature.height * scaleY;
 
-            page.drawImage(signatureImage, {
+            page.drawImage(embeddedImage, {
               x: pdfX,
               y: pdfY,
               width: pdfSigWidth,
@@ -1128,17 +1290,62 @@ export default function SimplePDFViewer({ data }: { data: any }) {
         }
       }
 
-      // Save the PDF
-      const pdfBytes = await signedPdfDoc.save();
+      return signedPdfDoc.save();
+    },
+    [pdfFile, signatures],
+  );
+
+  const downloadSignedPDF = async () => {
+    if (!pdfFile && !selectedDocument) {
+      alert("No PDF to download");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let sourceFile: File | null = pdfFile;
+
+      if (selectedDocument) {
+        const cacheKey = `${selectedDocument.id}:${selectedDocument.file}`;
+        const cached = pdfDocumentCache.get(cacheKey);
+
+        if (cached?.file) {
+          sourceFile = cached.file;
+        } else {
+          const response = await downloadDocument(selectedDocument.id);
+          if (!response.ok) {
+            throw new Error(`Failed to fetch PDF: ${response.status}`);
+          }
+          const blob = await response.blob();
+          const urlFileName =
+            selectedDocument.file.split("/").pop()?.split("?")[0] || "";
+          const fileName =
+            urlFileName ||
+            `document-${selectedDocument.id}.${blob.type.includes("pdf") ? "pdf" : "bin"}`;
+          sourceFile = new File([blob], fileName, {
+            type: blob.type || "application/pdf",
+          });
+        }
+      }
+
+      if (!sourceFile) {
+        throw new Error("No PDF file provided");
+      }
+
+      const pdfBytes = await generateSignedPdfBytes(sourceFile);
 
       // Create download link
-      const blob = new Blob([pdfBytes as Uint8Array<ArrayBuffer>], {
+      const blob = new Blob([Buffer.from(pdfBytes)], {
         type: "application/pdf",
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "signed-document.pdf";
+      link.download =
+        signatures.length > 0
+          ? "signed-document.pdf"
+          : sourceFile.name || "document.pdf";
       link.click();
 
       URL.revokeObjectURL(url);
@@ -1147,6 +1354,51 @@ export default function SimplePDFViewer({ data }: { data: any }) {
       alert("Error creating signed PDF. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSendPdf = async () => {
+    console.log("Attempting to send PDF with signatures...");
+    if (!pdfFile) {
+      alert("No PDF to send");
+      return;
+    }
+
+    try {
+      setIsSending(true);
+      const fileToSend =
+        signatures.length > 0
+          ? new File(
+              [
+                new Blob([
+                  new Uint8Array(await generateSignedPdfBytes()).buffer,
+                ]),
+              ],
+              pdfFile.name,
+              {
+                type: "application/pdf",
+              },
+            )
+          : pdfFile;
+      const data = new FormData();
+      data.append("file", fileToSend);
+      data.append("sign_status", isOwner ? "signed" : "pending");
+
+      const createdDocument = await createDocument(data);
+      if (!hasNewAddedFile && documentId) {
+        await deleteDocument(documentId);
+      }
+      setDocumentId(createdDocument.id);
+      setHasNewAddedFile(false);
+      enqueueSnackbar("Файл успешно загружен", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      fetchDocuments();
+    } catch (error) {
+      console.error("Error sending PDF:", error);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -1222,6 +1474,10 @@ export default function SimplePDFViewer({ data }: { data: any }) {
           startStampPlacement={startStampPlacement}
           zoom={zoom}
           setZoom={setZoom}
+          isOwner={isOwner}
+          onSend={handleSendPdf}
+          isSending={isSending}
+          hasPlacedAssets={signatures.length > 0 || hasNewAddedFile}
         />
       </Box>
     </CardLayout>

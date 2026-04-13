@@ -1,5 +1,6 @@
 import { RequestResponse } from "@/types";
-import { apiFetch } from "./http";
+import { API_URL, apiFetch } from "./http";
+import { ObjectToQueryString } from "@/utils/helpers";
 
 interface Label {
   id: string;
@@ -19,16 +20,26 @@ export interface DocumentInterface {
   description: string;
 }
 
-export async function getList(): Promise<RequestResponse<DocumentInterface>> {
-  return apiFetch("documents/");
+export async function getList(
+  params: object,
+): Promise<RequestResponse<DocumentInterface>> {
+  return apiFetch(`documents/${params ? ObjectToQueryString(params) : ""}`);
 }
 
 export async function getDocument(id: string): Promise<DocumentInterface> {
   return apiFetch(`documents/${id}/`);
 }
 
-export async function downloadDocument(id: string): Promise<DocumentInterface> {
-  return apiFetch(`documents/${id}/download/`);
+export async function downloadDocument(id: string): Promise<any> {
+  const auth = localStorage?.getItem("auth");
+  const token = auth ? JSON.parse(auth).token : "";
+  return fetch(`${API_URL}documents/${id}/download/`, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 }
 
 export async function deleteDocument(id: string): Promise<DocumentInterface> {

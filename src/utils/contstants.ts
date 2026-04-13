@@ -540,6 +540,7 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "manage_sales_funnels",
     "full_users_access",
   ],
+  [PERMISSIONS.SIGNATURES]: ["full_documents_access"],
 };
 
 export const PERMISSION_ACCESSES = {
