@@ -168,9 +168,33 @@ export default function TaskBoard({ data, fetch }: { data?: any; fetch?: () => v
           items={newItems}
           readonly={!isManagerProdaj}
         />
-        <Board title="В обработке" items={pendingItems} readonly={!isManagerProdaj} />
-        <Board title="Подготовка документов" items={documentItems} readonly={!isManagerProdaj} />
-        <Board title="Закрытие сделки" items={dealClosingItems} readonly={!isManagerProdaj} />
+        <Board
+          title="В обработке"
+          items={pendingItems}
+          handleClick={(item: any) => {
+            setCurrentItem(item);
+            setOpen(true);
+          }}
+          readonly={!isManagerProdaj}
+        />
+        <Board
+          title="Подготовка документов"
+          handleClick={(item: any) => {
+            setCurrentItem(item);
+            setOpen(true);
+          }}
+          items={documentItems}
+          readonly={!isManagerProdaj}
+        />
+        <Board
+          title="Закрытие сделки"
+          items={dealClosingItems}
+          handleClick={(item: any) => {
+            setCurrentItem(item);
+            setOpen(true);
+          }}
+          readonly={!isManagerProdaj}
+        />
       </Box>
 
       <Modal data={currentItem} fetch={fetch} />
