@@ -1,13 +1,17 @@
+"use client";
+
 import MainLayout from "@/components/layouts/MainLayout";
 import FunnelDetails from "@/components/pages/funnel/FunnelDetails";
 import Auth from "@/utils/Auth";
+import { useParams } from "next/navigation";
 import React from "react";
 
 export default function page() {
+  const params = useParams<{ id: string }>();
   return (
     <Auth>
       <MainLayout>
-        <FunnelDetails />
+        <FunnelDetails id={params.id} />
       </MainLayout>
     </Auth>
   );

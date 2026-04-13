@@ -18,6 +18,7 @@ export interface LoginUser {
     id: string;
     file: string;
   } | null;
+  id: string;
 }
 
 export interface CreateUser {
