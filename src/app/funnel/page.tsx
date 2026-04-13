@@ -44,7 +44,13 @@ function HandleFunnelPage() {
     return <ShowFunnelDetails />;
   }
 
-  return <FunnelPage />;
+  return (
+    <Auth>
+      <MainLayout>
+        <FunnelPage />
+      </MainLayout>
+    </Auth>
+  );
 }
 
 export default function page() {
