@@ -12,14 +12,7 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useMemo, useState } from "react";
 import UserInfoModal from "@/components/elements/UserInfoModal";
 import UsersListSlider from "@/components/elements/UsersListSlider";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
@@ -141,55 +134,55 @@ export default function UsersContent({
           data_source: value?.data_source,
           search: value?.search,
           status: value?.status?.value,
-          sort,
+          sort
         });
     },
-    [fetch, value],
+    [fetch, value]
   );
 
-  const isFetchingRef = useRef(false);
-  const hasMoreRef = useRef(true);
-  const prevDataLengthRef = useRef(0);
-  useEffect(() => {
-    if (!isLoading) {
-      if (isFetchingRef.current && data.length === prevDataLengthRef.current) {
-        hasMoreRef.current = false;
-      }
-      isFetchingRef.current = false;
-      prevDataLengthRef.current = data.length;
-    }
-  }, [data.length, isLoading]);
+  // const isFetchingRef = useRef(false);
+  // const hasMoreRef = useRef(true);
+  // const prevDataLengthRef = useRef(0);
+  // useEffect(() => {
+  //   if (!isLoading) {
+  //     if (isFetchingRef.current && data.length === prevDataLengthRef.current) {
+  //       hasMoreRef.current = false;
+  //     }
+  //     isFetchingRef.current = false;
+  //     prevDataLengthRef.current = data.length;
+  //   }
+  // }, [data.length, isLoading]);
 
-  useEffect(() => {
-    if (typeof count === "number") {
-      hasMoreRef.current = data.length < count;
-    }
-  }, [count, data.length]);
+  // useEffect(() => {
+  //   if (typeof count === "number") {
+  //     hasMoreRef.current = data.length < count;
+  //   }
+  // }, [count, data.length]);
 
-  const loadMore = useCallback(() => {
-    if (isLoading || isFetchingRef.current || !hasMoreRef.current) return;
-    if (typeof count === "number" && data.length >= count) {
-      hasMoreRef.current = false;
-      return;
-    }
-    isFetchingRef.current = true;
-    fetch({
-      data_source: value?.data_source,
-      search: value?.search,
-      status: value?.status?.value,
-      sort: value?.sort,
-      append: true,
-    });
-  }, [
-    count,
-    data.length,
-    fetch,
-    isLoading,
-    value?.data_source,
-    value?.search,
-    value?.sort,
-    value?.status?.value,
-  ]);
+  // const loadMore = useCallback(() => {
+  //   if (isLoading || isFetchingRef.current || !hasMoreRef.current) return;
+  //   if (typeof count === "number" && data.length >= count) {
+  //     hasMoreRef.current = false;
+  //     return;
+  //   }
+  //   isFetchingRef.current = true;
+  //   fetch({
+  //     data_source: value?.data_source,
+  //     search: value?.search,
+  //     status: value?.status?.value,
+  //     sort: value?.sort,
+  //     append: true,
+  //   });
+  // }, [
+  //   count,
+  //   data.length,
+  //   fetch,
+  //   isLoading,
+  //   value?.data_source,
+  //   value?.search,
+  //   value?.sort,
+  //   value?.status?.value,
+  // ]);
 
   const tableLoadingType = isLoading ? "progress" : "none";
 
@@ -222,7 +215,7 @@ export default function UsersContent({
       setSort(nextSort);
       fetchData(nextSort);
     },
-    [fetchData],
+    [fetchData]
   );
 
   const columns: DefaultTableColumnType[] = [
@@ -234,7 +227,7 @@ export default function UsersContent({
         <Wrapper onSort={handleSort} field="total_amount" currentSort={sort}>
           {children}
         </Wrapper>
-      ),
+      )
     },
     {
       key: "monthly_payment",
@@ -243,9 +236,9 @@ export default function UsersContent({
         <Wrapper onSort={handleSort} field="monthly_payment" currentSort={sort}>
           {children}
         </Wrapper>
-      ),
+      )
     },
-    { key: "square_meters", title: "кв2м" },
+    { key: "square_meters", title: "кв2м" }
   ];
 
   const rows: DefaultTableRowType[] = useMemo(() => {
@@ -254,7 +247,7 @@ export default function UsersContent({
       total_amount: paymentAmount(item.total_amount),
       monthly_payment: paymentAmount(item.monthly_payment),
       square_meters: `${item.square_meters} кв2м`,
-      data: item,
+      data: item
     }));
   }, [data]);
 
@@ -270,16 +263,10 @@ export default function UsersContent({
         search: value?.search,
         data_source: value?.data_source,
         status: value?.status?.value,
-        sort: value?.sort,
+        sort: value?.sort
       });
     },
-    [
-      fetch,
-      value?.data_source,
-      value?.search,
-      value?.sort,
-      value?.status?.value,
-    ],
+    [fetch, value?.data_source, value?.search, value?.sort, value?.status?.value]
   );
 
   return (
@@ -298,7 +285,7 @@ export default function UsersContent({
               paginationProps={{
                 count: Math.ceil((count ?? 0) / 10),
                 onChange: handlePagination,
-                page: currentPage,
+                page: currentPage
               }}
             />
           ) : (
@@ -309,17 +296,13 @@ export default function UsersContent({
               paginationProps={{
                 count: Math.ceil((count ?? 0) / 10),
                 onChange: handlePagination,
-                page: currentPage,
+                page: currentPage
               }}
             />
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal
-        openModal={show}
-        setOpenModal={setShow}
-        data={selectedUser}
-      />
+      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
     </>
   );
 }
