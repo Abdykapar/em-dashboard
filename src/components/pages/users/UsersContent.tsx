@@ -12,19 +12,27 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import UserInfoModal from '@/components/elements/UserInfoModal';
-import UsersListSlider from '@/components/elements/UsersListSlider';
-import BaseInputForm from '@/components/elements/forms/BaseInputForm';
-import { paymentAmount } from '@/utils/helpers';
-import SinglePageContext from '@/utils/context/SinglePageContext';
-import SortIcon from '@/components/icons/SortIcon';
-import useSearchHook from '@/hooks/useSearchHook';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import UserInfoModal from "@/components/elements/UserInfoModal";
+import UsersListSlider from "@/components/elements/UsersListSlider";
+import BaseInputForm from "@/components/elements/forms/BaseInputForm";
+import { paymentAmount } from "@/utils/helpers";
+import SinglePageContext from "@/utils/context/SinglePageContext";
+import SortIcon from "@/components/icons/SortIcon";
+import useSearchHook from "@/hooks/useSearchHook";
 
 function ContentHeader({ count }: { count?: number }) {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
-  const fetchSearchFunc = (params: any) => value?.fetch({ data_source: value?.data_source, ...params });
+  const fetchSearchFunc = (params: any) =>
+    value?.fetch({ data_source: value?.data_source, ...params });
   const { debouncedRef } = useSearchHook(fetchSearchFunc);
 
   const handleSearch = useCallback(
@@ -32,32 +40,36 @@ function ContentHeader({ count }: { count?: number }) {
       setValue?.({ ...value, search: e.target.value });
       debouncedRef.current({ search: e.target.value, page: 0 });
     },
-    [debouncedRef, setValue, value]
+    [debouncedRef, setValue, value],
   );
 
   return (
     <Box
       sx={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between'
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
       }}
     >
       <GeneralInfoCard
         Icon={<WalletIcon />}
-        title='Поступление'
-        mainText='4 000 000 сом'
-        date='Обновлен: 14:45 10.02.2025'
+        title="Поступление"
+        mainText="4 000 000 сом"
+        date="Обновлен: 14:45 10.02.2025"
       />
       <GeneralInfoCard
-        Icon={<Profile2UserIcon color='var(--mui-palette-text-secondary)' />}
-        title='Общие клиенты'
-        mainText={count ?? '0'}
-        date='Обновлен: 14:45 10.02.2025'
+        Icon={<Profile2UserIcon color="var(--mui-palette-text-secondary)" />}
+        title="Общие клиенты"
+        mainText={count ?? "0"}
+        date="Обновлен: 14:45 10.02.2025"
       />
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <BaseInputForm handleChange={handleSearch} Icon={SearchIcon} placeholder='Кого ищите?' />
+      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <BaseInputForm
+          handleChange={handleSearch}
+          Icon={SearchIcon}
+          placeholder="Кого ищите?"
+        />
         <IconButton>
           <ExcelIcon />
         </IconButton>
@@ -70,7 +82,7 @@ function Wrapper({
   children,
   onSort,
   field,
-  currentSort
+  currentSort,
 }: {
   children: React.ReactNode;
   onSort?: (sort: string) => void;
@@ -78,11 +90,23 @@ function Wrapper({
   currentSort: string;
 }) {
   const handleSort = () => {
-    const generatedSort = currentSort === field ? `-${field}` : currentSort === `-${field}` ? field : field;
+    const generatedSort =
+      currentSort === field
+        ? `-${field}`
+        : currentSort === `-${field}`
+          ? field
+          : field;
     onSort?.(generatedSort);
   };
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: "0.5rem",
+        alignItems: "center",
+      }}
+    >
       {children}
       <IconButton onClick={handleSort}>
         <SortIcon />
@@ -95,7 +119,8 @@ export default function UsersContent({
   data,
   count,
   isLoading,
-  fetch
+  fetch,
+  currentPage,
 }: {
   data?: any;
   count?: number;
@@ -116,10 +141,10 @@ export default function UsersContent({
           data_source: value?.data_source,
           search: value?.search,
           status: value?.status?.value,
-          sort
+          sort,
         });
     },
-    [fetch, value]
+    [fetch, value],
   );
 
   const isFetchingRef = useRef(false);
@@ -153,7 +178,7 @@ export default function UsersContent({
       search: value?.search,
       status: value?.status?.value,
       sort: value?.sort,
-      append: true
+      append: true,
     });
   }, [
     count,
@@ -163,41 +188,41 @@ export default function UsersContent({
     value?.data_source,
     value?.search,
     value?.sort,
-    value?.status?.value
+    value?.status?.value,
   ]);
 
   const tableLoadingType = isLoading ? "progress" : "none";
 
-  useEffect(() => {
-    if (isLoading) return;
-    const fullHeight = document.documentElement.scrollHeight;
-    const windowHeight = window.innerHeight;
-    if (windowHeight >= fullHeight - 50) {
-      loadMore();
-    }
-  }, [data.length, isLoading, loadMore]);
+  // useEffect(() => {
+  //   if (isLoading) return;
+  //   const fullHeight = document.documentElement.scrollHeight;
+  //   const windowHeight = window.innerHeight;
+  //   if (windowHeight >= fullHeight - 50) {
+  //     loadMore();
+  //   }
+  // }, [data.length, isLoading, loadMore]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const fullHeight = document.documentElement.scrollHeight;
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     const scrollTop = window.scrollY;
+  //     const windowHeight = window.innerHeight;
+  //     const fullHeight = document.documentElement.scrollHeight;
 
-      if (windowHeight + scrollTop >= fullHeight - 200) {
-        loadMore();
-      }
-    };
+  //     if (windowHeight + scrollTop >= fullHeight - 200) {
+  //       loadMore();
+  //     }
+  //   };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [loadMore]);
+  //   window.addEventListener("scroll", handleScroll, { passive: true });
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, [loadMore]);
 
   const handleSort = useCallback(
     (nextSort: string) => {
       setSort(nextSort);
       fetchData(nextSort);
     },
-    [fetchData]
+    [fetchData],
   );
 
   const columns: DefaultTableColumnType[] = [
@@ -206,21 +231,21 @@ export default function UsersContent({
       key: "total_amount",
       title: "Обащая сумма",
       Wrapper: ({ children }) => (
-        <Wrapper onSort={handleSort} field='total_amount' currentSort={sort}>
+        <Wrapper onSort={handleSort} field="total_amount" currentSort={sort}>
           {children}
         </Wrapper>
-      )
+      ),
     },
     {
       key: "monthly_payment",
       title: "Эжемесячно",
       Wrapper: ({ children }) => (
-        <Wrapper onSort={handleSort} field='monthly_payment' currentSort={sort}>
+        <Wrapper onSort={handleSort} field="monthly_payment" currentSort={sort}>
           {children}
         </Wrapper>
-      )
+      ),
     },
-    { key: "square_meters", title: "кв2м" }
+    { key: "square_meters", title: "кв2м" },
   ];
 
   const rows: DefaultTableRowType[] = useMemo(() => {
@@ -229,7 +254,7 @@ export default function UsersContent({
       total_amount: paymentAmount(item.total_amount),
       monthly_payment: paymentAmount(item.monthly_payment),
       square_meters: `${item.square_meters} кв2м`,
-      data: item
+      data: item,
     }));
   }, [data]);
 
@@ -237,6 +262,25 @@ export default function UsersContent({
     setShow(true);
     setSelectedUser(data);
   }, []);
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      fetch({
+        page: page - 1,
+        search: value?.search,
+        data_source: value?.data_source,
+        status: value?.status?.value,
+        sort: value?.sort,
+      });
+    },
+    [
+      fetch,
+      value?.data_source,
+      value?.search,
+      value?.sort,
+      value?.status?.value,
+    ],
+  );
 
   return (
     <>
@@ -251,13 +295,31 @@ export default function UsersContent({
               isLoading={isLoading}
               handleClick={(row: DefaultTableRowType) => handleClick(row?.data)}
               loadingType={tableLoadingType}
+              paginationProps={{
+                count: Math.ceil((count ?? 0) / 10),
+                onChange: handlePagination,
+                page: currentPage,
+              }}
             />
           ) : (
-            <UsersListSlider isLoading={isLoading} data={data} handleClick={handleClick} />
+            <UsersListSlider
+              isLoading={isLoading}
+              data={data}
+              handleClick={handleClick}
+              paginationProps={{
+                count: Math.ceil((count ?? 0) / 10),
+                onChange: handlePagination,
+                page: currentPage,
+              }}
+            />
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
+      <UserInfoModal
+        openModal={show}
+        setOpenModal={setShow}
+        data={selectedUser}
+      />
     </>
   );
 }

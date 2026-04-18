@@ -7,7 +7,7 @@ import { useClientsList } from "@/hooks/service/useClientsList";
 import { useSourceList } from "@/hooks/service/useSourceList";
 import RowVerticalIcon from "@/components/icons/RowVerticalIcon";
 import LinearSettingsIcon from "@/components/icons/LinearSettingsIcon";
-import SinglePageContext from '@/utils/context/SinglePageContext';
+import SinglePageContext from "@/utils/context/SinglePageContext";
 import { BuildingInterface } from "@/services/building.service";
 
 const all = { name: "Все", value: "all" };
@@ -24,13 +24,15 @@ export default function UsersPage() {
     tab: all,
     view: menus[0],
     search: "",
-    data_source: "all"
+    data_source: "all",
   });
 
-    const options = (sources ?? []) as BuildingInterface[];
+  const options = (sources ?? []) as BuildingInterface[];
 
   return (
-    <SinglePageContext.Provider value={{ value: { ...value, fetch }, setValue }}>
+    <SinglePageContext.Provider
+      value={{ value: { ...value, fetch }, setValue }}
+    >
       <Stack spacing={3}>
         <UsersHeader sources={options} menus={menus} />
         <UsersContent
