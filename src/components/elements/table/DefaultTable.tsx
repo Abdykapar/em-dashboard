@@ -31,10 +31,10 @@ export default function DefaultTable({
 }) {
   return (
     <>
-      {isLoading && loadingType === 'skeleton' ? (
+      {isLoading && loadingType === "skeleton" ? (
         <TableSkeleton />
       ) : (
-        <table className='default-table'>
+        <table className="default-table">
           <thead>
             <tr>
               {columns.map((i: DefaultTableColumnType) => (
@@ -47,19 +47,19 @@ export default function DefaultTable({
               <tr
                 key={index}
                 onClick={() => handleClick && handleClick(r)}
-                style={{ cursor: handleClick ? 'pointer' : 'default' }}
+                style={{ cursor: handleClick ? "pointer" : "default" }}
               >
                 {columns.map((c, i) => (
-                  <td key={r.name + ' cells ' + r.id + ' ' + i}>{r[c.key]}</td>
+                  <td key={r.name + " cells " + r.id + " " + i}>{r[c.key]}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {loadingType === 'progress' && (
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress color='inherit' enableTrackSlot size='30px' />
+      {loadingType === "progress" && isLoading && (
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <CircularProgress color="inherit" enableTrackSlot size="30px" />
         </Box>
       )}
       {paginationProps?.count ? <BasePagination {...paginationProps} /> : null}

@@ -1,14 +1,15 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UserInterface, usersList } from "@/services/user.service";
 import { useEffect, useState } from "react";
 
-export function useUsersQuery(init = true) {
+export function useUsersQuery(init = true, params?: any) {
   const [data, setData] = useState<UserInterface[]>([]);
   const [count, setCount] = useState(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (init) {
-      getData();
+      getData(params);
     }
   }, []);
 
@@ -19,20 +20,14 @@ export function useUsersQuery(init = true) {
     status?: string;
     permission?: string;
   }) => {
-    const {
-      exclude_clients = true,
-      page = 0,
-      pageSize = 10,
-      status,
-      permission,
-    } = params ?? {};
+    const { exclude_clients = true, page = 0, pageSize = 10, status, permission } = params ?? {};
     setIsLoading(true);
     usersList({
       exclude_clients,
       limit: pageSize,
       offset: page * pageSize,
       status: status === "all" ? "" : status,
-      permission,
+      permission
     })
       .then((res) => {
         setData(res.results);

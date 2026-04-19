@@ -1,15 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import GeneralInfoCard from "@/components/elements/cards/GeneralInfoCard";
 import DefaultTable, {
   DefaultTableColumnType,
-  DefaultTableRowType,
+  DefaultTableRowType
 } from "@/components/elements/table/DefaultTable";
-import ExcelIcon from "@/components/icons/ExcelIcon";
-import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
-import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { useCallback, useContext, useMemo, useState } from "react";
@@ -20,6 +16,7 @@ import { paymentAmount } from "@/utils/helpers";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import SortIcon from "@/components/icons/SortIcon";
 import useSearchHook from "@/hooks/useSearchHook";
+import PeopleIcon from "@/components/icons/PeopleIcon";
 
 function ContentHeader({ count }: { count?: number }) {
   const context = useContext(SinglePageContext);
@@ -40,32 +37,32 @@ function ContentHeader({ count }: { count?: number }) {
     <Box
       sx={{
         display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
+        alignItems: "center",
+        justifyContent: "space-between"
       }}
     >
-      <GeneralInfoCard
+      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <PeopleIcon />
+        <span>{count}</span>
+      </Box>
+      {/* <GeneralInfoCard
         Icon={<WalletIcon />}
         title="Поступление"
         mainText="4 000 000 сом"
         date="Обновлен: 14:45 10.02.2025"
-      />
-      <GeneralInfoCard
+      /> */}
+      {/* <GeneralInfoCard
         Icon={<Profile2UserIcon color="var(--mui-palette-text-secondary)" />}
         title="Общие клиенты"
         mainText={count ?? "0"}
         date="Обновлен: 14:45 10.02.2025"
-      />
+      /> */}
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        <BaseInputForm
-          handleChange={handleSearch}
-          Icon={SearchIcon}
-          placeholder="Кого ищите?"
-        />
-        <IconButton>
+      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem", justifyContent: "space-between" }}>
+        <BaseInputForm handleChange={handleSearch} Icon={SearchIcon} placeholder="Кого ищите?" />
+        {/* <IconButton>
           <ExcelIcon />
-        </IconButton>
+        </IconButton> */}
       </Box>
     </Box>
   );
