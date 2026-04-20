@@ -27,129 +27,129 @@ export const roles = [
   {
     title: "Главная",
     icon: MainRoleIcon,
-    key: "main",
+    key: "main"
   },
   {
     title: "Задачи",
     icon: DashboardIcon,
-    key: "tasks",
+    key: "tasks"
   },
   {
     title: "Бухгалтерия",
     icon: Accounting,
-    key: "accounting",
+    key: "accounting"
   },
   {
     title: "Аналитика",
     icon: AnalyticsIcon,
-    key: "analytics",
+    key: "analytics"
   },
   {
     title: "Объекты",
     icon: ObjectsIcon,
-    key: "objects",
+    key: "objects"
   },
   {
     title: "Заявки",
     icon: NoteIcon,
-    key: "applications",
+    key: "applications"
   },
   {
     title: "Сотрудники",
     icon: EmployeeIcon,
-    key: "employee",
+    key: "employee"
   },
   {
     title: "Документы",
     icon: FolderOpenIcon,
-    key: "documents",
+    key: "documents"
   },
   {
     title: "Клиенты",
     icon: PeopleIcon,
-    key: "clients",
+    key: "clients"
   },
   {
     title: "Чат",
     icon: MessagesIcon,
-    key: "chat",
+    key: "chat"
   },
   {
     title: "Блокнот",
     icon: ArchiveBookIcon,
-    key: "notebook",
+    key: "notebook"
   },
   {
     title: "Воронка",
     icon: FilterIcon,
-    key: "funnel",
+    key: "funnel"
   },
   {
     title: "На подпись",
     icon: EditIcon,
-    key: "for_signature",
+    key: "for_signature"
   },
   {
     title: "Рейтинг",
     icon: RatingIcon,
-    key: "rating",
-  },
+    key: "rating"
+  }
 ];
 
 export const month = [
   {
     key: 1,
-    name: "Январь",
+    name: "Январь"
   },
   {
     key: 2,
-    name: "Февраль",
+    name: "Февраль"
   },
   {
     key: 3,
-    name: "Март",
+    name: "Март"
   },
   {
     key: 4,
-    name: "Апрель",
+    name: "Апрель"
   },
   {
     key: 5,
-    name: "Май",
+    name: "Май"
   },
   {
     key: 6,
-    name: "Июнь",
+    name: "Июнь"
   },
   {
     key: 7,
-    name: "Июль",
+    name: "Июль"
   },
   {
     key: 8,
-    name: "Август",
+    name: "Август"
   },
   {
     key: 9,
-    name: "Сентябрь",
+    name: "Сентябрь"
   },
   {
     key: 10,
-    name: "Октябрь",
+    name: "Октябрь"
   },
   {
     key: 11,
-    name: "Ноябрь",
+    name: "Ноябрь"
   },
   {
     key: 12,
-    name: "Декабрь",
-  },
+    name: "Декабрь"
+  }
 ];
 
 export const CalendarType = {
   MONTHLY: "month",
-  WEEKLY: "week",
+  WEEKLY: "week"
 };
 
 export const PERMISSIONS = {
@@ -174,7 +174,7 @@ export const PERMISSIONS = {
   EMPLOYEE: "employee",
   SETTINGS: "settings",
   JOURNAL: "logs",
-  ADMIN_CLIENTS: "admin_clients",
+  ADMIN_CLIENTS: "admin_clients"
 };
 
 export const permissionLabels = {
@@ -195,38 +195,38 @@ export const permissionLabels = {
   clients: "Клиенты",
   buildings: "Объекты",
   admin_clients: "Админ Клиенты",
-  logs: "Журнал действий",
+  logs: "Журнал действий"
 };
 
 export const extraFunctionPermissions = {
   [PERMISSIONS.BUILDINGS]: {
     manage_buildings: "Бронировать & Продажа",
-    share: "Только делиться",
+    share: "Только делиться"
   },
   [PERMISSIONS.STAFF_REQUESTS]: {
     manage_issues: "Управлять вопросами",
-    view_only: "Только просмотр",
+    view_only: "Только просмотр"
   },
   [PERMISSIONS.USERS]: {
     manage_users: "Управлять пользователями",
-    view_only: "Только просмотр",
+    view_only: "Только просмотр"
   },
   [PERMISSIONS.DOCUMENTS]: {
     manage_documents: "Управлять документами",
-    view_only: "Только просмотр",
+    view_only: "Только просмотр"
   },
   [PERMISSIONS.CLIENTS]: {
     manage_clients: "Управлять клиентами",
-    view_only: "Только просмотр",
+    view_only: "Только просмотр"
   },
   [PERMISSIONS.CHAT]: {
     full_access: "Полный доступ",
-    view_only: "Только просмотр",
+    view_only: "Только просмотр"
   },
   [PERMISSIONS.SALES_FUNNELS]: {
     manage_funnels: "Управлять воронками",
-    view_only: "Только просмотр",
-  },
+    view_only: "Только просмотр"
+  }
 };
 
 export const extraFunctionsList = [
@@ -236,7 +236,7 @@ export const extraFunctionsList = [
   PERMISSIONS.DOCUMENTS,
   PERMISSIONS.CLIENTS,
   PERMISSIONS.CHAT,
-  PERMISSIONS.SALES_FUNNELS,
+  PERMISSIONS.SALES_FUNNELS
 ];
 
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
@@ -260,7 +260,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_users_access: "Админ",
   manage_buildings: "Менеджер продаж",
   full_clients_access: "Клиенты",
-  manage_clients: "Админ клиенты",
+  manage_clients: "Админ клиенты"
 };
 
 export const OWNER_PERMISSIONS = ["full_users_access"];
@@ -286,7 +286,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.GENERAL]: "/general",
   [PERMISSIONS.SETTINGS]: "/settings",
   [PERMISSIONS.JOURNAL]: "/journal",
-  [PERMISSIONS.ISSUES]: "/tasks",
+  [PERMISSIONS.ISSUES]: "/tasks"
 };
 
 export const menuItems = [
@@ -294,49 +294,49 @@ export const menuItems = [
     key: PERMISSIONS.MAIN,
     name: "Главная",
     Icon: MainRoleIcon,
-    href: "main",
+    href: "main"
   },
   {
     key: PERMISSIONS.ACCOUNTING,
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
-    href: "accounting",
+    href: "accounting"
   },
   {
     key: PERMISSIONS.ANALYTICS,
     name: "Аналитика",
     Icon: PresentationIcon,
-    href: "analytics",
+    href: "analytics"
   },
   {
     key: PERMISSIONS.STAFF_REQUESTS,
     name: "Заявки",
     Icon: NoteIcon,
-    href: "applications",
+    href: "applications"
   },
   {
     key: PERMISSIONS.EMPLOYEE,
     name: "Сотрудники",
     Icon: Profile2UserIcon,
-    href: "employee",
+    href: "employee"
   },
   {
     key: PERMISSIONS.ISSUES,
     name: "Задачи",
     Icon: TaskSquareIcon,
-    href: "tasks",
+    href: "tasks"
   },
   {
     key: "general",
     name: "Общие",
     Icon: MainIcon,
-    href: "/",
+    href: "/"
   },
   {
     key: PERMISSIONS.JOURNAL,
     name: "Журнал действии",
     Icon: JournalIcon,
-    href: "journal",
+    href: "journal"
   },
   {
     key: "roles",
@@ -348,21 +348,21 @@ export const menuItems = [
         key: "admin/general",
         code: "full_users_access",
         name: "Общие",
-        href: "admin/general",
+        href: "admin/general"
       },
       {
         key: "admin/role",
         code: "full_roles_access",
         href: "admin/role",
-        name: "Роли",
+        name: "Роли"
       },
       {
         href: "admin/employee",
         code: "full_users_access",
         key: "admin/employee",
-        name: "Новый Сотрудник",
-      },
-    ],
+        name: "Новый Сотрудник"
+      }
+    ]
   },
   //   {
   //     key: "dashboard",
@@ -383,19 +383,19 @@ export const menuItems = [
       {
         href: "clients/main",
         code: "clients/main",
-        name: "Клиенты 1С",
-      },
+        name: "Клиенты 1С"
+      }
       // {
       //   href: 'clients/base',
       //   name: 'База клиентов'
       // }
-    ],
+    ]
   },
   {
     href: "users",
     name: "Клиенты",
     Icon: ClientIcon,
-    key: "owner_clients",
+    key: "owner_clients"
   },
   // {
   //   key: PERMISSIONS.DOCUMENTS,
@@ -407,44 +407,44 @@ export const menuItems = [
     key: PERMISSIONS.OBJECTS,
     href: "objects",
     name: "Объекты",
-    Icon: ObjectsIcon,
+    Icon: ObjectsIcon
   },
   {
     key: PERMISSIONS.BUILDINGS,
     href: "buildings",
     name: "Объекты",
-    Icon: ObjectsIcon,
+    Icon: ObjectsIcon
   },
   {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
-    Icon: ArchiveBookIcon,
+    Icon: ArchiveBookIcon
   },
   {
     href: "chat",
     key: PERMISSIONS.CHAT,
     name: "Чат",
-    Icon: MessagesIcon,
+    Icon: MessagesIcon
   },
   {
     href: "funnel",
     key: PERMISSIONS.SALES_FUNNELS,
     name: "Воронка",
-    Icon: FilterIcon,
+    Icon: FilterIcon
   },
   {
     key: PERMISSIONS.SIGNATURES,
     href: "signature",
     name: "На подпись",
-    Icon: EditIcon,
+    Icon: EditIcon
   },
   {
     href: "rating",
     key: PERMISSIONS.RATING,
     name: "Рейтинг",
-    Icon: MedalIcon,
-  },
+    Icon: MedalIcon
+  }
 ];
 
 export const OWNER_LINKS = [
@@ -464,7 +464,7 @@ export const OWNER_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.GENERAL],
   PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS],
   // PERMISSIONS_LINKS[PERMISSIONS.ROLES],
-  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS],
+  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS]
 ];
 
 export const ADMIN_LINKS = [
@@ -474,20 +474,17 @@ export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
   PERMISSIONS_LINKS[PERMISSIONS.CHAT],
   PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
-  PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS],
+  PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS]
 ];
 
-export const NOT_NEEDED_TOKEN_LINKS = [
-  "/user/setup-password/",
-  "/reset-password",
-];
+export const NOT_NEEDED_TOKEN_LINKS = ["/user/setup-password/", "/reset-password"];
 
 export const PAYMENT_STATUSES = {
   PAID: "paid",
   PARTIAL: "partial",
   OVERDUE: "overdue",
   OVERPAYMENT: "overpay",
-  UNPAID: "unpaid",
+  UNPAID: "unpaid"
 };
 
 export const PAYMENT_STATUS_LABELS: { [key: string]: string } = {
@@ -495,7 +492,7 @@ export const PAYMENT_STATUS_LABELS: { [key: string]: string } = {
   [PAYMENT_STATUSES.PARTIAL]: "Частично",
   [PAYMENT_STATUSES.OVERDUE]: "Просрочено",
   [PAYMENT_STATUSES.OVERPAYMENT]: "Переплата",
-  [PAYMENT_STATUSES.UNPAID]: "Не оплачено",
+  [PAYMENT_STATUSES.UNPAID]: "Не оплачено"
 };
 
 export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
@@ -503,7 +500,7 @@ export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
   [PAYMENT_STATUSES.PARTIAL]: "secondary",
   [PAYMENT_STATUSES.OVERDUE]: "error",
   [PAYMENT_STATUSES.OVERPAYMENT]: "info",
-  [PAYMENT_STATUSES.UNPAID]: "default",
+  [PAYMENT_STATUSES.UNPAID]: "default"
 };
 
 export const statusTabs = [
@@ -512,7 +509,7 @@ export const statusTabs = [
   { name: "Оплачено", value: PAYMENT_STATUSES.PAID },
   { name: "Частично", value: PAYMENT_STATUSES.PARTIAL },
   { name: "Переплата", value: PAYMENT_STATUSES.OVERPAYMENT },
-  { name: "Не оплачено", value: PAYMENT_STATUSES.UNPAID },
+  { name: "Не оплачено", value: PAYMENT_STATUSES.UNPAID }
 ];
 
 export const APPLICATION_STATUSES = {
@@ -520,7 +517,7 @@ export const APPLICATION_STATUSES = {
   APPROVED: "APPROVED",
   REJECTED: "REJECTED",
   ARCHIVED: "ARCHIVED",
-  AWAITING_FOR_APPROVAL: "AWAITING_FOR_APPROVAL",
+  AWAITING_FOR_APPROVAL: "AWAITING_FOR_APPROVAL"
 };
 
 export const EXTRA_PERMISSIONS_NEEDED = {
@@ -531,16 +528,12 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "full_documents_access",
     "manage_apartments",
     "mark_apartments_as_sold",
-    "view_apartments",
+    "view_apartments"
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
   [PERMISSIONS.CLIENTS]: ["view_clients"],
-  [PERMISSIONS.SALES_FUNNELS]: [
-    "full_sales_funnels_access",
-    "manage_sales_funnels",
-    "full_users_access",
-  ],
-  [PERMISSIONS.SIGNATURES]: ["full_documents_access"],
+  [PERMISSIONS.SALES_FUNNELS]: ["full_sales_funnels_access", "manage_sales_funnels", "full_users_access"],
+  [PERMISSIONS.SIGNATURES]: ["full_documents_access"]
 };
 
 export const PERMISSION_ACCESSES = {
@@ -563,19 +556,24 @@ export const PERMISSION_ACCESSES = {
   [PERMISSIONS.GENERAL]: "/general",
   [PERMISSIONS.SETTINGS]: "/settings",
   [PERMISSIONS.JOURNAL]: "/journal",
-  [PERMISSIONS.ISSUES]: "/tasks",
+  [PERMISSIONS.ISSUES]: "/tasks"
 };
 
 export const FUNNEL_STATUSES = {
   NEW_CLIENT: "new_client",
   IN_PROGRESS: "in_progress",
   DOCUMENT_PREPARATION: "document_preparation",
-  DEAL_CLOSING: "deal_closing",
+  DEAL_CLOSING: "deal_closing"
 };
 
 export const FUNNEL_STATUSES_LABELS: { [key: string]: string } = {
   [FUNNEL_STATUSES.NEW_CLIENT]: "Новый клиент",
   [FUNNEL_STATUSES.IN_PROGRESS]: "В обработке",
   [FUNNEL_STATUSES.DOCUMENT_PREPARATION]: "Подготовка документов",
-  [FUNNEL_STATUSES.DEAL_CLOSING]: "Закрытие сделки",
+  [FUNNEL_STATUSES.DEAL_CLOSING]: "Закрытие сделки"
+};
+
+export const CONVERSATION_TYPES = {
+  PRIVATE: "private",
+  GROUP: "group"
 };

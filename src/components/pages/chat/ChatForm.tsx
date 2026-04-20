@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import BaseText, { BaseText2 } from "@/components/elements/Texts";
@@ -5,14 +6,25 @@ import ChatDoubleCheck from "@/components/icons/ChatDoubleCheck";
 import EmojiHappy from "@/components/icons/EmojiHappy";
 import PaperClipIcon from "@/components/icons/PaperClipIcon";
 import SendIcon from "@/components/icons/SendIcon";
+import { useConversationMessages } from "@/hooks/service/useConversationMessages";
+import { formatDate } from "@/utils/helpers";
 import { Avatar, Box, IconButton, Stack } from "@mui/material";
-import React from "react";
+import React, { FormEvent, useEffect, useMemo, useState } from "react";
 
-function ChatSubmitForm() {
+function ChatSubmitForm({ chatService, getMessages }: { chatService: any; getMessages: () => void }) {
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!message) return;
+    chatService.send({ content: message });
+    getMessages();
+  };
+
   return (
-    <form>
-      <Box className='chat-submit-form'>
-        <Box className='chat-submit-icons-before'>
+    <form onSubmit={handleSubmit}>
+      <Box className="chat-submit-form">
+        <Box className="chat-submit-icons-before">
           <IconButton>
             <PaperClipIcon />
           </IconButton>
@@ -20,51 +32,55 @@ function ChatSubmitForm() {
             <EmojiHappy />
           </IconButton>
         </Box>
-        <Box className='chat-submit-icons-after'>
-          <IconButton type='submit'>
+        <Box className="chat-submit-icons-after">
+          <IconButton type="submit">
             <SendIcon />
           </IconButton>
         </Box>
-        <input />
+        <input onChange={(e) => setMessage(e.target.value)} />
       </Box>
     </form>
   );
 }
 
-function ChatMessage({ align = "left" }: { align?: string }) {
+function ChatMessage({
+  picture,
+  message,
+  userId
+}: {
+  align?: string;
+  picture: string;
+  name: string;
+  message: any;
+  userId: string;
+}) {
+  const sameUser = useMemo(() => userId === message.sender_id, [userId, message]);
+
   return (
     <Box
       sx={{
-        display: 'flex',
-        width: '100%',
-        justifyContent: align === 'left' ? 'flex-start' : 'flex-end',
+        display: "flex",
+        width: "100%",
+        justifyContent: !sameUser ? "flex-start" : "flex-end"
       }}
     >
       <Box
         sx={{
-          display: 'flex',
-          gap: '1rem',
-          alignItems: 'flex-end',
-          maxWidth: '330px',
-          flexDirection: align === 'left' ? 'row' : 'row-reverse',
+          display: "flex",
+          gap: "1rem",
+          alignItems: "flex-end",
+          maxWidth: "330px",
+          flexDirection: !sameUser ? "row" : "row-reverse"
         }}
       >
-        <Avatar
-          sx={{ width: 40, height: 40 }}
-          src={
-            'https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-174669.jpg?semt=ais_hybrid&w=740'
-          }
-        />
+        <Avatar sx={{ width: 40, height: 40 }} src={picture} />
 
-        <Box className='chat-message-body'>
-          <BaseText>Фамилия имя</BaseText>
-          <BaseText2>
-            Lorem Ipsum has been the industry&apos;s standard dummy text ever
-            since the 1500s, 
-          </BaseText2>
+        <Box className="chat-message-body">
+          <BaseText>{message.sender_name}</BaseText>
+          <BaseText2>{message.content}</BaseText2>
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <BaseText2>12:53</BaseText2>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <BaseText2>{formatDate(message.created)}</BaseText2>
             <ChatDoubleCheck />
           </Box>
         </Box>
@@ -73,34 +89,43 @@ function ChatMessage({ align = "left" }: { align?: string }) {
   );
 }
 
-export default function ChatForm() {
+export default function ChatForm({
+  item,
+  conversationId,
+  chatService
+}: {
+  item: any;
+  conversationId: string | null;
+  chatService: any;
+}) {
+  const { data: messages, fetch: getMessages } = useConversationMessages(conversationId);
+  const picture = useMemo(() => item?.profile_picture?.file ?? "/images/user.png", [item]);
+
+  useEffect(() => {
+    if (conversationId) getMessages();
+  }, [conversationId]);
+
   return (
-    <Box className='chat-form'>
-      <Box className='chat-form-header'>
-        <Avatar
-          sx={{ width: 24, height: 24 }}
-          src={
-            "https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-174669.jpg?semt=ais_hybrid&w=740"
-          }
-        />
-        <BaseText>Анна де Армас</BaseText>
+    <Box className="chat-form">
+      <Box className="chat-form-header">
+        <Avatar sx={{ width: 24, height: 24 }} src={picture} />
+        <BaseText>{item.full_name}</BaseText>
       </Box>
 
-      <Box className='chat-form-body'>
-        <Stack
-          spacing={2.5}
-          sx={{ overflow: "auto", paddingY: "24px", paddingRight: "24px" }}
-        >
-          <ChatMessage />
-          <ChatMessage />
-          <ChatMessage />
-          <ChatMessage align='right' />
-          <ChatMessage align='right' />
-          <ChatMessage align='right' />
-          <ChatMessage align='right' />
+      <Box className="chat-form-body">
+        <Stack spacing={2.5} sx={{ overflow: "auto", paddingY: "24px", paddingRight: "24px" }}>
+          {messages.map((message) => (
+            <ChatMessage
+              userId={item.id}
+              key={message.id}
+              message={message}
+              picture={picture}
+              name={item.full_name}
+            />
+          ))}
         </Stack>
 
-        <ChatSubmitForm />
+        <ChatSubmitForm getMessages={getMessages} chatService={chatService} />
       </Box>
     </Box>
   );

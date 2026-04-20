@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import InputForm from "@/components/elements/forms/InputForm";
@@ -8,54 +9,54 @@ import DataIcon from "@/components/icons/DataIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Avatar, Box, IconButton, Stack } from "@mui/material";
-import React from "react";
+import React, { useMemo } from "react";
 
-const tabs = [
-  {
-    value: "all",
-    name: "Команда",
-  },
-  {
-    value: "unread",
-    name: "Клиенты",
-  },
-];
+function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
+  const picture = useMemo(() => item.profile_picture?.file ?? "/images/user.png", [item]);
 
-function ChatListItem() {
   return (
     <Box
+      onClick={onSelect}
       sx={{
         display: "flex",
         alignItems: "center",
         gap: "1rem",
         justifyContent: "space-between",
+        cursor: "pointer",
         padding: "8px",
         "&:not(:last-child)": {
-          borderBottom: "0.5px solid #303651",
-        },
+          borderBottom: "0.5px solid #303651"
+        }
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-        <Avatar
-          sx={{ width: 40, height: 40 }}
-          src={
-            "https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-174669.jpg?semt=ais_hybrid&w=740"
-          }
-        />
+        <Avatar sx={{ width: 40, height: 40 }} src={picture} />
         <Stack spacing={0.5}>
-          <BaseText>Анна де Армас</BaseText>
-          <BaseText2>Асан печатает...</BaseText2>
+          <BaseText>{item.full_name}</BaseText>
+          <BaseText2>Печатает...</BaseText2>
         </Stack>
       </Box>
       <Stack spacing={0.5}>
-        <BaseText2>12:53.</BaseText2>
-        <ChatSinlgeCheck />
+        {/* <BaseText2>12:53.</BaseText2>
+        <ChatSinlgeCheck /> */}
       </Stack>
     </Box>
   );
 }
 
-export default function ChatList() {
+export default function ChatList({
+  users,
+  tab,
+  tabs,
+  onTabChange,
+  hanldeSelect
+}: {
+  users: any;
+  tab: any;
+  tabs: any;
+  onTabChange: (tab: any) => void;
+  hanldeSelect: (c: any) => void;
+}) {
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -64,27 +65,21 @@ export default function ChatList() {
             display: "flex",
             alignItems: "center",
             gap: "1rem",
-            justifyContent: "space-between",
+            justifyContent: "space-between"
           }}
         >
-          <InputForm
-            fullWidth
-            placeholder='Поиск документа'
-            Icon={SearchIcon}
-          />
+          <InputForm fullWidth placeholder="Поиск документа" Icon={SearchIcon} />
           <IconButton>
             <DataIcon />
           </IconButton>
         </Box>
 
-        <Tabs selectedTab={tabs[0].value} tabs={tabs} />
+        <Tabs selectedTab={tab.value} tabs={tabs} onTabChange={onTabChange} />
 
         <Stack spacing={1}>
-          <ChatListItem />
-          <ChatListItem />
-          <ChatListItem />
-          <ChatListItem />
-          <ChatListItem />
+          {users.map((user: any) => (
+            <ChatListItem onSelect={() => hanldeSelect(user)} item={user} key={user.id} />
+          ))}
         </Stack>
       </Stack>
     </CardLayout>

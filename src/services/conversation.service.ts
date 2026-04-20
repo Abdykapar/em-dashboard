@@ -12,13 +12,11 @@ export interface ConversationInterface {
   unread_count: number;
 }
 
-export async function createConversation(
-  data: object,
-): Promise<RequestResponse<ConversationInterface>> {
+export async function createConversation(data: object): Promise<ConversationInterface> {
   return apiFetch(`chat/conversations/create/`, {
     method: "post",
     body: JSON.stringify(data),
-    auth: { token: undefined },
+    auth: { token: undefined }
   });
 }
 
