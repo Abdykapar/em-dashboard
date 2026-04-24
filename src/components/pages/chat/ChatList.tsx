@@ -3,8 +3,7 @@
 
 import InputForm from "@/components/elements/forms/InputForm";
 import Tabs from "@/components/elements/Tabs";
-import BaseText, { BaseText2 } from "@/components/elements/Texts";
-import ChatSinlgeCheck from "@/components/icons/ChatSinlgeCheck";
+import BaseText from "@/components/elements/Texts";
 import DataIcon from "@/components/icons/DataIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
@@ -28,15 +27,15 @@ function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
         cursor: "pointer",
         padding: "8px",
         "&:not(:last-child)": {
-          borderBottom: "0.5px solid #303651",
-        },
+          borderBottom: "0.5px solid #303651"
+        }
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <Avatar sx={{ width: 40, height: 40 }} src={picture} />
         <Stack spacing={0.5}>
           <BaseText>{item.full_name}</BaseText>
-          <BaseText2>Печатает...</BaseText2>
+          {/* <BaseText2>Печатает...</BaseText2> */}
         </Stack>
       </Box>
       <Stack spacing={0.5}>

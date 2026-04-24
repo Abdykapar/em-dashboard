@@ -1,11 +1,11 @@
 import { getUser, UserInterface } from '@/services/user.service';
 import { useEffect, useState } from 'react';
 
-export function useSingleUser(id: string | null) {
+export function useSingleUser(id: string | null, init?: false) {
   const [data, setData] = useState<UserInterface | null>(null);
 
   useEffect(() => {
-    if (id) getData(id);
+    if (id && init) getData(id);
   }, []);
 
   const getData = (id: string) => {

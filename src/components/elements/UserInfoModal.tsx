@@ -8,7 +8,7 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
 import { PaymentScheduleTable } from "../pages/client/PaymentScheduleCard";
-import PrimaryButton, { BlackButton, SecondaryButton } from "./buttons/Buttons";
+import PrimaryButton, { BlackButton } from "./buttons/Buttons";
 import MessagesIcon from "../icons/MessagesIcon";
 import { useClientQuery } from "@/hooks/service/useClientQuery";
 import PaymentScheduleSkeleton from "./skeletons/PaymentScheduleSkeleton";
@@ -18,10 +18,19 @@ import { Sparkles } from "lucide-react";
 import { generateUsername, updateUser } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import randomize from "randomatic";
+import { useSingleUser } from "@/hooks/service/useSingleUser";
 
-function ClientForm({ client }: { client: any }) {
+function ClientForm({
+  client,
+  user_name,
+  fetchUser
+}: {
+  client: any;
+  user_name: string;
+  fetchUser: () => void;
+}) {
   const [loading, setLoading] = useState(false);
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(user_name);
   const [password, setPassword] = useState("");
 
   console.log("cliot", client);
@@ -34,7 +43,7 @@ function ClientForm({ client }: { client: any }) {
       console.log(err);
       enqueueSnackbar("Ошибка при генерации имени пользователя.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     }
   };
@@ -51,14 +60,16 @@ function ClientForm({ client }: { client: any }) {
     try {
       setLoading(true);
       await updateUser({ username, password }, client?.user);
+      fetchUser();
       enqueueSnackbar("Успешно сохранено", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } catch (err) {
+      console.log(err);
       enqueueSnackbar("Ошибка при сохранение логин пароля", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } finally {
       setLoading(false);
@@ -73,20 +84,14 @@ function ClientForm({ client }: { client: any }) {
         borderRadius: "16px",
         padding: "16px 10px",
         maxWidth: "300px",
-        color: "#fff",
+        color: "#fff"
       }}
     >
       <BaseInputForm
         fullWidth
         name="login"
         label="Логин:"
-        SuffixIcon={() => (
-          <Sparkles
-            color="var(--mui-palette-warning-main)"
-            width={"18px"}
-            height={18}
-          />
-        )}
+        SuffixIcon={() => <Sparkles color="var(--mui-palette-warning-main)" width={"18px"} height={18} />}
         handleSuffixClick={handleGenerateUsername}
         value={username}
         handleChange={(e) => setUsername(e.target.value)}
@@ -94,13 +99,7 @@ function ClientForm({ client }: { client: any }) {
       <BaseInputForm
         fullWidth
         label="Пароль:"
-        SuffixIcon={() => (
-          <Sparkles
-            color="var(--mui-palette-warning-main)"
-            width={"18px"}
-            height={18}
-          />
-        )}
+        SuffixIcon={() => <Sparkles color="var(--mui-palette-warning-main)" width={"18px"} height={18} />}
         name="password"
         handleSuffixClick={generatePassword}
         value={password}
@@ -126,10 +125,14 @@ export default function UserInfoModal({
   data?: any;
 }) {
   const { data, fetch, isLoading } = useClientQuery(client?.id, false);
+  const { data: user, fetch: getUser } = useSingleUser(client?.id);
+
+  const fetchUser = () => getUser(client.user);
 
   useEffect(() => {
     if (client?.id) {
       fetch(client.id);
+      fetchUser();
     }
   }, [client]);
 
@@ -189,7 +192,7 @@ export default function UserInfoModal({
               display: "grid",
               gap: "1rem",
               gridTemplateColumns: "1fr 1fr",
-              width: "60vw",
+              width: "60vw"
             }}
           >
             <Box
@@ -197,13 +200,13 @@ export default function UserInfoModal({
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: "1rem",
+                gap: "1rem"
               }}
             >
               <Stack spacing={2}>
                 <BigText>Информация</BigText>
                 <RowInfo data={clientInfo} />
-                <ClientForm client={client} />
+                <ClientForm fetchUser={fetchUser} user_name={user?.username ?? ""} client={client} />
               </Stack>
               <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                 <PrimaryButton label="Напоминание" />
@@ -217,7 +220,7 @@ export default function UserInfoModal({
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
+                  justifyContent: "space-between"
                 }}
               >
                 <BigText>График оплаты</BigText>

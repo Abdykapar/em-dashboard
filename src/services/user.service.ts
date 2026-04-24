@@ -13,6 +13,7 @@ export interface UserInterface {
   phone: string;
   role: RoleInterface;
   status: string;
+  username: string;
   profile_picture: {
     id: string;
     file: string;

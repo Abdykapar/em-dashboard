@@ -30,7 +30,7 @@ function ChatPage() {
   const { data: clients, fetch: fetchClients } = useClientsList(false, {
     pageSize: 5,
   });
-  const { data: conversations, fetch: fetchConversations } = useConversations();
+  const { data: conversations } = useConversations();
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [tab, setTab] = useState(tabs[0]);
   const [user, setUser] = useState<any>(null);
