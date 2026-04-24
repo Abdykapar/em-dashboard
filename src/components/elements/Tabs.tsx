@@ -39,14 +39,16 @@ export default function Tabs({
         }
       }
     },
-    [selectedTab, type]
+    [selectedTab, type],
   );
   return (
     <Box sx={{ display: "flex", gap: "1rem" }}>
       {tabs.map((tab) => (
         <Button
           key={tab.value}
-          onClick={() => onTabChange?.(tab)}
+          onClick={() =>
+            selectedTab === tab.value ? null : onTabChange?.(tab)
+          }
           className={getClassName(tab)}
         >
           {tab.name}

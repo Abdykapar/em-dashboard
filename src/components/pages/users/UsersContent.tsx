@@ -3,7 +3,7 @@
 
 import DefaultTable, {
   DefaultTableColumnType,
-  DefaultTableRowType
+  DefaultTableRowType,
 } from "@/components/elements/table/DefaultTable";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
@@ -38,7 +38,7 @@ function ContentHeader({ count }: { count?: number }) {
       sx={{
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between"
+        justifyContent: "space-between",
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
@@ -58,8 +58,19 @@ function ContentHeader({ count }: { count?: number }) {
         date="Обновлен: 14:45 10.02.2025"
       /> */}
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem", justifyContent: "space-between" }}>
-        <BaseInputForm handleChange={handleSearch} Icon={SearchIcon} placeholder="Кого ищите?" />
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: "1rem",
+          justifyContent: "space-between",
+        }}
+      >
+        <BaseInputForm
+          handleChange={handleSearch}
+          Icon={SearchIcon}
+          placeholder="Кого ищите?"
+        />
         {/* <IconButton>
           <ExcelIcon />
         </IconButton> */}
@@ -131,88 +142,20 @@ export default function UsersContent({
           data_source: value?.data_source,
           search: value?.search,
           status: value?.status?.value,
-          sort
+          sort,
         });
     },
-    [fetch, value]
+    [fetch, value],
   );
 
-  // const isFetchingRef = useRef(false);
-  // const hasMoreRef = useRef(true);
-  // const prevDataLengthRef = useRef(0);
-  // useEffect(() => {
-  //   if (!isLoading) {
-  //     if (isFetchingRef.current && data.length === prevDataLengthRef.current) {
-  //       hasMoreRef.current = false;
-  //     }
-  //     isFetchingRef.current = false;
-  //     prevDataLengthRef.current = data.length;
-  //   }
-  // }, [data.length, isLoading]);
-
-  // useEffect(() => {
-  //   if (typeof count === "number") {
-  //     hasMoreRef.current = data.length < count;
-  //   }
-  // }, [count, data.length]);
-
-  // const loadMore = useCallback(() => {
-  //   if (isLoading || isFetchingRef.current || !hasMoreRef.current) return;
-  //   if (typeof count === "number" && data.length >= count) {
-  //     hasMoreRef.current = false;
-  //     return;
-  //   }
-  //   isFetchingRef.current = true;
-  //   fetch({
-  //     data_source: value?.data_source,
-  //     search: value?.search,
-  //     status: value?.status?.value,
-  //     sort: value?.sort,
-  //     append: true,
-  //   });
-  // }, [
-  //   count,
-  //   data.length,
-  //   fetch,
-  //   isLoading,
-  //   value?.data_source,
-  //   value?.search,
-  //   value?.sort,
-  //   value?.status?.value,
-  // ]);
-
   const tableLoadingType = isLoading ? "progress" : "none";
-
-  // useEffect(() => {
-  //   if (isLoading) return;
-  //   const fullHeight = document.documentElement.scrollHeight;
-  //   const windowHeight = window.innerHeight;
-  //   if (windowHeight >= fullHeight - 50) {
-  //     loadMore();
-  //   }
-  // }, [data.length, isLoading, loadMore]);
-
-  // useEffect(() => {
-  //   const handleScroll = () => {
-  //     const scrollTop = window.scrollY;
-  //     const windowHeight = window.innerHeight;
-  //     const fullHeight = document.documentElement.scrollHeight;
-
-  //     if (windowHeight + scrollTop >= fullHeight - 200) {
-  //       loadMore();
-  //     }
-  //   };
-
-  //   window.addEventListener("scroll", handleScroll, { passive: true });
-  //   return () => window.removeEventListener("scroll", handleScroll);
-  // }, [loadMore]);
 
   const handleSort = useCallback(
     (nextSort: string) => {
       setSort(nextSort);
       fetchData(nextSort);
     },
-    [fetchData]
+    [fetchData],
   );
 
   const columns: DefaultTableColumnType[] = [
@@ -224,7 +167,7 @@ export default function UsersContent({
         <Wrapper onSort={handleSort} field="total_amount" currentSort={sort}>
           {children}
         </Wrapper>
-      )
+      ),
     },
     {
       key: "monthly_payment",
@@ -233,9 +176,9 @@ export default function UsersContent({
         <Wrapper onSort={handleSort} field="monthly_payment" currentSort={sort}>
           {children}
         </Wrapper>
-      )
+      ),
     },
-    { key: "square_meters", title: "кв2м" }
+    { key: "square_meters", title: "кв2м" },
   ];
 
   const rows: DefaultTableRowType[] = useMemo(() => {
@@ -244,7 +187,7 @@ export default function UsersContent({
       total_amount: paymentAmount(item.total_amount),
       monthly_payment: paymentAmount(item.monthly_payment),
       square_meters: `${item.square_meters} кв2м`,
-      data: item
+      data: item,
     }));
   }, [data]);
 
@@ -260,10 +203,16 @@ export default function UsersContent({
         search: value?.search,
         data_source: value?.data_source,
         status: value?.status?.value,
-        sort: value?.sort
+        sort: value?.sort,
       });
     },
-    [fetch, value?.data_source, value?.search, value?.sort, value?.status?.value]
+    [
+      fetch,
+      value?.data_source,
+      value?.search,
+      value?.sort,
+      value?.status?.value,
+    ],
   );
 
   return (
@@ -282,7 +231,7 @@ export default function UsersContent({
               paginationProps={{
                 count: Math.ceil((count ?? 0) / 10),
                 onChange: handlePagination,
-                page: currentPage
+                page: currentPage,
               }}
             />
           ) : (
@@ -293,13 +242,17 @@ export default function UsersContent({
               paginationProps={{
                 count: Math.ceil((count ?? 0) / 10),
                 onChange: handlePagination,
-                page: currentPage
+                page: currentPage,
               }}
             />
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal openModal={show} setOpenModal={setShow} data={selectedUser} />
+      <UserInfoModal
+        openModal={show}
+        setOpenModal={setShow}
+        data={selectedUser}
+      />
     </>
   );
 }

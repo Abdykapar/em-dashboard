@@ -4,9 +4,11 @@ import MainLayout from "@/components/layouts/MainLayout";
 import ChatForm from "@/components/pages/chat/ChatForm";
 import ChatList from "@/components/pages/chat/ChatList";
 import { useClientsList } from "@/hooks/service/useClientsList";
+import { useConversations } from "@/hooks/service/useConversations";
 import { useUsersQuery } from "@/hooks/service/useUsersQuery";
 import { chatService } from "@/services/chat.service";
 import { createConversation } from "@/services/conversation.service";
+import { useAppSelector } from "@/store/hooks";
 import Auth from "@/utils/Auth";
 import { CONVERSATION_TYPES } from "@/utils/contstants";
 import { Box } from "@mui/material";
@@ -15,20 +17,24 @@ import React, { useEffect, useMemo, useState } from "react";
 const tabs = [
   {
     value: "team",
-    name: "Команда"
+    name: "Команда",
   },
   {
     value: "client",
-    name: "Клиенты"
-  }
+    name: "Клиенты",
+  },
 ];
 
 function ChatPage() {
   const { data, fetch } = useUsersQuery(true, { pageSize: 5 });
-  const { data: clients, fetch: fetchClients } = useClientsList(false, { pageSize: 5 });
+  const { data: clients, fetch: fetchClients } = useClientsList(false, {
+    pageSize: 5,
+  });
+  const { data: conversations, fetch: fetchConversations } = useConversations();
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [tab, setTab] = useState(tabs[0]);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
+  const currentUser = useAppSelector((state) => state.user.currentUser);
 
   const handleTab = (tab: { name: string; value: string }) => {
     setTab(tab);
@@ -41,10 +47,31 @@ function ChatPage() {
   const users = useMemo(
     () =>
       tab.value === "team"
-        ? data.map((i) => ({ full_name: [i.first_name, i.last_name].filter((i) => i).join(" "), id: i.id }))
+        ? data.map((i) => ({
+            full_name: [i.first_name, i.last_name].filter((i) => i).join(" "),
+            id: i.id,
+          }))
         : clients,
-    [tab, data, clients]
+    [tab, data, clients],
   );
+
+  const _conversations = useMemo(() => {
+    return conversations
+      .filter(
+        (c) =>
+          c.participants.filter((u: any) => u.id !== currentUser?.id).length >
+          0,
+      )
+      .map((c) => {
+        const u = c.participants?.find((p: any) => p.id !== currentUser?.id);
+
+        return {
+          ...c,
+          user_id: u?.id,
+          full_name: [u?.fisrt_name, u?.last_name].filter((i) => i).join(" "),
+        };
+      });
+  }, [conversations, currentUser]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -59,10 +86,15 @@ function ChatPage() {
   const hanldeSelect = async (user: any) => {
     const conv = await createConversation({
       conversation_type: CONVERSATION_TYPES.PRIVATE,
-      participant_ids: [user.id]
+      participant_ids: [user.id],
     });
-    setUser(user);
+    setUser(conv);
     setConversationId(conv.id);
+  };
+
+  const selectConversation = (user: any) => {
+    setConversationId(user.id);
+    setUser(user);
   };
 
   return (
@@ -70,12 +102,24 @@ function ChatPage() {
       sx={{
         display: "grid",
         gridTemplateColumns: "minmax(200px, 368px) 2fr",
-        gap: "1rem"
+        gap: "1rem",
       }}
     >
-      <ChatList hanldeSelect={hanldeSelect} users={users} tab={tab} tabs={tabs} onTabChange={handleTab} />
+      <ChatList
+        hanldeSelect={hanldeSelect}
+        selectConversation={selectConversation}
+        conversations={_conversations}
+        users={users}
+        tab={tab}
+        tabs={tabs}
+        onTabChange={handleTab}
+      />
 
-      <ChatForm chatService={chatService} item={user} conversationId={conversationId} />
+      <ChatForm
+        chatService={chatService}
+        item={user}
+        conversationId={conversationId}
+      />
     </Box>
   );
 }

@@ -64,10 +64,7 @@ export async function confirmPassword(data: {
 export async function getCurrentUser(): Promise<LoginUser> {
   return apiFetch<LoginUser>("accounts/me/");
 }
-export async function updateUser(
-  data: Partial<LoginUser>,
-  id: string,
-): Promise<LoginUser> {
+export async function updateUser(data: any, id: string): Promise<LoginUser> {
   return apiFetch<LoginUser>(`accounts/${id}/update/`, {
     method: "PATCH",
     body: JSON.stringify(data),
@@ -102,5 +99,17 @@ export async function resendVerificationEmail(email: string): Promise<void> {
   return apiFetch("accounts/resend-verification", {
     method: "POST",
     body: JSON.stringify({ email }),
+  });
+}
+
+export async function generateEmail(): Promise<any> {
+  return apiFetch("accounts/generate-email/", {
+    method: "POST",
+  });
+}
+
+export async function generateUsername(): Promise<any> {
+  return apiFetch("accounts/generate-username/", {
+    method: "POST",
   });
 }

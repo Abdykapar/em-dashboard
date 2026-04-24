@@ -6,13 +6,115 @@ import BaseText, { BigText } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PaymentScheduleTable } from "../pages/client/PaymentScheduleCard";
-import PrimaryButton from "./buttons/Buttons";
+import PrimaryButton, { BlackButton, SecondaryButton } from "./buttons/Buttons";
 import MessagesIcon from "../icons/MessagesIcon";
 import { useClientQuery } from "@/hooks/service/useClientQuery";
 import PaymentScheduleSkeleton from "./skeletons/PaymentScheduleSkeleton";
-import { paymentAmount } from '@/utils/helpers';
+import { paymentAmount } from "@/utils/helpers";
+import BaseInputForm from "./forms/BaseInputForm";
+import { Sparkles } from "lucide-react";
+import { generateUsername, updateUser } from "@/services/auth.service";
+import { enqueueSnackbar } from "notistack";
+import randomize from "randomatic";
+
+function ClientForm({ client }: { client: any }) {
+  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  console.log("cliot", client);
+
+  const handleGenerateUsername = async () => {
+    try {
+      const res = await generateUsername();
+      setUsername(res.username);
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при генерации имени пользователя.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    }
+  };
+
+  const generatePassword = () => {
+    const word = randomize("Aa0", 8);
+    setPassword(word);
+  };
+
+  const handleSave = async () => {
+    console.log("sdasd", username, password, client);
+    // if (!password || !username || client?.user) return;
+
+    try {
+      setLoading(true);
+      await updateUser({ username, password }, client?.user);
+      enqueueSnackbar("Успешно сохранено", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } catch (err) {
+      enqueueSnackbar("Ошибка при сохранение логин пароля", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Stack
+      spacing={2}
+      sx={{
+        backgroundColor: "grey.100",
+        borderRadius: "16px",
+        padding: "16px 10px",
+        maxWidth: "300px",
+        color: "#fff",
+      }}
+    >
+      <BaseInputForm
+        fullWidth
+        name="login"
+        label="Логин:"
+        SuffixIcon={() => (
+          <Sparkles
+            color="var(--mui-palette-warning-main)"
+            width={"18px"}
+            height={18}
+          />
+        )}
+        handleSuffixClick={handleGenerateUsername}
+        value={username}
+        handleChange={(e) => setUsername(e.target.value)}
+      />
+      <BaseInputForm
+        fullWidth
+        label="Пароль:"
+        SuffixIcon={() => (
+          <Sparkles
+            color="var(--mui-palette-warning-main)"
+            width={"18px"}
+            height={18}
+          />
+        )}
+        name="password"
+        handleSuffixClick={generatePassword}
+        value={password}
+        handleChange={(e) => setUsername(e.target.value)}
+      />
+      <BlackButton
+        disabled={!password || !username}
+        onClick={handleSave}
+        label="Сохранить"
+        loading={loading}
+      />
+    </Stack>
+  );
+}
 
 export default function UserInfoModal({
   openModal,
@@ -36,21 +138,24 @@ export default function UserInfoModal({
       data?.payment_schedules.reduce(
         (acc: number, schedule: any) =>
           acc + Number(schedule.amount_expense ?? 0),
-        0
+        0,
       ) ?? 0;
 
     const percentagePaid = data?.total_amount
       ? Math.min((totalPaid / data.total_amount) * 100, 100).toFixed(2) + "%"
       : "0%";
     return [
-      { value1: 'ФИО', value2: client?.full_name },
-      { value1: 'кв2:', value2: `${client?.square_meters} кв2м` },
-      { value1: 'мес. оплата:', value2: paymentAmount(client?.monthly_payment) },
-      { value1: 'Номер:', value2: client?.phone_numbers?.join(', ') },
-      { value1: 'Общая сумма:', value2: paymentAmount(client?.total_amount) },
-      { value1: 'В процентах', value2: percentagePaid },
-      { value1: 'Менеджер:', value2: client?.manager },
-      { value1: 'Завершение:', value2: client?.completion_date }
+      { value1: "ФИО", value2: client?.full_name },
+      { value1: "кв2:", value2: `${client?.square_meters} кв2м` },
+      {
+        value1: "мес. оплата:",
+        value2: paymentAmount(client?.monthly_payment),
+      },
+      { value1: "Номер:", value2: client?.phone_numbers?.join(", ") },
+      { value1: "Общая сумма:", value2: paymentAmount(client?.total_amount) },
+      { value1: "В процентах", value2: percentagePaid },
+      { value1: "Менеджер:", value2: client?.manager },
+      { value1: "Завершение:", value2: client?.completion_date },
     ];
   }, [
     client?.completion_date,
@@ -69,7 +174,7 @@ export default function UserInfoModal({
     return data.payment_schedules.reduce(
       (acc: number, schedule: any) =>
         acc + (schedule.status === "paid" ? 1 : 0),
-      0
+      0,
     );
   }, [data]);
 
@@ -98,6 +203,7 @@ export default function UserInfoModal({
               <Stack spacing={2}>
                 <BigText>Информация</BigText>
                 <RowInfo data={clientInfo} />
+                <ClientForm client={client} />
               </Stack>
               <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                 <PrimaryButton label="Напоминание" />
