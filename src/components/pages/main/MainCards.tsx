@@ -104,7 +104,7 @@ export default function MainCards({
         handleClick: () => {
           setActiveCard?.("bank");
         },
-        showEye: true,
+        showEye: true
       },
       {
         title: "Касса",
@@ -115,22 +115,22 @@ export default function MainCards({
         handleClick: () => {
           setActiveCard?.("cash");
         },
-        showEye: true,
+        showEye: true
       },
       {
-        title: "Общие клиенты",
+        title: "Клиенты",
         Icon: <PeopleIcon />,
         mainText: `${totalClients?.toLocaleString() ?? 0}`,
         date: "Обновлен: 14:45 10.02.2025",
-        key: "clients",
+        key: "clients"
       },
       {
         title: "Сотрудники",
         Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
         mainText: `${employeeStats?.sum_of_salaries?.toLocaleString() ?? 0} сом`,
         date: `Всего ${employeeStats?.total_employees?.toLocaleString() ?? 0} сотрудников`,
-        key: "sales",
-      },
+        key: "sales"
+      }
     ],
     [
       bankCash?.data?.bank_total,
@@ -138,7 +138,8 @@ export default function MainCards({
       employeeStats?.sum_of_salaries,
       employeeStats?.total_employees,
       setActiveCard,
-    ],
+      totalClients
+    ]
   );
 
   return (

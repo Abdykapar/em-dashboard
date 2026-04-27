@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import SelectObjects from "@/components/elements/SelectObjects";
 import { Stack } from "@mui/material";
 import React from "react";
@@ -11,24 +12,23 @@ import { useSourceList } from "@/hooks/service/useSourceList";
 import { BuildingInterface } from "@/services/building.service";
 
 export default function Analytics() {
-  const {
-    data,
-    bankCash,
-    employeeStats,
-    handleSelect,
-    handleAvtiveCard,
-    activeCard,
-    building,
-  } = useAnalyticsHook();
+  const { data, bankCash, employeeStats, handleSelect, handleAvtiveCard, activeCard, building } =
+    useAnalyticsHook();
 
   const { data: apartmentSalesData } = useApartmentSales(true);
-  const { count } = useClientsList();
+  const { count, fetch: fetchClients } = useClientsList();
   const { data: sources } = useSourceList();
   const options = (sources ?? []) as BuildingInterface[];
 
+  const onHandleSelect = (building: any) => {
+    handleSelect(building);
+
+    fetchClients({ data_source: building?.id });
+  };
+
   return (
     <Stack spacing={2}>
-      <SelectObjects options={options} handleSelect={handleSelect} />
+      <SelectObjects options={options} handleSelect={onHandleSelect} />
       <MainCards
         employeeStats={employeeStats}
         bankCash={bankCash}

@@ -5,38 +5,31 @@ import BaseText, { BaseText2, BaseTitle } from "@/components/elements/Texts";
 import ChatDoubleCheck from "@/components/icons/ChatDoubleCheck";
 import ChatSinlgeCheck from "@/components/icons/ChatSinlgeCheck";
 import EmojiHappy from "@/components/icons/EmojiHappy";
-import PaperClipIcon from "@/components/icons/PaperClipIcon";
 import SendIcon from "@/components/icons/SendIcon";
 import { useConversationMessages } from "@/hooks/service/useConversationMessages";
 import { useAppSelector } from "@/store/hooks";
 import { formatDate } from "@/utils/helpers";
 import { Avatar, Box, IconButton, Stack } from "@mui/material";
-import React, { FormEvent, useEffect, useMemo, useState } from "react";
+import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-function ChatSubmitForm({
-  chatService,
-  getMessages,
-}: {
-  chatService: any;
-  getMessages: () => void;
-}) {
+function ChatSubmitForm({ chatService, getMessages }: { chatService: any; getMessages: () => void }) {
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [showEmotes, setShowEmotes] = useState(false);
+  const basicEmotes = ["😀", "😂", "😍", "👍", "🎉", "❤️"];
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const content = message.trim();
+  const sendContent = async (rawContent: string) => {
+    const content = rawContent.trim();
 
     if (!content) {
       console.warn("[chat-flow] Blocked submit: empty message.");
       return;
     }
 
-    if (!chatService || typeof chatService.send !== "function") {
-      console.error(
-        "[chat-flow] Submit failed: chatService.send is missing or invalid.",
-        { chatService },
-      );
+    if (!chatService || typeof chatService.sendMessage !== "function") {
+      console.error("[chat-flow] Submit failed: chatService.sendMessage is missing or invalid.", {
+        chatService
+      });
       return;
     }
 
@@ -44,46 +37,75 @@ function ChatSubmitForm({
     try {
       console.debug("[chat-flow] Sending message...");
       const sent = await Promise.resolve(chatService.sendMessage(content));
-      console.debug(
-        "[chat-flow] Message sent. Fetching conversation to sync UI...",
-        sent,
-      );
+      console.debug("[chat-flow] Message sent. Fetching conversation to sync UI...", sent);
       await Promise.resolve(getMessages());
       setMessage("");
-      console.debug(
-        "[chat-flow] Chat flow completed. If UI is stale, inspect getMessages response.",
-      );
+      console.debug("[chat-flow] Chat flow completed. If UI is stale, inspect getMessages response.");
     } catch (error) {
       console.error(
         "[chat-flow] Chat flow failed. Most likely issue is send failure or fetch race/response mismatch.",
-        error,
+        error
       );
     } finally {
       setIsSending(false);
     }
   };
 
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await sendContent(message);
+  };
+
+  const handleEmoteClick = (emote: string) => {
+    setShowEmotes(false);
+    setMessage((prev) => `${prev}${emote}`);
+  };
+
   return (
     <form onSubmit={handleSubmit}>
       <Box className="chat-submit-form">
         <Box className="chat-submit-icons-before">
-          <IconButton>
+          {/* <IconButton type="button">
             <PaperClipIcon />
-          </IconButton>
-          <IconButton>
+          </IconButton> */}
+          <IconButton type="button" onClick={() => setShowEmotes((prev) => !prev)}>
             <EmojiHappy />
           </IconButton>
+          {showEmotes && (
+            <Box
+              sx={{
+                position: "absolute",
+                left: 0,
+                bottom: "52px",
+                display: "flex",
+                gap: "2px",
+                padding: "4px",
+                borderRadius: "8px",
+                backgroundColor: "var(--mui-palette-background-paper)",
+                border: "1px solid var(--mui-palette-grey-300)",
+                boxShadow: "0 4px 10px rgba(0, 0, 0, 0.08)"
+              }}
+            >
+              {basicEmotes.map((emote) => (
+                <IconButton
+                  key={emote}
+                  type="button"
+                  size="small"
+                  disabled={isSending}
+                  onClick={() => handleEmoteClick(emote)}
+                >
+                  <span style={{ fontSize: "18px", lineHeight: 1 }}>{emote}</span>
+                </IconButton>
+              ))}
+            </Box>
+          )}
         </Box>
         <Box className="chat-submit-icons-after">
           <IconButton type="submit" disabled={isSending}>
             <SendIcon />
           </IconButton>
         </Box>
-        <input
-          style={{ width: "100%" }}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-        />
+        <input style={{ width: "100%" }} value={message} onChange={(e) => setMessage(e.target.value)} />
       </Box>
     </form>
   );
@@ -154,6 +176,7 @@ export default function ChatForm({
   const currentUser = useAppSelector((state) => state.user.currentUser);
   const { data: messages, fetch: getMessages } =
     useConversationMessages(conversationId);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const picture = useMemo(
     () => item?.profile_picture?.file ?? "/images/user.png",
     [item],
@@ -162,6 +185,12 @@ export default function ChatForm({
   useEffect(() => {
     if (conversationId) getMessages();
   }, [conversationId]);
+
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
+  }, [conversationId, messages.length]);
 
   const reversed = [...messages].reverse();
 
@@ -173,22 +202,29 @@ export default function ChatForm({
       </Box>
 
       <Box className="chat-form-body">
-        <Stack
-          spacing={2.5}
-          sx={{ overflow: "auto", paddingY: "24px", paddingRight: "24px" }}
-        >
-          {reversed.map((message) => (
-            <ChatMessage
-              userId={currentUser?.id ?? ""}
-              key={message.id}
-              message={message}
-              picture={picture}
-              name={item.full_name}
-            />
-          ))}
-        </Stack>
+        {conversationId ? (
+          <Stack
+            ref={messagesContainerRef}
+            spacing={2.5}
+            sx={{ overflow: "auto", paddingY: "24px", paddingRight: "24px" }}
+          >
+            {reversed.map((message) => (
+              <ChatMessage
+                userId={currentUser?.id ?? ""}
+                key={message.id}
+                message={message}
+                picture={picture}
+                name={item.full_name}
+              />
+            ))}
+          </Stack>
+        ) : (
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
+            <img src="/empty-chat.png" width="50%" alt="" />
+          </Box>
+        )}
 
-        <ChatSubmitForm getMessages={getMessages} chatService={chatService} />
+        {conversationId ? <ChatSubmitForm getMessages={getMessages} chatService={chatService} /> : null}
       </Box>
     </Box>
   );

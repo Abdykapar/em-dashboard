@@ -79,18 +79,18 @@ export default function BuildingPlans({ id }: { id: string }) {
               width: "100%"
             }}
           >
-            {/* {a.photo && a.photo.file ? (
-                                  <img alt="" width={56} height={56} src={a.photo?.file} />
-                                ) : ( */}
-            <Box
-              sx={{
-                width: "56px",
-                height: "56px",
-                backgroundColor: "var(--mui-palette-grey-300)",
-                borderRadius: "4px"
-              }}
-            ></Box>
-            {/* )} */}
+            {d.images && d.images?.length > 0 ? (
+              <img alt="" style={{ objectFit: "contain" }} width={56} height={56} src={d.images[0]?.file} />
+            ) : (
+              <Box
+                sx={{
+                  width: "56px",
+                  height: "56px",
+                  backgroundColor: "var(--mui-palette-grey-300)",
+                  borderRadius: "4px"
+                }}
+              ></Box>
+            )}
 
             <Stack spacing={1} sx={{ mt: "5px" }}>
               <BaseText2>Наименование:</BaseText2>

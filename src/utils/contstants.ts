@@ -173,8 +173,8 @@ export const PERMISSIONS = {
   GENERAL: "general",
   EMPLOYEE: "employee",
   SETTINGS: "settings",
-  JOURNAL: "logs",
-  ADMIN_CLIENTS: "admin_clients"
+  JOURNAL: "logs"
+  // ADMIN_CLIENTS: "admin_clients"
 };
 
 export const permissionLabels = {
@@ -234,7 +234,7 @@ export const extraFunctionsList = [
   PERMISSIONS.STAFF_REQUESTS,
   PERMISSIONS.USERS,
   PERMISSIONS.DOCUMENTS,
-  PERMISSIONS.CLIENTS,
+  // PERMISSIONS.CLIENTS,
   PERMISSIONS.CHAT,
   PERMISSIONS.SALES_FUNNELS
 ];
@@ -258,9 +258,9 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   manage_sales_funnels: "Продавец",
   manage_signatures: "Бухгалтер",
   full_users_access: "Админ",
-  manage_buildings: "Менеджер продаж",
-  full_clients_access: "Клиенты",
-  manage_clients: "Админ клиенты"
+  manage_buildings: "Менеджер продаж"
+  // full_clients_access: "Клиенты",
+  // manage_clients: "Админ клиенты"
 };
 
 export const OWNER_PERMISSIONS = ["full_users_access"];
@@ -270,7 +270,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.EMPLOYEE]: "/employee",
   [PERMISSIONS.DOCUMENTS]: "/documents",
   [PERMISSIONS.CLIENTS]: "/clients",
-  [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
+  // [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
   [PERMISSIONS.OWNER_CLIENTS]: "/users",
   [PERMISSIONS.CHAT]: "/chat",
   [PERMISSIONS.SALES_FUNNELS]: "/funnel",
@@ -469,11 +469,11 @@ export const OWNER_LINKS = [
 
 export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.JOURNAL],
-  PERMISSIONS_LINKS[PERMISSIONS.ADMIN_CLIENTS],
+  // PERMISSIONS_LINKS[PERMISSIONS.ADMIN_CLIENTS],
   PERMISSIONS_LINKS[PERMISSIONS.ROLES],
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
-  PERMISSIONS_LINKS[PERMISSIONS.CHAT],
-  PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
+  // PERMISSIONS_LINKS[PERMISSIONS.CHAT],
+  // PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
   PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS]
 ];
 
@@ -531,7 +531,7 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "view_apartments"
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
-  [PERMISSIONS.CLIENTS]: ["view_clients"],
+  [PERMISSIONS.CLIENTS]: ["view_clients", "edit_users"],
   [PERMISSIONS.SALES_FUNNELS]: ["full_sales_funnels_access", "manage_sales_funnels", "full_users_access"],
   [PERMISSIONS.SIGNATURES]: ["full_documents_access"]
 };
@@ -541,7 +541,7 @@ export const PERMISSION_ACCESSES = {
   [PERMISSIONS.EMPLOYEE]: "/employee",
   [PERMISSIONS.DOCUMENTS]: "/documents",
   [PERMISSIONS.CLIENTS]: "/clients",
-  [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
+  // [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
   [PERMISSIONS.OWNER_CLIENTS]: "/users",
   [PERMISSIONS.CHAT]: "/chat",
   [PERMISSIONS.SALES_FUNNELS]: "/funnel",

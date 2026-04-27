@@ -36,6 +36,10 @@ export interface ApartmentLayout {
   name: string;
   id: string;
   apartments: ApartmentOption[];
+  images: {
+    file: string;
+    id: string;
+  }[];
 }
 
 export async function createApartment(data: object): Promise<RequestResponse<ApartmentInterface>> {

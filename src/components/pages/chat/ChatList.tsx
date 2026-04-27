@@ -2,12 +2,12 @@
 "use client";
 
 import InputForm from "@/components/elements/forms/InputForm";
+import SearchForm from "@/components/elements/forms/SearchForm";
 import Tabs from "@/components/elements/Tabs";
 import BaseText from "@/components/elements/Texts";
-import DataIcon from "@/components/icons/DataIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { Avatar, Box, IconButton, Stack } from "@mui/material";
+import { Avatar, Box, Stack } from "@mui/material";
 import React, { useMemo } from "react";
 
 function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
@@ -47,62 +47,41 @@ function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
 }
 
 export default function ChatList({
-  users,
   tab,
   tabs,
   conversations,
   onTabChange,
-  hanldeSelect,
-  selectConversation,
+  selectConversation
 }: {
-  users: any;
   tab: any;
   tabs: any;
   conversations: any;
   onTabChange: (tab: any) => void;
-  hanldeSelect: (c: any) => void;
   selectConversation: (c: any) => void;
 }) {
   return (
     <CardLayout>
       <Stack spacing={2}>
+        <Tabs selectedTab={tab.value} tabs={tabs} onTabChange={onTabChange} />
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             gap: "1rem",
-            justifyContent: "space-between",
+            justifyContent: "space-between"
           }}
         >
-          <InputForm
-            fullWidth
-            placeholder="Поиск документа"
-            Icon={SearchIcon}
-          />
-          <IconButton>
+          {/* <InputForm fullWidth placeholder="Поиск ..." Icon={SearchIcon} /> */}
+          <SearchForm />
+          {/* <IconButton>
             <DataIcon />
-          </IconButton>
+          </IconButton> */}
         </Box>
-
-        <Tabs selectedTab={tab.value} tabs={tabs} onTabChange={onTabChange} />
 
         <Stack spacing={1}>
           {conversations.map((user: any) => (
-            <ChatListItem
-              onSelect={() => selectConversation(user)}
-              item={user}
-              key={user.id}
-            />
+            <ChatListItem onSelect={() => selectConversation(user)} item={user} key={user.id} />
           ))}
-          {conversations.length > 5
-            ? users.map((user: any) => (
-                <ChatListItem
-                  onSelect={() => hanldeSelect(user)}
-                  item={user}
-                  key={user.id}
-                />
-              ))
-            : null}
         </Stack>
       </Stack>
     </CardLayout>

@@ -61,7 +61,7 @@ export default function SingleBuilding() {
       setPhoto(null);
       setData({ ...data, photo: undefined });
     }
-  }, [data]);
+  }, [data, deleteFile, setData]);
 
   useEffect(() => {
     fetch(params.id);

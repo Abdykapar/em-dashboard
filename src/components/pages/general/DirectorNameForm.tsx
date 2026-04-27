@@ -4,12 +4,15 @@ import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import CopyrightIcon from "@/components/icons/CopyrightIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { createMetaData } from "@/services/metadata.service";
+import { useAppSelector } from "@/store/hooks";
+import { isOwner } from "@/store/slices/userSlice";
 import { Box, Stack } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import React, { useCallback } from "react";
 
 export default function DirectorNameForm() {
   const [name, setName] = React.useState("");
+  const isSuperUser = useAppSelector(isOwner);
   const handleSave = useCallback(async () => {
     try {
       if (!name.trim()) {
@@ -32,6 +35,8 @@ export default function DirectorNameForm() {
       });
     }
   }, [name]);
+
+  if (!isSuperUser) return "";
 
   return (
     <CardLayout>
