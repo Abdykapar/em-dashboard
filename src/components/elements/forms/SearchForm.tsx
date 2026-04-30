@@ -48,7 +48,7 @@ export default function SearchForm({
         handleChange={handleSearch}
         inputProps={{
           onFocus: () => setIsFocused(true),
-          // onBlur: () => setTimeout(() => setIsFocused(false), 150),
+          onBlur: () => setTimeout(() => setIsFocused(false), 150)
         }}
       />
       {showResults && (
@@ -62,7 +62,7 @@ export default function SearchForm({
             backgroundColor: "background.paper",
             borderRadius: "8px",
             boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
-            overflow: "hidden",
+            overflow: "hidden"
           }}
         >
           {isLoading ? (
@@ -75,7 +75,10 @@ export default function SearchForm({
                 <Box
                   key={result.id}
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => onSelect?.(result)}
+                  onClick={() => {
+                    onSelect?.(result);
+                    setTimeout(() => setIsFocused(false), 150);
+                  }}
                   sx={{
                     display: "flex",
                     alignItems: "center",
@@ -83,21 +86,15 @@ export default function SearchForm({
                     padding: "10px 12px",
                     cursor: onSelect ? "pointer" : "default",
                     "&:hover": {
-                      backgroundColor: "secondary.main",
-                    },
+                      backgroundColor: "secondary.main"
+                    }
                   }}
                 >
-                  {result.image && (
-                    <Avatar src={result.image} sx={{ width: 32, height: 32 }} />
-                  )}
+                  {result.image && <Avatar src={result.image} sx={{ width: 32, height: 32 }} />}
                   <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                    <BaseText sxStyle={{ color: "grey.300" }}>
-                      {result.title}
-                    </BaseText>
+                    <BaseText sxStyle={{ color: "grey.300" }}>{result.title}</BaseText>
                     {result.subtitle && (
-                      <BaseText2 sxStyle={{ color: "grey.300" }}>
-                        {result.subtitle}
-                      </BaseText2>
+                      <BaseText2 sxStyle={{ color: "grey.300" }}>{result.subtitle}</BaseText2>
                     )}
                   </Stack>
                 </Box>

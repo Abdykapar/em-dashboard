@@ -10,7 +10,7 @@ import { chatService } from "@/services/chat.service";
 import { useAppSelector } from "@/store/hooks";
 import Auth from "@/utils/Auth";
 import { Box } from "@mui/material";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 const tabs = [
   {
@@ -30,8 +30,13 @@ function ChatPage() {
   const { data: clients, fetch: fetchClients } = useClientsList(false, {
     pageSize: 10,
   });
-  const { data: conversations, fetch: fetchConversations } = useConversations({
-    tab: "team",
+  const {
+    data: conversations,
+    fetch: fetchConversations,
+    count,
+    currentPage
+  } = useConversations({
+    tab: "team"
   });
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [tab, setTab] = useState(tabs[0]);
@@ -56,36 +61,18 @@ function ChatPage() {
               title: [i.first_name, i.last_name].filter((i) => i).join(" "),
               id: i.id,
               image: i.profile_picture?.file,
-              subtitle: i.role?.name,
+              subtitle: i.role?.name
             }))
         : clients
             .filter((i) => i?.user?.id !== currentUser?.id)
             .map((i) => ({
               ...i,
-              id: i.user?.id,
+              id: i.user,
               subtitle: "Клиент",
-              title: i.full_name,
+              title: i.full_name
             })),
-    [tab.value, users, clients, currentUser?.id, conversations],
+    [tab.value, users, clients, currentUser?.id]
   );
-
-  const _conversations = useMemo(() => {
-    return conversations
-      .filter(
-        (c) =>
-          c.participants.filter((u: any) => u.id !== currentUser?.id).length >
-          0,
-      )
-      .map((c) => {
-        const u = c.participants?.find((p: any) => p.id !== currentUser?.id);
-
-        return {
-          ...c,
-          user_id: u?.id,
-          full_name: [u?.first_name, u?.last_name].filter((i) => i).join(" "),
-        };
-      });
-  }, [conversations, currentUser]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -97,35 +84,62 @@ function ChatPage() {
     };
   }, [conversationId]);
 
+  const getConversations = useCallback(
+    (params?: any) => {
+      fetchConversations({
+        tab: tab.value,
+        ...params
+      });
+    },
+    [fetchConversations, tab]
+  );
+
   const selectConversation = (user: any) => {
     setConversationId(user.id);
     setUser(user);
+    console.log("user", user);
   };
+
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      getConversations({
+        page: page - 1
+      });
+    },
+    [getConversations]
+  );
+
+  const paginationProps = useMemo(
+    () => ({
+      count: Math.ceil((count ?? 0) / 10),
+      onChange: handlePagination,
+      page: currentPage
+    }),
+    [count, currentPage, handlePagination]
+  );
 
   return (
     <Box
       sx={{
         display: "grid",
         gridTemplateColumns: "minmax(200px, 368px) 2fr",
-        gap: "1rem",
+        gap: "1rem"
       }}
     >
       <ChatList
         selectConversation={selectConversation}
-        conversations={_conversations}
+        conversations={conversations}
         tab={tab}
         tabs={tabs}
         onTabChange={handleTab}
         fetchUsers={fetchUsers}
         fetchClients={fetchClients}
         searchResults={searchResults}
+        fetchConversations={getConversations}
+        paginationProps={paginationProps}
       />
 
-      <ChatForm
-        chatService={chatService}
-        item={user}
-        conversationId={conversationId}
-      />
+      <ChatForm chatService={chatService} item={user} conversationId={conversationId} />
     </Box>
   );
 }

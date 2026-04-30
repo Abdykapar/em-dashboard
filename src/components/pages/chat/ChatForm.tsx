@@ -198,7 +198,7 @@ export default function ChatForm({
     <Box className="chat-form">
       <Box className="chat-form-header">
         <Avatar sx={{ width: 24, height: 24 }} src={picture} />
-        <BaseText>{item?.full_name}</BaseText>
+        <BaseText>{item?.name}</BaseText>
       </Box>
 
       <Box className="chat-form-body">

@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import BasePagination from "@/components/elements/BasePagination";
 import SearchForm from "@/components/elements/forms/SearchForm";
 import Tabs from "@/components/elements/Tabs";
 import BaseText from "@/components/elements/Texts";
 import CardLayout from "@/components/layouts/CardLayout";
+import { createConversation } from "@/services/conversation.service";
 import { Avatar, Box, Stack } from "@mui/material";
 import debounce from "lodash.debounce";
 import React, {
@@ -32,14 +34,14 @@ function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
         cursor: "pointer",
         padding: "8px",
         "&:not(:last-child)": {
-          borderBottom: "0.5px solid #303651",
-        },
+          borderBottom: "0.5px solid #303651"
+        }
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <Avatar sx={{ width: 40, height: 40 }} src={picture} />
         <Stack spacing={0.5}>
-          <BaseText>{item.full_name}</BaseText>
+          <BaseText>{item.name}</BaseText>
           {/* <BaseText2>Печатает...</BaseText2> */}
         </Stack>
       </Box>
@@ -60,6 +62,8 @@ export default function ChatList({
   fetchUsers,
   fetchClients,
   searchResults,
+  fetchConversations,
+  paginationProps
 }: {
   tab: any;
   tabs: any;
@@ -69,9 +73,10 @@ export default function ChatList({
   fetchUsers: (c: any) => void;
   fetchClients: (c: any) => void;
   searchResults: any;
+  fetchConversations: () => void;
+  paginationProps: any;
 }) {
-  const [filteredConversations, setFilteredConversations] =
-    useState<any[]>(conversations);
+  const [filteredConversations, setFilteredConversations] = useState<any[]>(conversations);
   const conversationsRef = useRef(conversations);
   const searchRef = useRef("");
   const tabRef = useRef(tab.value);
@@ -92,14 +97,12 @@ export default function ChatList({
           fetchUsersRef.current({ search: query });
         } else fetchClientsRef.current({ search: query });
       }, 500),
-    [],
+    []
   );
 
   useEffect(() => {
     conversationsRef.current = conversations;
-    if (!searchRef.current.trim()) {
-      setFilteredConversations(conversations);
-    }
+    setFilteredConversations(conversations);
   }, [conversations]);
 
   useEffect(() => {
@@ -125,9 +128,18 @@ export default function ChatList({
 
       debouncedSearch(value);
     },
-    [debouncedSearch],
+    [debouncedSearch]
   );
 
+  const handleSelect = async (data: any) => {
+    const conv = await createConversation({
+      conversation_type: "private",
+      participant_ids: [data.id],
+      name: data.title
+    });
+    selectConversation(conv);
+    fetchConversations();
+  };
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -137,11 +149,11 @@ export default function ChatList({
             display: "flex",
             alignItems: "center",
             gap: "1rem",
-            justifyContent: "space-between",
+            justifyContent: "space-between"
           }}
         >
           {/* <InputForm fullWidth placeholder="Поиск ..." Icon={SearchIcon} /> */}
-          <SearchForm results={searchResults} onSearch={handleSearch} />
+          <SearchForm results={searchResults} onSearch={handleSearch} onSelect={handleSelect} />
           {/* <IconButton>
             <DataIcon />
           </IconButton> */}
@@ -149,12 +161,10 @@ export default function ChatList({
 
         <Stack spacing={1}>
           {filteredConversations.map((user: any) => (
-            <ChatListItem
-              onSelect={() => selectConversation(user)}
-              item={user}
-              key={user.id}
-            />
+            <ChatListItem onSelect={() => selectConversation(user)} item={user} key={user.id} />
           ))}
+
+          {paginationProps.count > 1 ? <BasePagination {...paginationProps} /> : null}
         </Stack>
       </Stack>
     </CardLayout>
