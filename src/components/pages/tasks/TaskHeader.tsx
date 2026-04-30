@@ -8,12 +8,6 @@ import { CalendarType } from "@/utils/contstants";
 import { Box, IconButton } from "@mui/material";
 import React, { useCallback, useState } from "react";
 
-const tabs = [
-  { name: "Личный", value: "all" },
-  { name: "Продажа", value: "objects" },
-  { name: "СММ", value: "documents" },
-];
-
 const calendarTabs = [
   { name: "Неделя", value: CalendarType.WEEKLY },
   { name: "Месяц", value: CalendarType.MONTHLY },
@@ -26,6 +20,8 @@ export default function TaskHeader() {
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
 
   const handleAddDocument = () => {};
+
+  console.log(setTabs);
 
   const handleTab = useCallback(
     (tab: Tab) => {
