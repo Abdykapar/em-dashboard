@@ -80,8 +80,6 @@ export default function LoginForm() {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
             } else if (firstModule?.permissions?.full?.codename === "full_clients_access") {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS]);
-            } else if (firstModule?.permissions?.some.some((i) => i.codename === "manage_clients")) {
-              navigate.push(PERMISSIONS_LINKS[PERMISSIONS.ADMIN_CLIENTS]);
             } else navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
           }
         }

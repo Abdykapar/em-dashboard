@@ -1,8 +1,8 @@
-import { ClientInterface, getClient } from '@/services/user.service';
-import { useEffect, useState } from 'react';
+import { ClientWithUser, getClient } from "@/services/user.service";
+import { useEffect, useState } from "react";
 
 export function useClientQuery(id: string, initialize: boolean = true) {
-  const [data, setData] = useState<ClientInterface | null>(null);
+  const [data, setData] = useState<ClientWithUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getData = (id: string) => {

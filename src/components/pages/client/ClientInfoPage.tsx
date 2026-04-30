@@ -14,8 +14,8 @@ export default function ClientInfoPage() {
   const { data: user, fetch } = useSingleUser(null);
 
   useEffect(() => {
-    if (data?.user) {
-      fetch(data.user);
+    if (data?.user && typeof data?.user === "string") {
+      fetch(data?.user);
     }
   }, [data]);
 

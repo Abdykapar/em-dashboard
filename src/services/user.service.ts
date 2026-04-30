@@ -20,7 +20,7 @@ export interface UserInterface {
   } | null;
 }
 
-export interface ClientInterface extends UserInterface {
+interface CInterface {
   full_name: string;
   phone_numbers: [string];
   manager: string;
@@ -29,14 +29,20 @@ export interface ClientInterface extends UserInterface {
   total_amount: number;
   paid_amount: number;
   completion_date: string;
-  user: {
-    username: string;
-    id: string;
-  };
   payment_schedules: any[];
   payment_status: string;
   overdue_status_count: number;
   payment_frequency: string;
+  email: string;
+  id: string;
+}
+
+export interface ClientWithUser extends CInterface {
+  user: UserInterface;
+}
+
+export interface ClientInterface extends CInterface {
+  user: string;
 }
 
 export async function usersList(
@@ -53,7 +59,7 @@ export async function clientList(
   );
 }
 
-export async function getClient(id: string): Promise<ClientInterface> {
+export async function getClient(id: string): Promise<ClientWithUser> {
   return apiFetch(`accounts/clients/${id}/`);
 }
 

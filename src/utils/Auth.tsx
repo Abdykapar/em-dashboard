@@ -70,14 +70,6 @@ export default function Auth({ children }: { children: React.ReactNode }) {
         navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
       } else if (modulesForCheck.some((i) => i.code_name === "clients" && i.permissions?.full?.value)) {
         navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS]);
-      } else if (
-        modulesForCheck.some(
-          (i) =>
-            i.code_name === "clients" &&
-            i.permissions?.some?.find((s) => s.codename === "manage_clients")?.value
-        )
-      ) {
-        navigate.push(PERMISSIONS_LINKS[PERMISSIONS.ADMIN_CLIENTS]);
       } else if (firstModule?.code_name) navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
     }
   }, [dispatch, navigate, pathname, selectedModules, user]);

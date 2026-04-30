@@ -64,7 +64,7 @@ function ChatPage() {
               subtitle: i.role?.name
             }))
         : clients
-            .filter((i) => i?.user?.id !== currentUser?.id)
+            .filter((i) => i.user !== currentUser?.id)
             .map((i) => ({
               ...i,
               id: i.user,
