@@ -1,14 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import InputForm from "@/components/elements/forms/InputForm";
 import SearchForm from "@/components/elements/forms/SearchForm";
 import Tabs from "@/components/elements/Tabs";
 import BaseText from "@/components/elements/Texts";
-import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { Avatar, Box, Stack } from "@mui/material";
-import React, { useMemo } from "react";
+import debounce from "lodash.debounce";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
   const picture = useMemo(
@@ -27,8 +32,8 @@ function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
         cursor: "pointer",
         padding: "8px",
         "&:not(:last-child)": {
-          borderBottom: "0.5px solid #303651"
-        }
+          borderBottom: "0.5px solid #303651",
+        },
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
@@ -51,14 +56,78 @@ export default function ChatList({
   tabs,
   conversations,
   onTabChange,
-  selectConversation
+  selectConversation,
+  fetchUsers,
+  fetchClients,
+  searchResults,
 }: {
   tab: any;
   tabs: any;
   conversations: any;
   onTabChange: (tab: any) => void;
   selectConversation: (c: any) => void;
+  fetchUsers: (c: any) => void;
+  fetchClients: (c: any) => void;
+  searchResults: any;
 }) {
+  const [filteredConversations, setFilteredConversations] =
+    useState<any[]>(conversations);
+  const conversationsRef = useRef(conversations);
+  const searchRef = useRef("");
+  const tabRef = useRef(tab.value);
+  const fetchUsersRef = useRef(fetchUsers);
+  const fetchClientsRef = useRef(fetchClients);
+
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        const query = value.trim().toLowerCase();
+
+        if (!query) {
+          setFilteredConversations(conversationsRef.current);
+          return;
+        }
+
+        if (tabRef.current === "team") {
+          fetchUsersRef.current({ search: query });
+        } else fetchClientsRef.current({ search: query });
+      }, 500),
+    [],
+  );
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+    if (!searchRef.current.trim()) {
+      setFilteredConversations(conversations);
+    }
+  }, [conversations]);
+
+  useEffect(() => {
+    tabRef.current = tab.value;
+    fetchUsersRef.current = fetchUsers;
+    fetchClientsRef.current = fetchClients;
+  }, [fetchClients, fetchUsers, tab.value]);
+
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
+
+  const handleSearch = useCallback(
+    (value: string) => {
+      searchRef.current = value;
+      if (!value.trim()) {
+        debouncedSearch.cancel();
+        setFilteredConversations(conversationsRef.current);
+        return;
+      }
+
+      debouncedSearch(value);
+    },
+    [debouncedSearch],
+  );
+
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -68,19 +137,23 @@ export default function ChatList({
             display: "flex",
             alignItems: "center",
             gap: "1rem",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
           }}
         >
           {/* <InputForm fullWidth placeholder="Поиск ..." Icon={SearchIcon} /> */}
-          <SearchForm />
+          <SearchForm results={searchResults} onSearch={handleSearch} />
           {/* <IconButton>
             <DataIcon />
           </IconButton> */}
         </Box>
 
         <Stack spacing={1}>
-          {conversations.map((user: any) => (
-            <ChatListItem onSelect={() => selectConversation(user)} item={user} key={user.id} />
+          {filteredConversations.map((user: any) => (
+            <ChatListItem
+              onSelect={() => selectConversation(user)}
+              item={user}
+              key={user.id}
+            />
           ))}
         </Stack>
       </Stack>

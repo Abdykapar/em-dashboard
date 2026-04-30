@@ -18,12 +18,11 @@ import { Sparkles } from "lucide-react";
 import { generateUsername, updateUser } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import randomize from "randomatic";
-import { useSingleUser } from "@/hooks/service/useSingleUser";
 
 function ClientForm({
   client,
   user_name,
-  fetchUser
+  fetchUser,
 }: {
   client: any;
   user_name: string;
@@ -43,7 +42,7 @@ function ClientForm({
       console.log(err);
       enqueueSnackbar("Ошибка при генерации имени пользователя.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     }
   };
@@ -63,13 +62,13 @@ function ClientForm({
       fetchUser();
       enqueueSnackbar("Успешно сохранено", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Ошибка при сохранение логин пароля", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } finally {
       setLoading(false);
@@ -84,14 +83,20 @@ function ClientForm({
         borderRadius: "16px",
         padding: "16px 10px",
         maxWidth: "300px",
-        color: "#fff"
+        color: "#fff",
       }}
     >
       <BaseInputForm
         fullWidth
         name="login"
         label="Логин:"
-        SuffixIcon={() => <Sparkles color="var(--mui-palette-warning-main)" width={"18px"} height={18} />}
+        SuffixIcon={() => (
+          <Sparkles
+            color="var(--mui-palette-warning-main)"
+            width={"18px"}
+            height={18}
+          />
+        )}
         handleSuffixClick={handleGenerateUsername}
         value={username}
         handleChange={(e) => setUsername(e.target.value)}
@@ -99,7 +104,13 @@ function ClientForm({
       <BaseInputForm
         fullWidth
         label="Пароль:"
-        SuffixIcon={() => <Sparkles color="var(--mui-palette-warning-main)" width={"18px"} height={18} />}
+        SuffixIcon={() => (
+          <Sparkles
+            color="var(--mui-palette-warning-main)"
+            width={"18px"}
+            height={18}
+          />
+        )}
         name="password"
         handleSuffixClick={generatePassword}
         value={password}
@@ -125,13 +136,11 @@ export default function UserInfoModal({
   data?: any;
 }) {
   const { data, fetch, isLoading } = useClientQuery(client?.id, false);
-  const { data: user, fetch: getUser } = useSingleUser(client?.id);
 
-  const fetchUser = () => getUser(client.user);
+  const fetchUser = () => fetch(client.id);
 
   useEffect(() => {
     if (client?.id) {
-      fetch(client.id);
       fetchUser();
     }
   }, [client]);
@@ -192,7 +201,7 @@ export default function UserInfoModal({
               display: "grid",
               gap: "1rem",
               gridTemplateColumns: "1fr 1fr",
-              width: "60vw"
+              width: "60vw",
             }}
           >
             <Box
@@ -200,13 +209,17 @@ export default function UserInfoModal({
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: "1rem"
+                gap: "1rem",
               }}
             >
               <Stack spacing={2}>
                 <BigText>Информация</BigText>
                 <RowInfo data={clientInfo} />
-                <ClientForm fetchUser={fetchUser} user_name={user?.username ?? ""} client={client} />
+                <ClientForm
+                  fetchUser={fetchUser}
+                  user_name={data?.user?.username ?? ""}
+                  client={client}
+                />
               </Stack>
               <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                 <PrimaryButton label="Напоминание" />
@@ -220,7 +233,7 @@ export default function UserInfoModal({
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between"
+                  justifyContent: "space-between",
                 }}
               >
                 <BigText>График оплаты</BigText>

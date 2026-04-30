@@ -19,15 +19,24 @@ export function useUsersQuery(init = true, params?: any) {
     pageSize?: number;
     status?: string;
     permission?: string;
+    search?: string;
   }) => {
-    const { exclude_clients = true, page = 0, pageSize = 10, status, permission } = params ?? {};
+    const {
+      exclude_clients = true,
+      page = 0,
+      pageSize = 10,
+      status,
+      permission,
+      search,
+    } = params ?? {};
     setIsLoading(true);
     usersList({
       exclude_clients,
       limit: pageSize,
       offset: page * pageSize,
       status: status === "all" ? "" : status,
-      permission
+      permission,
+      search,
     })
       .then((res) => {
         setData(res.results);

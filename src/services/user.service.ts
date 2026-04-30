@@ -29,7 +29,10 @@ export interface ClientInterface extends UserInterface {
   total_amount: number;
   paid_amount: number;
   completion_date: string;
-  user: string;
+  user: {
+    username: string;
+    id: string;
+  };
   payment_schedules: any[];
   payment_status: string;
   overdue_status_count: number;

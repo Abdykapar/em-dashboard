@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setCalendarType } from "@/store/slices/scheduleSlice";
 import { CalendarType } from "@/utils/contstants";
 import { Box, IconButton } from "@mui/material";
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 
 const tabs = [
   { name: "Личный", value: "all" },
@@ -21,7 +21,8 @@ const calendarTabs = [
 
 export default function TaskHeader() {
   const dispatch = useAppDispatch();
-  const [selectedTab, setSelectedTab] = React.useState<Tab>(tabs[0]);
+  const [tabs, setTabs] = useState([]);
+  const [selectedTab, setSelectedTab] = React.useState<Tab | null>(null);
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
 
   const handleAddDocument = () => {};
@@ -30,7 +31,7 @@ export default function TaskHeader() {
     (tab: Tab) => {
       dispatch(setCalendarType(tab.value));
     },
-    [dispatch, setCalendarType]
+    [dispatch, setCalendarType],
   );
   return (
     <Box
@@ -46,7 +47,7 @@ export default function TaskHeader() {
         </IconButton>
         <Tabs
           tabs={tabs}
-          selectedTab={selectedTab.value}
+          selectedTab={selectedTab?.value}
           onTabChange={(tab) => setSelectedTab(tab)}
         />
       </Box>
@@ -55,7 +56,7 @@ export default function TaskHeader() {
         onTabChange={handleTab}
         tabs={calendarTabs}
         selectedTab={calendarType}
-        type='secondary'
+        type="secondary"
       />
     </Box>
   );
