@@ -17,12 +17,14 @@ export default function SearchForm({
   results = [],
   isLoading = false,
   emptyText = "Ничего не найдено",
+  placeholder = "Поиск ...",
   onSearch,
-  onSelect,
+  onSelect
 }: {
   results?: SearchResult[];
   isLoading?: boolean;
   emptyText?: string;
+  placeholder?: string;
   onSearch?: (value: string) => void;
   onSelect?: (result: SearchResult) => void;
 }) {
@@ -42,7 +44,7 @@ export default function SearchForm({
     <Box sx={{ position: "relative", width: "100%" }}>
       <BaseInputForm
         fullWidth
-        placeholder="Поиск ..."
+        placeholder={placeholder}
         Icon={SearchIcon}
         value={search}
         handleChange={handleSearch}

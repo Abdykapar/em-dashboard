@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import AddIcon from "@/components/icons/AddIcon";
 import useScheduleHook from "@/hooks/useScheduleHook";
 import { DaysType } from "@/types/schedule";
@@ -5,6 +6,8 @@ import { Box, IconButton, Stack } from "@mui/material";
 import React from "react";
 import { BaseText2 } from "../Texts";
 import { useAppSelector } from "@/store/hooks";
+import TaskCreateItem from "@/components/pages/tasks/TaskCreateItem";
+import useModalHook from "@/hooks/useModalHook";
 
 function prepareGridDays(days: DaysType[], totalWeeks: number) {
   const grid: (DaysType | null)[] = [];
@@ -43,7 +46,7 @@ function prepareGridDays(days: DaysType[], totalWeeks: number) {
 
 function ScheduleCellItem() {
   return (
-    <Box className='schedule-cell-item'>
+    <Box className="schedule-cell-item">
       <BaseText2>Lorem Ipsum has been...</BaseText2>
     </Box>
   );
@@ -53,78 +56,76 @@ function ScheduleItem({
   day,
   fullHeight,
   hideDayNumber,
+  tab
 }: {
   day: DaysType | null;
   fullHeight?: boolean;
   hideDayNumber?: boolean;
+  tab: any;
 }) {
+  const { setOpen, Modal: TaskModal } = useModalHook(TaskCreateItem);
   return day ? (
-    <Box
-      className={`schedule-item ${day.isWeekend ? "grey" : ""} ${
-        fullHeight ? "full-height" : ""
-      }`}
-    >
-      <Stack spacing='4px'>
-        <ScheduleCellItem />
+    <Box className={`schedule-item ${day.isWeekend ? "grey" : ""} ${fullHeight ? "full-height" : ""}`}>
+      <Stack spacing="4px">
         <ScheduleCellItem />
       </Stack>
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: "space-between"
         }}
       >
         {day && (
-          <IconButton>
+          <IconButton onClick={() => setOpen(true)}>
             <AddIcon />
           </IconButton>
         )}
 
         {hideDayNumber ? null : <BaseText2>{day?.dayNumber}</BaseText2>}
       </Box>
+
+      <TaskModal tab={tab} />
     </Box>
   ) : (
     <Box className={`schedule-item ${fullHeight ? "full-height" : ""}`}></Box>
   );
 }
 
-function SchduleWeek({ item }: { item: (DaysType | null)[] }) {
+function SchduleWeek({ item, tab }: { item: (DaysType | null)[]; tab: any }) {
   return (
-    <Box className='schedule-week'>
+    <Box className="schedule-week">
       {item?.map((d, i) => (
-        <ScheduleItem key={"days " + i} day={d} />
+        <ScheduleItem tab={tab} key={"days " + i} day={d} />
       ))}
     </Box>
   );
 }
 
-export default function ScheduleCalendar() {
+export default function ScheduleCalendar({ tab }: any) {
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
   const { days, totalWeeks, thisWeek } = useScheduleHook();
   const { weeks } = prepareGridDays(days, totalWeeks);
 
   const MonthlySchedule = () => {
-    return weeks.map((w, i) => <SchduleWeek key={i} item={w} />);
+    return weeks.map((w, i) => <SchduleWeek tab={tab} key={i} item={w} />);
   };
   const WeeklySchedule = () => {
     return (
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
+          gridTemplateColumns: "repeat(7, 1fr)"
         }}
       >
         {thisWeek.map((d, i) => {
-          return (
-            <ScheduleItem fullHeight key={d?.dayNumber + "day " + i} day={d} />
-          );
+          return <ScheduleItem tab={tab} fullHeight key={d?.dayNumber + "day " + i} day={d} />;
         })}
       </Box>
     );
   };
   return (
-    <Box className='schedule-calendar'>
+    <Box className="schedule-calendar">
       {calendarType === "month" ? <MonthlySchedule /> : <WeeklySchedule />}
     </Box>
   );

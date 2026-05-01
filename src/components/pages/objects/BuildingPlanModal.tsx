@@ -171,13 +171,16 @@ export default function BuildingPlanModal({
           const file = await uploadFile(image);
           fileIds.push(file?.id);
         }
-        const ids = data?.filter((d) => Object.keys(values).includes(d.id)).map((i) => i.id);
-        const body = {
+        const ids = data?.filter((d) => values[d.id] === true).map((i) => i.id);
+        const body: any = {
           name: values.name,
           apartment_ids: ids,
-          data_source: id,
-          images: fileIds
+          data_source: id
         };
+
+        if (fileIds.length) {
+          body.images = fileIds;
+        }
 
         if (current && current.id) {
           await updateApartmentOptions(body, current.id);

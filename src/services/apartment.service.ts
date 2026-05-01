@@ -100,7 +100,7 @@ export async function updateApartmentOptions(
   id: string
 ): Promise<RequestResponse<ApartmentLayout>> {
   return apiFetch(`buildings/apartment-layouts/${id}/update/`, {
-    method: "put",
+    method: "PATCH",
     body: JSON.stringify(data),
     auth: { token: undefined }
   });

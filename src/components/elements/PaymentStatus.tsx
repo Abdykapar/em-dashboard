@@ -3,15 +3,7 @@ import { OverdueCount } from "@/utils/helpers";
 import { Chip } from "@mui/material";
 import React from "react";
 
-export default function PaymentStatus({
-  status,
-  count,
-  frequency
-}: {
-  status: string;
-  count: number;
-  frequency?: string;
-}) {
+export default function PaymentStatus({ status, count }: { status: string; count: number }) {
   return status === PAYMENT_STATUSES.PAID ? (
     <Chip label="Оплачено" size="small" color="success" sx={{ fontSize: "0.75rem", fontWeight: 500 }} />
   ) : status === PAYMENT_STATUSES.PARTIAL ? (
@@ -23,7 +15,7 @@ export default function PaymentStatus({
     />
   ) : status === PAYMENT_STATUSES.OVERDUE ? (
     <Chip
-      label={`Просрочено +${OverdueCount(count, frequency || "")}`}
+      label={`Просрочено +${OverdueCount(count, "День")}`}
       size="small"
       color="error"
       sx={{ fontSize: "0.75rem", fontWeight: 500 }}

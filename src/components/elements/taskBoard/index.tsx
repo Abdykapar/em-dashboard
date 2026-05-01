@@ -160,7 +160,14 @@ export default function TaskBoard({ data, fetch }: { data?: any; fetch?: () => v
       <Box sx={{ display: "flex", gap: "1rem" }}>
         <Board
           title="Новые клиенты"
-          handleAdd={isManagerProdaj ? () => setOpen(true) : undefined}
+          handleAdd={
+            isManagerProdaj
+              ? () => {
+                  setOpen(true);
+                  setCurrentItem(null);
+                }
+              : undefined
+          }
           handleClick={(item: any) => {
             setCurrentItem(item);
             setOpen(true);

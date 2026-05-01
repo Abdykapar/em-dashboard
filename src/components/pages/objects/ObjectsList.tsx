@@ -24,8 +24,14 @@ export default function ObjectList({
                   alignItems: "center"
                 }}
               >
-                {a.photo && a.photo.file ? (
-                  <img alt="" width={56} height={56} src={a.photo?.file} />
+                {a.apartment_layout && a.apartment_layout.images && a.apartment_layout.images?.length ? (
+                  <img
+                    alt=""
+                    style={{ objectFit: "contain" }}
+                    width={56}
+                    height={56}
+                    src={a.apartment_layout.images[0]?.file}
+                  />
                 ) : (
                   <Box
                     sx={{

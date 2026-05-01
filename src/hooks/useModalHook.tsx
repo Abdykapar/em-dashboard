@@ -5,7 +5,7 @@ export default function useModalHook(Modal: React.ElementType) {
   const [open, setOpen] = useState(false);
 
   function ModalWrapper(props: any) {
-    return <Modal openModal={open} setOpenModal={setOpen} {...props} />;
+    return open && <Modal openModal={open} setOpenModal={setOpen} {...props} />;
   }
 
   return {

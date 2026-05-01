@@ -11,6 +11,10 @@ export interface SourceInterface {
     file: string;
     id: string;
   };
+  images: {
+    file: string;
+    id: string;
+  }[];
 }
 
 export interface BuildingInterface {

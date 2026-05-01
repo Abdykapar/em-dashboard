@@ -62,7 +62,7 @@ export default function DefaultTable({
           <CircularProgress color="inherit" enableTrackSlot size="30px" />
         </Box>
       )}
-      {paginationProps?.count ? <BasePagination {...paginationProps} /> : null}
+      {paginationProps?.count && paginationProps?.count > 1 ? <BasePagination {...paginationProps} /> : null}
     </>
   );
 }

@@ -37,9 +37,9 @@ export default function BuildingPage() {
                 background: "#D9D9D9"
               }}
             >
-              {building?.photo?.file ? (
+              {building?.images?.length > 0 ? (
                 <img
-                  src={building.photo.file}
+                  src={building.images[0].file}
                   alt=""
                   width={208}
                   height={208}

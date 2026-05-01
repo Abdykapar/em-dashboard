@@ -23,6 +23,14 @@ export async function createTask(
   });
 }
 
+export async function createBoard(data: object): Promise<RequestResponse<TaskInterface>> {
+  return apiFetch(`planner/boards/create/`, {
+    method: "post",
+    body: JSON.stringify(data),
+    auth: { token: undefined }
+  });
+}
+
 export async function updateTask(
   data: object,
   id: string,
@@ -34,10 +42,22 @@ export async function updateTask(
   });
 }
 
+export async function updateBoard(data: object, id: string): Promise<RequestResponse<TaskInterface>> {
+  return apiFetch(`planner/boards/${id}/update/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    auth: { token: undefined }
+  });
+}
+
 export async function tasksList(
   params?: object,
 ): Promise<RequestResponse<TaskInterface>> {
   return apiFetch(`planner/tasks/${params ? ObjectToQueryString(params) : ""}`);
+}
+
+export async function boardsList(params?: object): Promise<RequestResponse<TaskInterface>> {
+  return apiFetch(`planner/boards/${params ? ObjectToQueryString(params) : ""}`);
 }
 
 export async function getTask(
@@ -46,9 +66,20 @@ export async function getTask(
   return apiFetch(`planner/tasks/${id}/`);
 }
 
+export async function getBoard(id: string): Promise<RequestResponse<TaskInterface>> {
+  return apiFetch(`planner/boards/${id}/`);
+}
+
 export async function deleteTask(id: string) {
-  return apiFetch(`planner/tasks/${id}/delete`, {
+  return apiFetch(`planner/tasks/${id}/delete/`, {
     method: "delete",
-    auth: { token: undefined },
+    auth: { token: undefined }
+  });
+}
+
+export async function deleteBoard(id: string) {
+  return apiFetch(`planner/boards/${id}/delete/`, {
+    method: "delete",
+    auth: { token: undefined }
   });
 }
