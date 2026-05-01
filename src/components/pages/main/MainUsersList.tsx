@@ -36,18 +36,12 @@ export default function MainUsersList({ clientsData }: { clientsData: any[] }) {
       phone: item.phone_numbers?.join(", "),
       payment: paymentAmount(item.monthly_payment),
       data: item,
-      status: (
-        <PaymentStatus
-          status={item.payment_status}
-          count={item.overdue_status_count}
-          frequency={item.payment_frequency}
-        />
-      ),
+      status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />,
       ac: (
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <NotificationIconV2 color="var(--mui-palette-info-main)" />
         </Box>
-      ),
+      )
     }));
   }, [clientsData]);
 

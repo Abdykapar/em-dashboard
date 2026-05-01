@@ -37,13 +37,7 @@ export default function ClientListForm() {
       client: item.full_name,
       email: item.email,
       id: item.id,
-      status: (
-        <PaymentStatus
-          status={item.payment_status}
-          count={item.overdue_status_count}
-          frequency={item.payment_frequency}
-        />
-      )
+      status: <PaymentStatus status={item.payment_status} count={item.overdue_status_count} />
     }));
   }, [data]);
 
