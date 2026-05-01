@@ -7,10 +7,12 @@ import React, { useMemo } from "react";
 
 export default function ObjectCard({
   Actions,
-  data
+  data,
+  handleClick,
 }: {
   Actions?: React.ReactNode;
   data: ApartmentInterface;
+  handleClick?: () => void;
 }) {
   const rowInfo = useMemo(() => {
     return [
@@ -22,37 +24,46 @@ export default function ObjectCard({
       { value1: "Этаж:", value2: data.floor },
       {
         value1: "Бронь:",
-        value2: [data?.reserved_by?.first_name, data?.reserved_by?.last_name].filter((i) => i).join(" ")
-      }
+        value2: [data?.reserved_by?.first_name, data?.reserved_by?.last_name]
+          .filter((i) => i)
+          .join(" "),
+      },
     ];
   }, [data]);
   return (
-    <CardLayout>
+    <CardLayout handleClick={handleClick}>
       <Stack spacing={2}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>
-          {data?.photo?.file ? (
+          {data?.apartment_layout?.images?.length ? (
             <img
               style={{
                 maxWidth: "245px",
                 objectFit: "contain",
-                maxHeight: "245px"
+                maxHeight: "245px",
               }}
-              src={data?.photo?.file}
+              src={data?.apartment_layout?.images?.[0]?.file}
             />
           ) : (
             <Box
               sx={{
                 width: "245px",
-                height: "145px",
+                height: "245px",
                 backgroundColor: "var(--mui-palette-grey-300)",
-                borderRadius: "4px"
+                borderRadius: "4px",
               }}
             ></Box>
           )}
         </Box>
 
         {rowInfo.map((info) => (
-          <Box key={info.value1} sx={{ display: "grid", gap: "1rem", gridTemplateColumns: "70px 1fr" }}>
+          <Box
+            key={info.value1}
+            sx={{
+              display: "grid",
+              gap: "1rem",
+              gridTemplateColumns: "70px 1fr",
+            }}
+          >
             <BaseText>{info.value1}</BaseText>
             <BaseText>{info.value2}</BaseText>
           </Box>
