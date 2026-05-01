@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import DefaultTable, { DefaultTableColumnType } from "@/components/elements/table/DefaultTable";
+import DefaultTable, {
+  DefaultTableColumnType,
+} from "@/components/elements/table/DefaultTable";
 import TransitionModal from "@/components/elements/TransitionModal";
 import Edit2Icon from "@/components/icons/Edit2Icon";
 import TrashIcon from "@/components/icons/TrashIcon";
@@ -14,7 +16,7 @@ import { deleteBoard } from "@/services/tasks.service";
 
 const columns: DefaultTableColumnType[] = [
   { key: "name", title: "Название" },
-  { key: "actions", title: "Actions" }
+  { key: "actions", title: "Actions" },
 ];
 
 const TableActions = ({ user, fetch }: any) => {
@@ -49,13 +51,15 @@ const TableActions = ({ user, fetch }: any) => {
 
       <TaskModal data={user} fetchBoard={fetch} />
 
-      <ConfirmModal
-        open={confirmOpen}
-        handleClose={() => setConfirmOpen(false)}
-        handleConfirm={onDelete}
-        question="Вы уверены?"
-        description="Вы действительно хотите удалить?"
-      />
+      {confirmOpen && (
+        <ConfirmModal
+          open={confirmOpen}
+          handleClose={() => setConfirmOpen(false)}
+          handleConfirm={onDelete}
+          question="Вы уверены?"
+          description="Вы действительно хотите удалить?"
+        />
+      )}
     </Box>
   );
 };
@@ -63,7 +67,7 @@ const TableActions = ({ user, fetch }: any) => {
 export default function TaskTabs({
   openModal,
   setOpenModal,
-  fetchBoards
+  fetchBoards,
 }: {
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
@@ -77,7 +81,7 @@ export default function TaskTabs({
   const rows: any[] = useMemo(() => {
     return (data || []).map((user: any) => ({
       name: user.name,
-      actions: <TableActions user={user} fetch={ferchData} />
+      actions: <TableActions user={user} fetch={ferchData} />,
     }));
   }, [data, ferchData]);
 
@@ -93,7 +97,7 @@ export default function TaskTabs({
           columns={columns}
           paginationProps={{
             count: Math.ceil(count / 10),
-            onChange: handlePagination
+            onChange: handlePagination,
           }}
         />
       </CardLayout>

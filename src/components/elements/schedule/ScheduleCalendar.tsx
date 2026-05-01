@@ -3,11 +3,14 @@ import AddIcon from "@/components/icons/AddIcon";
 import useScheduleHook from "@/hooks/useScheduleHook";
 import { DaysType } from "@/types/schedule";
 import { Box, IconButton, Stack } from "@mui/material";
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { BaseText2 } from "../Texts";
 import { useAppSelector } from "@/store/hooks";
 import TaskCreateItem from "@/components/pages/tasks/TaskCreateItem";
 import useModalHook from "@/hooks/useModalHook";
+import { useTasksList } from "@/hooks/service/useTasksList";
+import moment from "moment";
+import ClockIcon from "@/components/icons/ClockIcon";
 
 function prepareGridDays(days: DaysType[], totalWeeks: number) {
   const grid: (DaysType | null)[] = [];
@@ -44,10 +47,32 @@ function prepareGridDays(days: DaysType[], totalWeeks: number) {
   return { weeks, daysByWeek: dataByDays };
 }
 
-function ScheduleCellItem() {
+function ScheduleCellItem({
+  data,
+  handleClick,
+  readonly = false,
+}: {
+  data: any;
+  handleClick: () => void;
+  readonly?: boolean;
+}) {
   return (
-    <Box className="schedule-cell-item">
-      <BaseText2>Lorem Ipsum has been...</BaseText2>
+    <Box
+      className={`schedule-cell-item ${readonly ? "readonly" : ""}`}
+      onClick={readonly ? undefined : handleClick}
+    >
+      <Stack spacing="2px">
+        <BaseText2>
+          {data.description?.length > 50
+            ? data.description?.substr(0, 50) + "..."
+            : data.description}
+        </BaseText2>
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <ClockIcon />
+          <BaseText2>{moment(data.date).format("HH:mm")}</BaseText2>
+        </Box>
+      </Stack>
     </Box>
   );
 }
@@ -56,28 +81,58 @@ function ScheduleItem({
   day,
   fullHeight,
   hideDayNumber,
-  tab
+  tab,
+  fetchTasks,
+  tasks,
 }: {
   day: DaysType | null;
   fullHeight?: boolean;
   hideDayNumber?: boolean;
   tab: any;
+  fetchTasks: () => void;
+  tasks?: any[];
 }) {
   const { setOpen, Modal: TaskModal } = useModalHook(TaskCreateItem);
+  const [selectedTask, setSelectedTask] = React.useState<any>(null);
   return day ? (
-    <Box className={`schedule-item ${day.isWeekend ? "grey" : ""} ${fullHeight ? "full-height" : ""}`}>
-      <Stack spacing="4px">
-        <ScheduleCellItem />
+    <Box
+      className={`schedule-item ${day.isWeekend ? "grey" : ""} ${fullHeight ? "full-height" : ""}`}
+    >
+      <Stack
+        spacing="4px"
+        sx={{ height: "calc(100% - 35px)", overflowY: "auto" }}
+      >
+        {tasks?.map((t: any) => (
+          <ScheduleCellItem
+            key={t.id}
+            data={t}
+            handleClick={() => {
+              setSelectedTask(t);
+              setOpen(true);
+            }}
+          />
+        ))}
       </Stack>
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between"
+          justifyContent: "space-between",
+          position: "absolute",
+          bottom: "0px",
+          padding: "0 8px 8px",
+          left: "2px",
+          right: "2px",
         }}
       >
         {day && (
-          <IconButton onClick={() => setOpen(true)}>
+          <IconButton
+            onClick={() => {
+              setOpen(true);
+              setSelectedTask(null);
+            }}
+            size="small"
+          >
             <AddIcon />
           </IconButton>
         )}
@@ -85,18 +140,42 @@ function ScheduleItem({
         {hideDayNumber ? null : <BaseText2>{day?.dayNumber}</BaseText2>}
       </Box>
 
-      <TaskModal tab={tab} />
+      <TaskModal
+        tab={tab}
+        currentDay={day}
+        data={selectedTask}
+        fetchTasks={fetchTasks}
+      />
     </Box>
   ) : (
     <Box className={`schedule-item ${fullHeight ? "full-height" : ""}`}></Box>
   );
 }
 
-function SchduleWeek({ item, tab }: { item: (DaysType | null)[]; tab: any }) {
+function SchduleWeek({
+  item,
+  tab,
+  fetchTasks,
+  tasks,
+  getTasksForDay,
+}: {
+  item: (DaysType | null)[];
+  tab: any;
+  fetchTasks: () => void;
+  tasks?: any[];
+  getTasksForDay: (day: DaysType | null) => any[];
+}) {
+  console.log("week tasks", tasks);
   return (
     <Box className="schedule-week">
       {item?.map((d, i) => (
-        <ScheduleItem tab={tab} key={"days " + i} day={d} />
+        <ScheduleItem
+          fetchTasks={fetchTasks}
+          tab={tab}
+          key={"days " + i}
+          day={d}
+          tasks={getTasksForDay(d)}
+        />
       ))}
     </Box>
   );
@@ -106,20 +185,80 @@ export default function ScheduleCalendar({ tab }: any) {
   const calendarType = useAppSelector((state) => state.schedule.calendarType);
   const { days, totalWeeks, thisWeek } = useScheduleHook();
   const { weeks } = prepareGridDays(days, totalWeeks);
+  const date = useAppSelector((state) => state.schedule.scheduleDate);
+  const scheduleDate = useMemo(() => new Date(date), [date]);
+  const { data: tasks, fetch: fetchTasks } = useTasksList(null, false);
+
+  useEffect(() => {
+    if (tab) {
+      const startOfMonth = moment(scheduleDate)
+        .startOf("month")
+        .format("YYYY-MM-DD");
+      const endOfMonth = moment(scheduleDate)
+        .endOf("month")
+        .format("YYYY-MM-DD");
+      fetchTasks({
+        board: tab?.id,
+        date_from: startOfMonth,
+        date_to: endOfMonth,
+      });
+    }
+  }, [tab, date]);
+
+  const getTasksForDay = (day: DaysType | null) => {
+    if (!day) return [];
+    return tasks.filter((t: any) => {
+      const taskDate = moment(t.date);
+      return (
+        taskDate.date() === day.dayNumber &&
+        taskDate.month() === scheduleDate.getMonth() &&
+        taskDate.year() === scheduleDate.getFullYear()
+      );
+    });
+  };
+
+  const getTasksForWeek = (week: (DaysType | null)[]) => {
+    const weekTasks: any[] = [];
+    week.forEach((day) => {
+      if (day) {
+        const dayTasks = getTasksForDay(day);
+        weekTasks.push(...dayTasks);
+      }
+    });
+    return weekTasks;
+  };
 
   const MonthlySchedule = () => {
-    return weeks.map((w, i) => <SchduleWeek tab={tab} key={i} item={w} />);
+    return weeks.map((w, i) => (
+      <SchduleWeek
+        tasks={getTasksForWeek(w)}
+        tab={tab}
+        key={i}
+        item={w}
+        fetchTasks={fetchTasks}
+        getTasksForDay={getTasksForDay}
+      />
+    ));
   };
   const WeeklySchedule = () => {
     return (
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)"
+          gridTemplateColumns: "repeat(7, 1fr)",
         }}
       >
         {thisWeek.map((d, i) => {
-          return <ScheduleItem tab={tab} fullHeight key={d?.dayNumber + "day " + i} day={d} />;
+          return (
+            <ScheduleItem
+              tab={tab}
+              fullHeight
+              key={d?.dayNumber + "day " + i}
+              day={d}
+              fetchTasks={fetchTasks}
+              tasks={getTasksForDay(d)}
+            />
+          );
         })}
       </Box>
     );

@@ -8,19 +8,22 @@ import CalendarIcon from "@/components/icons/CalendarIcon";
 import BaseText from "../Texts";
 import { getIn, useFormikContext } from "formik";
 import dayjs from "dayjs";
+import CustomErrorMessage from "./CustomErrorMessage";
 
 export default function DateTimePickerForm({
   fullWidth,
   label,
-  name
+  name,
+  format,
 }: {
   fullWidth?: boolean;
   label?: string;
   name: string;
+  format?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const formikContext = useFormikContext<Record<string, any>>();
-  const { setFieldValue, values } = formikContext ?? {};
+  const { setFieldValue, values, errors } = formikContext ?? {};
 
   const fieldValue = values ? getIn(values, name) : null;
 
@@ -28,7 +31,7 @@ export default function DateTimePickerForm({
     <Stack
       spacing={1}
       sx={{
-        width: fullWidth ? "100%" : "auto"
+        width: fullWidth ? "100%" : "auto",
       }}
     >
       {label && <BaseText>{label}</BaseText>}
@@ -37,11 +40,11 @@ export default function DateTimePickerForm({
           open={open}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
-          format="DD.MM.YYYY HH:mm"
+          format={format || "DD.MM.YYYY HH:mm"}
           onChange={(newValue) => setFieldValue(name, newValue)}
           value={dayjs(fieldValue)}
           slots={{
-            openPickerIcon: () => null
+            openPickerIcon: () => null,
           }}
           slotProps={{
             textField: {
@@ -53,8 +56,8 @@ export default function DateTimePickerForm({
                   backgroundColor: `var(--mui-palette-secondary-main) !important`,
                   borderRadius: "8px",
                   "&:before, &:after, &:hover:before": {
-                    display: "none !important"
-                  }
+                    display: "none !important",
+                  },
                 },
                 startAdornment: (
                   <InputAdornment position="end">
@@ -62,12 +65,15 @@ export default function DateTimePickerForm({
                       <CalendarIcon />
                     </IconButton>
                   </InputAdornment>
-                )
-              }
-            }
+                ),
+              },
+            },
           }}
         />
       </LocalizationProvider>
+      {errors?.[name || ""] && (
+        <CustomErrorMessage message={errors[name ?? ""]} />
+      )}
     </Stack>
   );
 }
