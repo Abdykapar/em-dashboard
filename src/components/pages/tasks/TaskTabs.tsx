@@ -13,6 +13,7 @@ import React, { useCallback, useMemo } from "react";
 import TaskCreateTab from "./TaskCreateTab";
 import ConfirmModal from "@/components/elements/ConfirmModal";
 import { deleteBoard } from "@/services/tasks.service";
+import { useAppSelector } from "@/store/hooks";
 
 const columns: DefaultTableColumnType[] = [
   { key: "name", title: "Название" },
@@ -78,10 +79,22 @@ export default function TaskTabs({
     fetch();
     fetchBoards();
   }, [fetch, fetchBoards]);
+  const currentUser = useAppSelector((state) => state.user.currentUser);
+
+  const isEditable = useCallback(
+    (data: any) => {
+      if (!data) return true;
+      if (data?.created_by.id === currentUser?.id) return true;
+      return false;
+    },
+    [data, currentUser],
+  );
   const rows: any[] = useMemo(() => {
     return (data || []).map((user: any) => ({
       name: user.name,
-      actions: <TableActions user={user} fetch={ferchData} />,
+      actions: isEditable(user) && (
+        <TableActions user={user} fetch={ferchData} />
+      ),
     }));
   }, [data, ferchData]);
 

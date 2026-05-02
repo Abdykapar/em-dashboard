@@ -12,6 +12,7 @@ import CloseSquare from "@/components/icons/CloseSquare";
 import CardLayout from "@/components/layouts/CardLayout";
 import { useUsersQuery } from "@/hooks/service/useUsersQuery";
 import { createTask, deleteTask, updateTask } from "@/services/tasks.service";
+import { useAppSelector } from "@/store/hooks";
 import { Box, IconButton, Stack } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import React, { useMemo, useState } from "react";
@@ -41,6 +42,13 @@ export default function TaskCreateItem({
   const [loading, setLoading] = useState(false);
   const { data: users } = useUsersQuery(true, { pageSize: 1000 });
   const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const currentUser = useAppSelector((state) => state.user.currentUser);
+
+  const isEditable = useMemo(() => {
+    if (!data) return true;
+    if (data?.created_by.id === currentUser?.id) return true;
+    return false;
+  }, [data, currentUser]);
 
   const options = useMemo(() => {
     return users?.map((u: any) => ({
@@ -126,21 +134,23 @@ export default function TaskCreateItem({
               <SelectForm name="assignees" options={options} />
             </Stack>
 
-            <Box
-              sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}
-            >
-              <RedButton
-                label="Удалить"
-                sx={{ width: "150px" }}
-                onClick={() => setConfirmOpen(true)}
-              />
-              <PrimaryButton
-                loading={loading}
-                label="Сохранить"
-                sx={{ width: "150px" }}
-                type="submit"
-              />
-            </Box>
+            {isEditable ? (
+              <Box
+                sx={{ display: "flex", gap: "1rem", justifyContent: "center" }}
+              >
+                <RedButton
+                  label="Удалить"
+                  sx={{ width: "150px" }}
+                  onClick={() => setConfirmOpen(true)}
+                />
+                <PrimaryButton
+                  loading={loading}
+                  label="Сохранить"
+                  sx={{ width: "150px" }}
+                  type="submit"
+                />
+              </Box>
+            ) : null}
           </Stack>
         </FormikForm>
 
