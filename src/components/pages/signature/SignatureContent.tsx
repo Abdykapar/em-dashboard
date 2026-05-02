@@ -11,7 +11,11 @@ import { useDocumentsList } from "@/hooks/service/useDocumentsList";
 
 export default function SignatureContent() {
   const { data } = useMetaDataQuery();
-  const { data: documentsData, fetch, count } = useDocumentsList({ sign_status: "pending" }, true);
+  const {
+    data: documentsData,
+    fetch,
+    count,
+  } = useDocumentsList({ sign_status: "pending" }, true);
   const [selectedDocument, setSelectedDocument] = React.useState<any>(null);
   const [selectedTab, setSelectedTab] = React.useState("pending");
   const isCEO = useAppSelector(isOwner);

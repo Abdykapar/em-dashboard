@@ -3,12 +3,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import CardLayout from "../../layouts/CardLayout";
-import { Box, IconButton, Stack, styled } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import { PDFDocument as PDFLibDocument } from "pdf-lib";
 import DocumentText from "../../icons/DocumentText";
 import BaseText, { BaseText2 } from "../Texts";
 import FrameIcon from "../../icons/FrameIcon";
-import ExportIcon from "../../icons/ExportIcon";
 import ArrowLeft from "../../icons/ArrowLeft";
 import ArrowRight from "../../icons/ArrowRight";
 import ZoomInIcon from "../../icons/ZoomInIcon";
@@ -76,24 +75,10 @@ type CachedPdfEntry = {
 
 const pdfDocumentCache = new Map<string, CachedPdfEntry>();
 
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
-
 function ViewerHeader({
-  handleFiles,
   name,
   downloadSignedPDF,
 }: {
-  handleFiles: (event: React.ChangeEvent<HTMLInputElement>) => void;
   name: string | undefined;
   downloadSignedPDF: () => void;
 }) {
@@ -121,14 +106,6 @@ function ViewerHeader({
         {/* <IconButton>
           <PrintIcon />
         </IconButton> */}
-        <IconButton component="label" role={undefined}>
-          <ExportIcon />
-          <VisuallyHiddenInput
-            type="file"
-            accept=".pdf"
-            onChange={handleFiles}
-          />
-        </IconButton>
       </Box>
     </Box>
   );
@@ -903,7 +880,6 @@ export default function SimplePDFViewer({
   const renderingPagesRef = useRef<Set<number>>(new Set());
   const renderedPagesRef = useRef<Set<number>>(new Set());
   const [isSending, setIsSending] = useState(false);
-  const [hasNewAddedFile, setHasNewAddedFile] = useState(false);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const activeDocumentCacheKeyRef = useRef<string | null>(null);
 
@@ -1052,7 +1028,6 @@ export default function SimplePDFViewer({
       setLoading(true);
       try {
         if (cacheKey) {
-          setHasNewAddedFile(false);
           const cached = pdfDocumentCache.get(cacheKey);
           if (cached) {
             activeDocumentCacheKeyRef.current = cacheKey;
@@ -1108,20 +1083,6 @@ export default function SimplePDFViewer({
     [ensurePdfJs, renderPage],
   );
 
-  const handleFileUpload = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const input = event.target;
-    const file = input?.files?.[0];
-    if (!file || file.type !== "application/pdf") {
-      alert("Please select a valid PDF file");
-      return;
-    }
-
-    setHasNewAddedFile(true);
-    await loadPdfFile(file);
-  };
-
   useEffect(() => {
     if (!selectedDocument?.file) {
       setDocumentId(null);
@@ -1130,7 +1091,6 @@ export default function SimplePDFViewer({
       setTotalPages(0);
       setPageImages([]);
       setSignatures([]);
-      setHasNewAddedFile(false);
       setPlacementMode(null);
       setLoading(false);
       activeDocumentCacheKeyRef.current = null;
@@ -1384,11 +1344,10 @@ export default function SimplePDFViewer({
       data.append("sign_status", isOwner ? "signed" : "pending");
 
       const createdDocument = await createDocument(data);
-      if (!hasNewAddedFile && documentId) {
+      if (documentId) {
         await deleteDocument(documentId);
       }
       setDocumentId(createdDocument.id);
-      setHasNewAddedFile(false);
       enqueueSnackbar("Файл успешно загружен", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },
@@ -1437,7 +1396,6 @@ export default function SimplePDFViewer({
       >
         <ViewerHeader
           name={pdfFile?.name}
-          handleFiles={handleFileUpload}
           downloadSignedPDF={downloadSignedPDF}
         />
 
@@ -1476,7 +1434,7 @@ export default function SimplePDFViewer({
           isOwner={isOwner}
           onSend={handleSendPdf}
           isSending={isSending}
-          hasPlacedAssets={signatures.length > 0 || hasNewAddedFile}
+          hasPlacedAssets={signatures.length > 0}
         />
       </Box>
     </CardLayout>

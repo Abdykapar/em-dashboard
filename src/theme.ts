@@ -58,6 +58,9 @@ const theme = createTheme({
         green: {
           main: "#2BA81D",
         },
+        graygGreen: {
+          main: "#8C929D",
+        },
         backgroundSecondary: {
           main: "#ffffff",
         },
@@ -128,6 +131,9 @@ const theme = createTheme({
           main: "#F56764",
         },
         green: {
+          main: "#A3F1B7",
+        },
+        graygGreen: {
           main: "#A3F1B7",
         },
         backgroundSecondary: {

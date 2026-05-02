@@ -134,6 +134,11 @@ ul {
   background-color: var(--mui-palette-secondary-main);
   color: var(--mui-palette-grey-300);
 }
+.gray-green-btn {
+  @extend .btn;
+  background-color: var(--mui-palette-graygGreen-main);
+  color: var(--mui-palette-background-paper);
+}
 .white-btn {
   @extend .btn;
   background-color: var(--mui-palette-backgroundSecondary-main);

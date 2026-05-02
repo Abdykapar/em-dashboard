@@ -1,4 +1,3 @@
-import PrimaryButton from "@/components/elements/buttons/Buttons";
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
 import CardLayout from "@/components/layouts/CardLayout";
@@ -68,12 +67,9 @@ export default function SignatureForm() {
               defaultImage={data?.signature?.file}
               image={signature}
               setImage={setSignature}
-            />
-            <PrimaryButton
-              loading={signature && loading}
-              disabled={!signature || loading}
-              onClick={() => handleUpload("signature", signature)}
-              label="Загрузить"
+              loading={Boolean(signature && loading)}
+              onSave={() => handleUpload("signature", signature)}
+              saveLabel="Сохранить"
             />
           </Box>
 
@@ -94,12 +90,9 @@ export default function SignatureForm() {
               defaultImage={data?.stamp?.file}
               image={stamp}
               setImage={setStamp}
-            />
-            <PrimaryButton
-              disabled={!stamp || loading}
-              loading={stamp && loading}
-              onClick={() => handleUpload("stamp", stamp)}
-              label="Загрузить"
+              loading={Boolean(stamp && loading)}
+              onSave={() => handleUpload("stamp", stamp)}
+              saveLabel="Сохранить"
             />
           </Box>
 
