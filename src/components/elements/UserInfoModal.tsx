@@ -8,7 +8,7 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
 import { PaymentScheduleTable } from "../pages/client/PaymentScheduleCard";
-import PrimaryButton, { BlackButton } from "./buttons/Buttons";
+import PrimaryButton, { DarkButton } from "./buttons/Buttons";
 import MessagesIcon from "../icons/MessagesIcon";
 import { useClientQuery } from "@/hooks/service/useClientQuery";
 import PaymentScheduleSkeleton from "./skeletons/PaymentScheduleSkeleton";
@@ -108,7 +108,7 @@ function ClientForm({ client, user_name }: { client: any; user_name: string }) {
         value={password}
         handleChange={(e) => setUsername(e.target.value)}
       />
-      <BlackButton
+      <DarkButton
         disabled={!password || !username}
         onClick={handleSave}
         label="Сохранить"
