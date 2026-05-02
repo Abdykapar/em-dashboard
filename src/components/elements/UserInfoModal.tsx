@@ -19,15 +19,7 @@ import { generateUsername, updateUser } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import randomize from "randomatic";
 
-function ClientForm({
-  client,
-  user_name,
-  fetchUser,
-}: {
-  client: any;
-  user_name: string;
-  fetchUser: () => void;
-}) {
+function ClientForm({ client, user_name }: { client: any; user_name: string }) {
   const [loading, setLoading] = useState(false);
   const [username, setUsername] = useState(user_name);
   const [password, setPassword] = useState("");
@@ -59,7 +51,7 @@ function ClientForm({
     try {
       setLoading(true);
       await updateUser({ username, password }, client?.user);
-      fetchUser();
+      // fetchUser();
       enqueueSnackbar("Успешно сохранено", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },
@@ -216,7 +208,6 @@ export default function UserInfoModal({
                 <BigText>Информация</BigText>
                 <RowInfo data={clientInfo} />
                 <ClientForm
-                  fetchUser={fetchUser}
                   user_name={data?.user?.username ?? ""}
                   client={client}
                 />

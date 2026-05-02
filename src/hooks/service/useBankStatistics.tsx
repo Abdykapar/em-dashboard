@@ -1,9 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { analyticsBankStatistics, AnalyticsInterface } from "@/services/analytics.service";
+import {
+  analyticsBankStatistics,
+  AnalyticsInterface,
+} from "@/services/analytics.service";
 import { useEffect, useState } from "react";
 
 export function useBankStatistics(initialize: boolean = false) {
-  const [data, setData] = useState<AnalyticsInterface | null>(null);
+  const [data, setData] = useState<AnalyticsInterface[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getData = (params?: any) => {

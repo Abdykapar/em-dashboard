@@ -10,7 +10,7 @@ export default function AccountingUsersList({
   isLoading,
   data,
   paginationProps,
-  count
+  count,
 }: {
   isLoading?: boolean;
   data: any[];
@@ -33,9 +33,11 @@ export default function AccountingUsersList({
         data={data}
         isLoading={isLoading}
         count={count}
-        loadingType={'progress'}
+        loadingType={"progress"}
       />
-      <UserInfoModal openModal={open} setOpenModal={setOpen} data={client} />
+      {open && (
+        <UserInfoModal openModal={open} setOpenModal={setOpen} data={client} />
+      )}
     </>
   );
 }

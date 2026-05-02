@@ -96,7 +96,15 @@ export default function useAnalyticsHook() {
   );
 
   const bankCash = useMemo(
-    () => (!building ? bankCashStatisticsTotal : bankCashStatistics),
+    () =>
+      !building
+        ? bankCashStatisticsTotal
+        : {
+            ...bankCashStatistics,
+            data: {
+              ...(bankCashStatistics?.data[0] ?? {}),
+            },
+          },
     [bankCashStatistics, bankCashStatisticsTotal, building],
   );
 

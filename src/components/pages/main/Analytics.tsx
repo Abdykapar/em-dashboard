@@ -12,10 +12,18 @@ import { useSourceList } from "@/hooks/service/useSourceList";
 import { BuildingInterface } from "@/services/building.service";
 
 export default function Analytics() {
-  const { data, bankCash, employeeStats, handleSelect, handleAvtiveCard, activeCard, building } =
-    useAnalyticsHook();
+  const {
+    data,
+    bankCash,
+    employeeStats,
+    handleSelect,
+    handleAvtiveCard,
+    activeCard,
+    building,
+  } = useAnalyticsHook();
 
-  const { data: apartmentSalesData } = useApartmentSales(true);
+  const { data: apartmentSalesData, fetch: fetchApartmentSales } =
+    useApartmentSales(true);
   const { count, fetch: fetchClients } = useClientsList();
   const { data: sources } = useSourceList();
   const options = (sources ?? []) as BuildingInterface[];
@@ -24,7 +32,10 @@ export default function Analytics() {
     handleSelect(building);
 
     fetchClients({ data_source: building?.id });
+    fetchApartmentSales({ data_source_id: building?.id });
   };
+
+  console.log("bank cash", bankCash);
 
   return (
     <Stack spacing={2}>

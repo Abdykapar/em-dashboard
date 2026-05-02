@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import { BaseText2, BigText } from "@/components/elements/Texts";
 import BankIcon from "@/components/icons/BankIcon";
@@ -7,7 +8,6 @@ import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import TwotoneEye from "@/components/icons/TwotoneEye";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { AnalyticsBankCashInterface } from "@/services/analytics.service";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { ReactNode, useMemo } from "react";
 
@@ -89,7 +89,7 @@ export default function MainCards({
 }: {
   activeCard?: string;
   setActiveCard?: (card: string) => void;
-  bankCash?: AnalyticsBankCashInterface | null;
+  bankCash?: any;
   employeeStats?: { total_employees: number; sum_of_salaries: number } | null;
   totalClients?: number;
 }) {
@@ -104,7 +104,7 @@ export default function MainCards({
         handleClick: () => {
           setActiveCard?.("bank");
         },
-        showEye: true
+        showEye: true,
       },
       {
         title: "Касса",
@@ -115,22 +115,22 @@ export default function MainCards({
         handleClick: () => {
           setActiveCard?.("cash");
         },
-        showEye: true
+        showEye: true,
       },
       {
         title: "Клиенты",
         Icon: <PeopleIcon />,
         mainText: `${totalClients?.toLocaleString() ?? 0}`,
         date: "Обновлен: 14:45 10.02.2025",
-        key: "clients"
+        key: "clients",
       },
       {
         title: "Сотрудники",
         Icon: <Profile2UserIcon color="var(--mui-palette-text-secondary)" />,
         mainText: `${employeeStats?.sum_of_salaries?.toLocaleString() ?? 0} сом`,
         date: `Всего ${employeeStats?.total_employees?.toLocaleString() ?? 0} сотрудников`,
-        key: "sales"
-      }
+        key: "sales",
+      },
     ],
     [
       bankCash?.data?.bank_total,
@@ -138,8 +138,8 @@ export default function MainCards({
       employeeStats?.sum_of_salaries,
       employeeStats?.total_employees,
       setActiveCard,
-      totalClients
-    ]
+      totalClients,
+    ],
   );
 
   return (

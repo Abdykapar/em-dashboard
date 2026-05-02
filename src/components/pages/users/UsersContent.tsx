@@ -248,11 +248,13 @@ export default function UsersContent({
           )}
         </Stack>
       </CardLayout>
-      <UserInfoModal
-        openModal={show}
-        setOpenModal={setShow}
-        data={selectedUser}
-      />
+      {show && (
+        <UserInfoModal
+          openModal={show}
+          setOpenModal={setShow}
+          data={selectedUser}
+        />
+      )}
     </>
   );
 }

@@ -39,7 +39,7 @@ export interface AnalyticsBankCashInterface {
     cash_total: number;
     bank_total: number;
     total: number;
-  };
+  }[];
 }
 
 export interface AnalyticsApartmentSalesInterface {
@@ -56,7 +56,7 @@ export interface AnalyticsApartmentSalesInterface {
 
 export async function analyticsBankStatistics(
   params?: object,
-): Promise<AnalyticsInterface> {
+): Promise<AnalyticsInterface[]> {
   return apiFetch(
     `analytics/bank-statistics/${params ? ObjectToQueryString(params) : ""}`,
   );
