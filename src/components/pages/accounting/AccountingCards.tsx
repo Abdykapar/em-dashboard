@@ -73,13 +73,13 @@ export default function AccountingCards({
       {
         title: "Поступление",
         Icon: <WalletIcon />,
-        mainText: paymentAmount(totalPaid),
-        date: `За ${cMonth.name}`
+        mainText: paymentAmount(expectedPaid),
+        date: `Должен поступить ${cMonth.name}`
       },
       {
         title: "Оплата клиентов",
         Icon: <CoinIcon />,
-        mainText: paymentAmount(expectedPaid),
+        mainText: paymentAmount(totalPaid),
         date: `За ${cMonth.name}`
         // extra: "26%"
       },
