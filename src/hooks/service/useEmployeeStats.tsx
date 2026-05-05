@@ -3,7 +3,7 @@ import { analyticsEmployeeStats } from "@/services/analytics.service";
 import { useEffect, useState } from "react";
 
 export function useEmployeeStats(initialize: boolean = false) {
-  const [data, setData] = useState<{ total_employees: number; sum_of_salaries: number } | null>(null);
+  const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getData = (params?: any) => {

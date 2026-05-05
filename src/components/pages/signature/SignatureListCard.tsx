@@ -8,6 +8,8 @@ import DocumentText from "@/components/icons/DocumentText";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import useHandleFiles from "@/hooks/useHandleFiles";
+import { useAppSelector } from "@/store/hooks";
+import { isOwner } from "@/store/slices/userSlice";
 import { formatDate } from "@/utils/helpers";
 import { Box, Button, Stack, styled } from "@mui/material";
 import React from "react";
@@ -89,6 +91,7 @@ export default function SignatureListCard({
 }) {
   const { uploadFile } = useHandleFiles();
   const [isUploading, setIsUploading] = React.useState(false);
+  const isCEO = useAppSelector(isOwner);
 
   const handleTab = (tab: string) => {
     setSelectedTab(tab);
@@ -127,48 +130,38 @@ export default function SignatureListCard({
       <CardLayout>
         <Stack spacing={3}>
           <Stack spacing={2}>
-            <Button
-              component="label"
-              className="gray-green-btn"
-              loadingPosition="end"
-              role={undefined}
-              loading={isUploading}
-            >
-              Загрузить новый документ
-              <VisuallyHiddenInput
-                type="file"
-                accept="application/pdf,.pdf"
-                onChange={handleFileUpload}
-              />
-            </Button>
+            {!isCEO && (
+              <Button
+                component="label"
+                className="gray-green-btn"
+                loadingPosition="end"
+                role={undefined}
+                loading={isUploading}
+              >
+                Загрузить новый документ
+                <VisuallyHiddenInput type="file" accept="application/pdf,.pdf" onChange={handleFileUpload} />
+              </Button>
+            )}
             <FormikForm init={{}} schema={{}} handleSubmit={() => {}}>
-              <InputForm
-                fullWidth
-                placeholder="Поиск документа"
-                Icon={SearchIcon}
-              />
+              <InputForm fullWidth placeholder="Поиск документа" Icon={SearchIcon} />
             </FormikForm>
 
             <Box
               sx={{
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
+                gap: "1rem"
               }}
             >
               <Button
-                className={
-                  selectedTab === "pending" ? "primary-btn" : "text-btn"
-                }
+                className={selectedTab === "pending" ? "primary-btn" : "text-btn"}
                 variant={selectedTab === "pending" ? "contained" : "text"}
                 onClick={() => handleTab("pending")}
               >
                 Новые
               </Button>
               <Button
-                className={
-                  selectedTab === "signed" ? "primary-btn" : "text-btn"
-                }
+                className={selectedTab === "signed" ? "primary-btn" : "text-btn"}
                 variant={selectedTab === "signed" ? "contained" : "text"}
                 onClick={() => handleTab("signed")}
               >
@@ -177,10 +170,7 @@ export default function SignatureListCard({
             </Box>
           </Stack>
 
-          <Stack
-            spacing={1}
-            sx={{ height: "calc(100vh - 300px)", overflow: "auto" }}
-          >
+          <Stack spacing={1} sx={{ height: "calc(100vh - 300px)", overflow: "auto" }}>
             {documentsData?.map((doc) => (
               <SignatureListItem
                 key={doc.id}
@@ -192,10 +182,7 @@ export default function SignatureListCard({
           </Stack>
         </Stack>
       </CardLayout>
-      <Box
-        className="board-summary"
-        sx={{ position: "absolute", left: "0", right: "0", bottom: "0" }}
-      >
+      <Box className="board-summary" sx={{ position: "absolute", left: "0", right: "0", bottom: "0" }}>
         <BaseText2>{count} документов</BaseText2>
       </Box>
     </Box>

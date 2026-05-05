@@ -62,10 +62,8 @@ function ScheduleCellItem({
       onClick={readonly ? undefined : handleClick}
     >
       <Stack spacing="2px">
-        <BaseText2>
-          {data.description?.length > 50
-            ? data.description?.substr(0, 50) + "..."
-            : data.description}
+        <BaseText2 sxStyle={{ wordBreak: "break-all" }}>
+          {data.description?.length > 50 ? data.description?.substr(0, 50) + "..." : data.description}
         </BaseText2>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: "4px" }}>

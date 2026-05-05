@@ -126,3 +126,6 @@ export async function analyticsApartmentSales(
     `analytics/apartment-sales/${params ? ObjectToQueryString(params) : ""}`,
   );
 }
+export async function analyticsExpectedPaid(params?: object): Promise<AnalyticsApartmentSalesInterface> {
+  return apiFetch(`analytics/expected-vs-paid/${params ? ObjectToQueryString(params) : ""}`);
+}

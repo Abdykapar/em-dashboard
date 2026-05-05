@@ -31,15 +31,16 @@ export default function ObjectCard({
     ];
   }, [data]);
   return (
-    <CardLayout handleClick={handleClick}>
+    <CardLayout>
       <Stack spacing={2}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           {data?.apartment_layout?.images?.length ? (
             <img
+              onClick={handleClick}
               style={{
                 maxWidth: "245px",
                 objectFit: "contain",
-                maxHeight: "245px",
+                maxHeight: "245px"
               }}
               src={data?.apartment_layout?.images?.[0]?.file}
             />
@@ -49,7 +50,7 @@ export default function ObjectCard({
                 width: "245px",
                 height: "245px",
                 backgroundColor: "var(--mui-palette-grey-300)",
-                borderRadius: "4px",
+                borderRadius: "4px"
               }}
             ></Box>
           )}
@@ -61,7 +62,7 @@ export default function ObjectCard({
             sx={{
               display: "grid",
               gap: "1rem",
-              gridTemplateColumns: "70px 1fr",
+              gridTemplateColumns: "70px 1fr"
             }}
           >
             <BaseText>{info.value1}</BaseText>

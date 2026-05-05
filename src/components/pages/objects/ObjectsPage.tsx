@@ -6,7 +6,12 @@ import SinglePageContext from "@/utils/context/SinglePageContext";
 import React, { useEffect, useState } from "react";
 
 export default function ObjectsPage({ children }: { children: React.ReactNode }) {
-  const { data: apartments, fetch: fetchApartments } = useApartmentsList(false);
+  const {
+    data: apartments,
+    fetch: fetchApartments,
+    count: apartmentsCount,
+    currentPage: apartmentsCurrentPage
+  } = useApartmentsList(false);
   const [value, setValue] = useState<any>(null);
   const { data, isLoading } = useSourceList();
   const options = (data ?? []) as BuildingInterface[];
@@ -24,6 +29,8 @@ export default function ObjectsPage({ children }: { children: React.ReactNode })
           fetchBuildings: fetch,
           fetchApartments,
           apartments,
+          apartmentsCount,
+          apartmentsCurrentPage,
           isSourceLoading: isLoading,
           sourceOptions: options
         },

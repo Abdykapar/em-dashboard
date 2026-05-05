@@ -5,37 +5,10 @@ import PeopleIcon from "@/components/icons/PeopleIcon";
 import TrendUpIcon from "@/components/icons/TrendUpIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
+import { month } from "@/utils/contstants";
+import { paymentAmount } from "@/utils/helpers";
 import { Box, Stack } from "@mui/material";
-import React, { ReactNode } from "react";
-
-const cards = [
-  {
-    title: 'Общие клиенты',
-    Icon: <PeopleIcon />,
-    mainText: '367',
-    extra: '+3',
-    date: 'Обновлен: 14:45 10.02.2025'
-  },
-  {
-    title: 'Поступление',
-    Icon: <WalletIcon />,
-    mainText: '4 000 000 сом',
-    date: 'Должен поступить февраль'
-  },
-  {
-    title: 'Оплата клиентов',
-    Icon: <CoinIcon />,
-    mainText: '1 234 432 сом',
-    date: 'Обновлен: 14:45 10.02.2025',
-    extra: '26%'
-  },
-  {
-    title: 'Новые продажи',
-    Icon: <TrendUpIcon />,
-    mainText: '15 кв',
-    date: 'Обновлен: 14:45 10.02.2025'
-  }
-];
+import React, { ReactNode, useMemo } from "react";
 
 function AccountingCard({
   title,
@@ -75,13 +48,56 @@ function AccountingCard({
   );
 }
 
-export default function AccountingCards() {
+export default function AccountingCards({
+  totalClients,
+  totalSold,
+  totalPaid,
+  expectedPaid,
+  currentMonth
+}: {
+  totalClients: number;
+  totalSold: number | null;
+  totalPaid: number;
+  expectedPaid: number;
+  currentMonth: number;
+}) {
+  const cMonth = month[currentMonth - 1] || "";
+  const cards = useMemo(
+    () => [
+      {
+        title: "Общие клиенты",
+        Icon: <PeopleIcon />,
+        mainText: totalClients.toString()
+        // date: "Обновлен: 14:45 10.02.2025"
+      },
+      {
+        title: "Поступление",
+        Icon: <WalletIcon />,
+        mainText: paymentAmount(totalPaid),
+        date: `За ${cMonth.name}`
+      },
+      {
+        title: "Оплата клиентов",
+        Icon: <CoinIcon />,
+        mainText: paymentAmount(expectedPaid),
+        date: `За ${cMonth.name}`
+        // extra: "26%"
+      },
+      {
+        title: "Новые продажи",
+        Icon: <TrendUpIcon />,
+        mainText: `${totalSold ?? 0} кв`
+        // date: "Обновлен: 14:45 10.02.2025"
+      }
+    ],
+    [totalClients, totalSold, totalPaid, expectedPaid, cMonth.name]
+  );
   return (
     <Box
       sx={{
         display: "grid",
         gap: "1rem",
-        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateColumns: "repeat(4, 1fr)"
       }}
     >
       {cards.map((i) => (
@@ -90,8 +106,7 @@ export default function AccountingCards() {
           title={i.title}
           mainText={i.mainText}
           Icon={i.Icon}
-          date={i.date}
-          extra={i.extra}
+          date={i?.date ?? ""}
         />
       ))}
     </Box>

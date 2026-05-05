@@ -28,18 +28,22 @@ function Content({ data }: { data: any }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSold = useCallback(() => {
-    setLoading(true);
-    soldApartment(data.id)
-      .then(() => {
-        enqueueSnackbar("Квартира успешно обновлена", {
-          variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" }
-        });
-      })
-      .catch((err) => console.log(err))
-      .finally(() => setLoading(false));
-  }, [data.id]);
+  const handleSold = useCallback(
+    (e: any) => {
+      e.stopPropagation();
+      setLoading(true);
+      soldApartment(data.id)
+        .then(() => {
+          enqueueSnackbar("Квартира успешно обновлена", {
+            variant: "success",
+            anchorOrigin: { vertical: "top", horizontal: "right" }
+          });
+        })
+        .catch((err) => console.log(err))
+        .finally(() => setLoading(false));
+    },
+    [data.id]
+  );
   return (
     <>
       <Stack
@@ -49,8 +53,14 @@ function Content({ data }: { data: any }) {
           padding: "5px 0"
         }}
       >
-        <TextButton label='Забронировать' onClick={() => setOpen(true)} />
-        <TextButton loading={loading} label='Продано' onClick={handleSold} />
+        <TextButton
+          label="Забронировать"
+          onClick={(e: any) => {
+            e.stopPropagation();
+            setOpen(true);
+          }}
+        />
+        <TextButton loading={loading} label="Продано" onClick={handleSold} />
       </Stack>
 
       <ObjectBookModal openModal={open} setOpenModal={setOpen} data={data} />
