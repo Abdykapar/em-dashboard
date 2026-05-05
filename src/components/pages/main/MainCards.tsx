@@ -8,8 +8,10 @@ import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import TwotoneEye from "@/components/icons/TwotoneEye";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
+import { useAppSelector } from "@/store/hooks";
 import { Box, IconButton, Stack } from "@mui/material";
 import React, { ReactNode, useMemo } from "react";
+import { useLocalStorage } from "usehooks-ts";
 
 function MainCard({
   title,
@@ -20,6 +22,7 @@ function MainCard({
   active,
   handleClick,
   showEye = false,
+  id
 }: {
   title: string;
   mainText: string;
@@ -29,8 +32,9 @@ function MainCard({
   handleClick?: () => void;
   active: boolean;
   showEye?: boolean;
+  id: string;
 }) {
-  const [showHidden, setShowHidden] = React.useState(true);
+  const [showBankCash, setShowBankCash] = useLocalStorage(`show-bank-cash-${id}`, true);
   return (
     <CardLayout handleClick={handleClick} active={active}>
       <Stack spacing={2}>
@@ -38,7 +42,7 @@ function MainCard({
           sx={{
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",
+            alignItems: "center"
           }}
         >
           <ContainerTitle base title={title} Icon={Icon} />
@@ -46,28 +50,22 @@ function MainCard({
             <IconButton
               onClick={(e) => {
                 e.stopPropagation();
-                setShowHidden((prev) => !prev);
+                setShowBankCash((prev) => !prev);
               }}
             >
-              {showHidden ? (
-                <TwotoneEye />
-              ) : (
-                <EyeSlashIcon color="var(--mui-palette-red-main)" />
-              )}
+              {showBankCash ? <TwotoneEye /> : <EyeSlashIcon color="var(--mui-palette-red-main)" />}
             </IconButton>
           )}
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <BigText color="var(--mui-palette-text4-main)">
-            {showHidden ? mainText : "--------"}
-          </BigText>
+          <BigText color="var(--mui-palette-text4-main)">{showBankCash ? mainText : "--------"}</BigText>
           {extra && (
             <Box
               sx={{
                 backgroundColor: "var(--mui-palette-grey-200)",
                 padding: "4px 8px",
                 color: "var(--mui-palette-warning-main)",
-                borderRadius: "8px",
+                borderRadius: "8px"
               }}
             >
               {extra}
@@ -93,6 +91,7 @@ export default function MainCards({
   employeeStats?: { total_employees: number; sum_of_salaries: number } | null;
   totalClients?: number;
 }) {
+  const currentUser = useAppSelector((state) => state.user.currentUser);
   const cards = useMemo(
     () => [
       {
@@ -147,12 +146,13 @@ export default function MainCards({
       sx={{
         display: "grid",
         gap: "1rem",
-        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateColumns: "repeat(4, 1fr)"
       }}
     >
       {cards.map((i) => (
         <MainCard
           key={i.title}
+          id={`${i.key}-${currentUser?.id ?? "unknown"}`}
           title={i.title}
           mainText={i.mainText}
           Icon={i.Icon}
