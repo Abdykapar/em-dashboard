@@ -14,6 +14,7 @@ import { selectSelectedModules } from "@/store/slices/userSlice";
 import { FUNNEL_STATUSES } from "@/utils/contstants";
 import Edit2Icon from "@/components/icons/Edit2Icon";
 import { formatDate } from "@/utils/helpers";
+import { Eye } from "lucide-react";
 
 function BoardSummary({ count }: { count: number }) {
   return (
@@ -23,13 +24,19 @@ function BoardSummary({ count }: { count: number }) {
   );
 }
 
-function BoardHeader({ title = "Новые клиенты", handleAdd }: { title: string; handleAdd?: () => void }) {
+function BoardHeader({
+  title = "Новые клиенты",
+  handleAdd,
+}: {
+  title: string;
+  handleAdd?: () => void;
+}) {
   return (
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between"
+        justifyContent: "space-between",
       }}
     >
       <BaseTitle>{title}</BaseTitle>
@@ -76,10 +83,17 @@ export function BoardCard({ handleClick, item, readonly }: BoardCardProps) {
         sx={{
           alignItems: "center",
           justifyContent: "space-between",
-          display: "flex"
+          display: "flex",
         }}
       >
-        <div>{!readonly && <Edit2Icon style={{ cursor: "pointer" }} onClick={handleClick} />}</div>
+        <div>
+          {!readonly && (
+            <Edit2Icon style={{ cursor: "pointer" }} onClick={handleClick} />
+          )}
+          {readonly && (
+            <Eye style={{ cursor: "pointer" }} onClick={handleClick} />
+          )}
+        </div>
 
         <BaseText2>{createdDate}</BaseText2>
       </Box>
@@ -92,7 +106,7 @@ function Board({
   handleClick,
   handleAdd,
   items,
-  readonly
+  readonly,
 }: {
   title: string;
   handleClick?: (item: any) => void;
@@ -124,35 +138,56 @@ function Board({
 
 const permissions = ["full_sales_funnels_access", "manage_sales_funnels"];
 
-export default function TaskBoard({ data, fetch }: { data?: any; fetch?: () => void }) {
+export default function TaskBoard({
+  data,
+  fetch,
+}: {
+  data?: any;
+  fetch?: () => void;
+}) {
   const { Modal, setOpen } = useModalHook(FunnelFormModal);
   const [currentItem, setCurrentItem] = React.useState(null);
   const selectedModules = useAppSelector(selectSelectedModules);
   const perms = useMemo(() => {
     return selectedModules?.reduce(
-      (acc: any[], item) => (acc = [...acc, ...[item.permissions?.full, ...item.permissions?.some]]),
-      []
+      (acc: any[], item) =>
+        (acc = [
+          ...acc,
+          ...[item.permissions?.full, ...item.permissions?.some],
+        ]),
+      [],
     );
   }, [selectedModules]);
-  const isManagerProdaj = useMemo(() => perms?.some((i) => permissions.includes(i.codename)), [perms]);
+  const isManagerProdaj = useMemo(
+    () => perms?.some((i) => permissions.includes(i.codename)),
+    [perms],
+  );
 
   const newItems = useMemo(() => {
     if (!data) return [];
-    return data.filter((item: any) => item.status === FUNNEL_STATUSES.NEW_CLIENT);
+    return data.filter(
+      (item: any) => item.status === FUNNEL_STATUSES.NEW_CLIENT,
+    );
   }, [data]);
 
   const pendingItems = useMemo(() => {
     if (!data) return [];
-    return data.filter((item: any) => item.status === FUNNEL_STATUSES.IN_PROGRESS);
+    return data.filter(
+      (item: any) => item.status === FUNNEL_STATUSES.IN_PROGRESS,
+    );
   }, [data]);
 
   const documentItems = useMemo(() => {
     if (!data) return [];
-    return data.filter((item: any) => item.status === FUNNEL_STATUSES.DOCUMENT_PREPARATION);
+    return data.filter(
+      (item: any) => item.status === FUNNEL_STATUSES.DOCUMENT_PREPARATION,
+    );
   }, [data]);
   const dealClosingItems = useMemo(() => {
     if (!data) return [];
-    return data.filter((item: any) => item.status === FUNNEL_STATUSES.DEAL_CLOSING);
+    return data.filter(
+      (item: any) => item.status === FUNNEL_STATUSES.DEAL_CLOSING,
+    );
   }, [data]);
 
   return (

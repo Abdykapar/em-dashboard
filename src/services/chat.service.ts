@@ -23,7 +23,10 @@ export interface TypingStartEvent {
   type: "typing.start";
 }
 
-export type ClientChatEvent = MessageSendEvent | MessageReadEvent | TypingStartEvent;
+export type ClientChatEvent =
+  | MessageSendEvent
+  | MessageReadEvent
+  | TypingStartEvent;
 
 export interface NewMessageEvent {
   type: "message.new";
@@ -87,6 +90,7 @@ class ChatService {
 
     const token = options.token ?? this.getStoredToken();
     const wsUrl = this.buildSocketUrl(conversationId, token);
+    console.log("Connecting to chat socket at", wsUrl);
     this.socket = new WebSocket(wsUrl);
 
     this.socket.onopen = () => {
@@ -128,7 +132,10 @@ class ChatService {
 
     const socket = this.socket;
     this.socket = null;
-    if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+    if (
+      socket.readyState === WebSocket.OPEN ||
+      socket.readyState === WebSocket.CONNECTING
+    ) {
       socket.close(code, reason);
     }
   }

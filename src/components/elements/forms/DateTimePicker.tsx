@@ -15,11 +15,13 @@ export default function DateTimePickerForm({
   label,
   name,
   format,
+  disabled,
 }: {
   fullWidth?: boolean;
   label?: string;
   name: string;
   format?: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const formikContext = useFormikContext<Record<string, any>>();
@@ -38,6 +40,7 @@ export default function DateTimePickerForm({
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DateTimePicker
           open={open}
+          disabled={disabled}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
           format={format || "DD.MM.YYYY HH:mm"}
@@ -61,7 +64,13 @@ export default function DateTimePickerForm({
                 },
                 startAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setOpen(true)} edge="start">
+                    <IconButton
+                      disabled={disabled}
+                      onClick={() => {
+                        if (!disabled) setOpen(true);
+                      }}
+                      edge="start"
+                    >
                       <CalendarIcon />
                     </IconButton>
                   </InputAdornment>

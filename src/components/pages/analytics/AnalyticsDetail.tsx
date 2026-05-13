@@ -2,7 +2,7 @@
 "use client";
 
 import BackButton from "@/components/elements/buttons/BackButton";
-import BaseText, { BigText } from "@/components/elements/Texts";
+import { BigText } from "@/components/elements/Texts";
 import BankIcon from "@/components/icons/BankIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
@@ -32,12 +32,12 @@ function DetailCard({
           {startDate.toLocaleDateString("ru-RU")} по{" "}
           {endDate.toLocaleDateString("ru-RU")}
         </BigText>
-        <Box>
+        {/* <Box>
           <BaseText>ОсОО “Нуркелди курулуш” Супара</BaseText>
           <BaseText>
             Банковский счет: 109036480900168, в ФОАО “Оптима банк” (KGS)
           </BaseText>
-        </Box>
+        </Box> */}
 
         <table className="analytics-table">
           <thead>

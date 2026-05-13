@@ -126,12 +126,21 @@ export default function TaskCreateItem({
 
             <Stack spacing={2}>
               <TextAreaForm
+                inputProps={{ disabled: !isEditable }}
                 fullWidth
                 name="description"
                 placeholder="Напишите что нибудь..."
               />
-              <TimePickerForm name="date" format="HH:mm" />
-              <SelectForm name="assignees" options={options} />
+              <TimePickerForm
+                name="date"
+                format="HH:mm"
+                disabled={!isEditable}
+              />
+              <SelectForm
+                disabled={!isEditable}
+                name="assignees"
+                options={options}
+              />
             </Stack>
 
             {isEditable ? (

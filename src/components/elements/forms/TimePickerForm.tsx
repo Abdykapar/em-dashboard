@@ -15,11 +15,13 @@ export default function TimePickerForm({
   label,
   name,
   format,
+  disabled,
 }: {
   fullWidth?: boolean;
   label?: string;
   name: string;
   format?: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const formikContext = useFormikContext<Record<string, any>>();
@@ -37,6 +39,7 @@ export default function TimePickerForm({
       {label && <BaseText>{label}</BaseText>}
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <TimePicker
+          disabled={disabled}
           open={open}
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
@@ -61,7 +64,11 @@ export default function TimePickerForm({
                 },
                 startAdornment: (
                   <InputAdornment position="end">
-                    <IconButton onClick={() => setOpen(true)} edge="start">
+                    <IconButton
+                      disabled={disabled}
+                      onClick={() => setOpen(true)}
+                      edge="start"
+                    >
                       <ClockIcon color="var(--mui-palette-grey-300)" />
                     </IconButton>
                   </InputAdornment>

@@ -10,7 +10,7 @@ import { chatService } from "@/services/chat.service";
 import { useAppSelector } from "@/store/hooks";
 import Auth from "@/utils/Auth";
 import { Box } from "@mui/material";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 
 const tabs = [
   {
@@ -73,16 +73,6 @@ function ChatPage() {
             })),
     [tab.value, users, clients, currentUser?.id]
   );
-
-  useEffect(() => {
-    if (!conversationId) return;
-
-    chatService.connect(conversationId);
-
-    return () => {
-      chatService.close();
-    };
-  }, [conversationId]);
 
   const getConversations = useCallback(
     (params?: any) => {

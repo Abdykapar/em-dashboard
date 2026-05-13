@@ -8,9 +8,22 @@ import EmojiHappy from "@/components/icons/EmojiHappy";
 import SendIcon from "@/components/icons/SendIcon";
 import { useConversationMessages } from "@/hooks/service/useConversationMessages";
 import { useAppSelector } from "@/store/hooks";
-import { formatDate } from "@/utils/helpers";
+import { formatDate, JoinStrings } from "@/utils/helpers";
 import { Avatar, Box, IconButton, Stack } from "@mui/material";
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+
+function getOtherParticipant(item: any, currentUserId?: string) {
+  const participants = Array.isArray(item?.participants) ? item.participants : [];
+
+  return (
+    participants.find((participant: any) => {
+      const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
+      const participantId = participant?.user && typeof participant.user !== "object" ? participant.user : user?.id;
+
+      return participantId !== currentUserId;
+    }) ?? item
+  );
+}
 
 function ChatSubmitForm({ chatService, getMessages }: { chatService: any; getMessages: () => void }) {
   const [message, setMessage] = useState("");
@@ -177,14 +190,33 @@ export default function ChatForm({
   const { data: messages, fetch: getMessages } =
     useConversationMessages(conversationId);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const participant = useMemo(() => getOtherParticipant(item, currentUser?.id), [currentUser?.id, item]);
+  const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
+  const name =
+    user?.full_name || JoinStrings([user?.first_name, user?.last_name]) || user?.username || item?.name;
   const picture = useMemo(
-    () => item?.profile_picture?.file ?? "/images/user.png",
-    [item],
+    () => user?.profile_picture?.file ?? item?.profile_picture?.file ?? "/images/user.png",
+    [item, user],
   );
+  const getMessagesRef = useRef(getMessages);
 
   useEffect(() => {
-    if (conversationId) getMessages();
-  }, [conversationId]);
+    getMessagesRef.current = getMessages;
+  });
+
+  useEffect(() => {
+    if (!conversationId) return;
+
+    chatService.connect(conversationId, {
+      onMessageNew: () => getMessagesRef.current(),
+      onReadUpdate: () => getMessagesRef.current()
+    });
+    getMessagesRef.current();
+
+    return () => {
+      chatService.close();
+    };
+  }, [chatService, conversationId]);
 
   useEffect(() => {
     const container = messagesContainerRef.current;
@@ -198,7 +230,7 @@ export default function ChatForm({
     <Box className="chat-form">
       <Box className="chat-form-header">
         <Avatar sx={{ width: 24, height: 24 }} src={picture} />
-        <BaseText>{item?.name}</BaseText>
+        <BaseText>{name}</BaseText>
       </Box>
 
       <Box className="chat-form-body">

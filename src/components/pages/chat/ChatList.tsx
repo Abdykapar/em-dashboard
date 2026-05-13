@@ -7,6 +7,8 @@ import Tabs from "@/components/elements/Tabs";
 import BaseText from "@/components/elements/Texts";
 import CardLayout from "@/components/layouts/CardLayout";
 import { createConversation } from "@/services/conversation.service";
+import { useAppSelector } from "@/store/hooks";
+import { JoinStrings } from "@/utils/helpers";
 import { Avatar, Box, Stack } from "@mui/material";
 import debounce from "lodash.debounce";
 import React, {
@@ -17,10 +19,35 @@ import React, {
   useState,
 } from "react";
 
-function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
+function getOtherParticipant(item: any, currentUserId?: string) {
+  const participants = Array.isArray(item?.participants) ? item.participants : [];
+
+  return (
+    participants.find((participant: any) => {
+      const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
+      const participantId = participant?.user && typeof participant.user !== "object" ? participant.user : user?.id;
+
+      return participantId !== currentUserId;
+    }) ?? item
+  );
+}
+
+function ChatListItem({
+  currentUserId,
+  item,
+  onSelect
+}: {
+  currentUserId?: string;
+  item: any;
+  onSelect: () => void;
+}) {
+  const participant = useMemo(() => getOtherParticipant(item, currentUserId), [currentUserId, item]);
+  const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
+  const name =
+    user?.full_name || JoinStrings([user?.first_name, user?.last_name]) || user?.username || item.name;
   const picture = useMemo(
-    () => item.profile_picture?.file ?? "/images/user.png",
-    [item],
+    () => user?.profile_picture?.file ?? item.profile_picture?.file ?? "/images/user.png",
+    [item, user],
   );
 
   return (
@@ -34,14 +61,14 @@ function ChatListItem({ item, onSelect }: { item: any; onSelect: () => void }) {
         cursor: "pointer",
         padding: "8px",
         "&:not(:last-child)": {
-          borderBottom: "0.5px solid #303651"
-        }
+          borderBottom: "0.5px solid #303651",
+        },
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <Avatar sx={{ width: 40, height: 40 }} src={picture} />
         <Stack spacing={0.5}>
-          <BaseText>{item.name}</BaseText>
+          <BaseText>{name}</BaseText>
           {/* <BaseText2>Печатает...</BaseText2> */}
         </Stack>
       </Box>
@@ -63,7 +90,7 @@ export default function ChatList({
   fetchClients,
   searchResults,
   fetchConversations,
-  paginationProps
+  paginationProps,
 }: {
   tab: any;
   tabs: any;
@@ -76,7 +103,9 @@ export default function ChatList({
   fetchConversations: () => void;
   paginationProps: any;
 }) {
-  const [filteredConversations, setFilteredConversations] = useState<any[]>(conversations);
+  const currentUserId = useAppSelector((state) => state.user.currentUser?.id);
+  const [filteredConversations, setFilteredConversations] =
+    useState<any[]>(conversations);
   const conversationsRef = useRef(conversations);
   const searchRef = useRef("");
   const tabRef = useRef(tab.value);
@@ -97,7 +126,7 @@ export default function ChatList({
           fetchUsersRef.current({ search: query });
         } else fetchClientsRef.current({ search: query });
       }, 500),
-    []
+    [],
   );
 
   useEffect(() => {
@@ -128,14 +157,13 @@ export default function ChatList({
 
       debouncedSearch(value);
     },
-    [debouncedSearch]
+    [debouncedSearch],
   );
 
   const handleSelect = async (data: any) => {
     const conv = await createConversation({
       conversation_type: "private",
       participant_ids: [data.id],
-      name: data.title
     });
     selectConversation(conv);
     fetchConversations();
@@ -149,11 +177,15 @@ export default function ChatList({
             display: "flex",
             alignItems: "center",
             gap: "1rem",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
           }}
         >
           {/* <InputForm fullWidth placeholder="Поиск ..." Icon={SearchIcon} /> */}
-          <SearchForm results={searchResults} onSearch={handleSearch} onSelect={handleSelect} />
+          <SearchForm
+            results={searchResults}
+            onSearch={handleSearch}
+            onSelect={handleSelect}
+          />
           {/* <IconButton>
             <DataIcon />
           </IconButton> */}
@@ -161,10 +193,17 @@ export default function ChatList({
 
         <Stack spacing={1}>
           {filteredConversations.map((user: any) => (
-            <ChatListItem onSelect={() => selectConversation(user)} item={user} key={user.id} />
+            <ChatListItem
+              onSelect={() => selectConversation(user)}
+              currentUserId={currentUserId}
+              item={user}
+              key={user.id}
+            />
           ))}
 
-          {paginationProps.count > 1 ? <BasePagination {...paginationProps} /> : null}
+          {paginationProps.count > 1 ? (
+            <BasePagination {...paginationProps} />
+          ) : null}
         </Stack>
       </Stack>
     </CardLayout>

@@ -36,9 +36,11 @@ function CommentItem({ date, comment }: { date: string; comment: string }) {
 export default function CommentsSection({
   label,
   id,
+  disabled = false,
 }: {
   label: string;
   id: string;
+  disabled?: boolean;
 }) {
   const [commentValue, setCommentValue] = React.useState("");
   const { data, fetch } = useSalesFunnelsCommentsList(id);
@@ -89,23 +91,25 @@ export default function CommentsSection({
           {comments.map((i) => (
             <CommentItem key={i?.id} comment={i.comment} date={i.created} />
           ))}
-          <Box sx={{ display: "flex", gap: "0.5rem" }}>
-            <BaseInputForm
-              inputProps={{
-                style: {
-                  backgroundColor: "var(--mui-palette-background-paper)",
-                },
-                onKeyDown: handleCommentKeyDown,
-              }}
-              fullWidth
-              placeholder="Напишите что комментарии"
-              handleChange={handleComment}
-              value={commentValue}
-            />
-            <IconButton onClick={handleCommentSubmit}>
-              <SendIcon />
-            </IconButton>
-          </Box>
+          {disabled ? null : (
+            <Box sx={{ display: "flex", gap: "0.5rem" }}>
+              <BaseInputForm
+                inputProps={{
+                  style: {
+                    backgroundColor: "var(--mui-palette-background-paper)",
+                  },
+                  onKeyDown: handleCommentKeyDown,
+                }}
+                fullWidth
+                placeholder="Напишите что комментарии"
+                handleChange={handleComment}
+                value={commentValue}
+              />
+              <IconButton onClick={handleCommentSubmit}>
+                <SendIcon />
+              </IconButton>
+            </Box>
+          )}
         </Stack>
       </Box>
     </Stack>

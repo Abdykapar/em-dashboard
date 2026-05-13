@@ -1434,7 +1434,7 @@ export default function SimplePDFViewer({
           isOwner={isOwner}
           onSend={handleSendPdf}
           isSending={isSending}
-          hasPlacedAssets={signatures.length > 0}
+          hasPlacedAssets={!!pdfFile}
         />
       </Box>
     </CardLayout>

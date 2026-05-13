@@ -17,6 +17,7 @@ export default function SelectForm({
   options,
   name,
   placeholder,
+  disabled,
 }: {
   label?: string;
   fullWidth?: boolean;
@@ -26,6 +27,7 @@ export default function SelectForm({
   options?: { value: string | number; label: string | number }[];
   name: string;
   placeholder?: string;
+  disabled?: boolean;
 }) {
   const { setFieldValue, errors, values } =
     useFormikContext<Record<string, any>>();
@@ -50,6 +52,7 @@ export default function SelectForm({
       {label && <BaseText>{label}</BaseText>}
       <Select
         classNamePrefix="react-select"
+        isDisabled={disabled}
         styles={{
           container: (baseStyles) => ({
             ...baseStyles,

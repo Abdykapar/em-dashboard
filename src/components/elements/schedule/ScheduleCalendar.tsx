@@ -3,7 +3,7 @@ import AddIcon from "@/components/icons/AddIcon";
 import useScheduleHook from "@/hooks/useScheduleHook";
 import { DaysType } from "@/types/schedule";
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { BaseText2 } from "../Texts";
 import { useAppSelector } from "@/store/hooks";
 import TaskCreateItem from "@/components/pages/tasks/TaskCreateItem";
@@ -63,7 +63,9 @@ function ScheduleCellItem({
     >
       <Stack spacing="2px">
         <BaseText2 sxStyle={{ wordBreak: "break-all" }}>
-          {data.description?.length > 50 ? data.description?.substr(0, 50) + "..." : data.description}
+          {data.description?.length > 50
+            ? data.description?.substr(0, 50) + "..."
+            : data.description}
         </BaseText2>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
@@ -187,19 +189,21 @@ export default function ScheduleCalendar({ tab }: any) {
   const scheduleDate = useMemo(() => new Date(date), [date]);
   const { data: tasks, fetch: fetchTasks } = useTasksList(null, false);
 
+  const fetchData = useCallback(() => {
+    const startOfMonth = moment(scheduleDate)
+      .startOf("month")
+      .format("YYYY-MM-DD");
+    const endOfMonth = moment(scheduleDate).endOf("month").format("YYYY-MM-DD");
+    fetchTasks({
+      board: tab?.id,
+      date_from: startOfMonth,
+      date_to: endOfMonth,
+    });
+  }, [fetchTasks, tab, scheduleDate]);
+
   useEffect(() => {
     if (tab) {
-      const startOfMonth = moment(scheduleDate)
-        .startOf("month")
-        .format("YYYY-MM-DD");
-      const endOfMonth = moment(scheduleDate)
-        .endOf("month")
-        .format("YYYY-MM-DD");
-      fetchTasks({
-        board: tab?.id,
-        date_from: startOfMonth,
-        date_to: endOfMonth,
-      });
+      fetchData();
     }
   }, [tab, date]);
 
@@ -233,7 +237,7 @@ export default function ScheduleCalendar({ tab }: any) {
         tab={tab}
         key={i}
         item={w}
-        fetchTasks={fetchTasks}
+        fetchTasks={fetchData}
         getTasksForDay={getTasksForDay}
       />
     ));
@@ -253,7 +257,7 @@ export default function ScheduleCalendar({ tab }: any) {
               fullHeight
               key={d?.dayNumber + "day " + i}
               day={d}
-              fetchTasks={fetchTasks}
+              fetchTasks={fetchData}
               tasks={getTasksForDay(d)}
             />
           );
