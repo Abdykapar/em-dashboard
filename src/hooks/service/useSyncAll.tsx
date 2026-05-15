@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getSync, syncAll } from "@/services/auth.service";
 import { useAppDispatch } from "@/store/hooks";
 import { setSyncData } from "@/store/slices/userSlice";
@@ -35,7 +36,7 @@ export function useSyncAll() {
 
         if (status === "failed") {
           enqueueSnackbar(syncData?.error || syncData?.message || "Ошибка при синхронизации", {
-            variant: "error",
+            variant: "error"
           });
           return;
         }
@@ -45,7 +46,7 @@ export function useSyncAll() {
     } catch (error) {
       console.error("Error fetching sync data:", error);
       enqueueSnackbar("Ошибка при синхронизации", {
-        variant: "error",
+        variant: "error"
       });
     } finally {
       setIsLoading(false);
