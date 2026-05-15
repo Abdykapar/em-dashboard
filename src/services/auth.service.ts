@@ -30,11 +30,14 @@ export interface CreateUser {
   phone: string;
 }
 
-export async function login(email: string, password: string): Promise<LoginResponse> {
+export async function login(
+  email: string,
+  password: string,
+): Promise<LoginResponse> {
   return apiFetch<LoginResponse>("accounts/login/", {
     method: "POST",
     body: JSON.stringify({ email, password }),
-    auth: false
+    auth: false,
   });
 }
 
@@ -45,14 +48,17 @@ export async function logout(): Promise<void> {
 export async function create(data: CreateUser): Promise<LoginResponse> {
   return apiFetch<LoginResponse>("accounts/create/", {
     method: "POST",
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 }
 
-export async function confirmPassword(data: { password: string; token: string }): Promise<void> {
+export async function confirmPassword(data: {
+  password: string;
+  token: string;
+}): Promise<void> {
   return apiFetch("accounts/password/confirm/", {
     method: "POST",
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 }
 
@@ -62,46 +68,60 @@ export async function getCurrentUser(): Promise<LoginUser> {
 export async function updateUser(data: any, id: string): Promise<LoginUser> {
   return apiFetch<LoginUser>(`accounts/${id}/update/`, {
     method: "PATCH",
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 }
 
 export async function updateMe(data: Partial<LoginUser>): Promise<LoginUser> {
   return apiFetch<LoginUser>("accounts/me/", {
     method: "PATCH",
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 }
 
-export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
+export async function changePassword(
+  oldPassword: string,
+  newPassword: string,
+): Promise<void> {
   return apiFetch("accounts/change-password", {
     method: "POST",
-    body: JSON.stringify({ oldPassword, newPassword })
+    body: JSON.stringify({ oldPassword, newPassword }),
   });
 }
 
 export async function reset(email: string): Promise<void> {
   return apiFetch("accounts/password/reset/", {
     method: "POST",
-    body: JSON.stringify({ email })
+    body: JSON.stringify({ email }),
   });
 }
 
 export async function resendVerificationEmail(email: string): Promise<void> {
   return apiFetch("accounts/resend-verification", {
     method: "POST",
-    body: JSON.stringify({ email })
+    body: JSON.stringify({ email }),
   });
 }
 
 export async function generateEmail(): Promise<any> {
   return apiFetch("accounts/generate-email/", {
-    method: "POST"
+    method: "POST",
   });
 }
 
 export async function generateUsername(): Promise<any> {
   return apiFetch("accounts/generate-username/", {
-    method: "POST"
+    method: "POST",
   });
+}
+
+export async function syncAll(body: any): Promise<any> {
+  return apiFetch("accounts/integrations/sync-all/", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function getSync(id: string): Promise<any> {
+  return apiFetch(`accounts/integrations/sync-all/${id}/`);
 }

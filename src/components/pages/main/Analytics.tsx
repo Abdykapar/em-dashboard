@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import SelectObjects from "@/components/elements/SelectObjects";
 import { Stack } from "@mui/material";
-import React from "react";
+import React, { useMemo } from "react";
 import MainCards from "./MainCards";
 import MainCharts from "./MainCharts";
 import AnalyticsBottomCards from "../analytics/AnalyticsBottomCards";
@@ -35,6 +35,10 @@ export default function Analytics() {
     fetchApartmentSales({ data_source_id: building?.id });
   };
 
+  const currentSource = useMemo(() => {
+    return options.find((option) => option.id === building?.id) ?? options[0];
+  }, [building, options]);
+
   console.log("bank cash", bankCash);
 
   return (
@@ -46,6 +50,7 @@ export default function Analytics() {
         activeCard={activeCard || ""}
         setActiveCard={handleAvtiveCard}
         totalClients={count}
+        source={currentSource ?? {}}
       />
       <MainCharts data={{ bankStatistics: data }} />
       <AnalyticsBottomCards

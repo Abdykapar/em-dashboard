@@ -1,13 +1,18 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Notification from './Notification';
+import React from "react";
+import Notification from "./Notification";
 import { Avatar } from "@mui/material";
-import { useAppSelector } from '@/store/hooks';
+import { useAppSelector } from "@/store/hooks";
+import PrimaryButton from "../elements/buttons/Buttons";
+import { useSyncAll } from "@/hooks/service/useSyncAll";
 // import LinearLoader from "../elements/LinearLoader";
 
 export default function Header() {
+  const { isLoading, fetch } = useSyncAll();
+
   const user = useAppSelector((state) => state.user.currentUser);
+
   return (
     <div className="em-header">
       <div className="em-header__company">Nurkeldi Kurulush</div>
@@ -16,6 +21,15 @@ export default function Header() {
           <Search />
         </li> */}
         {/* <li className='em-header__menu-item'>14:45</li> */}
+        {user?.is_owner && (
+          <li className="em-header__menu-item">
+            <PrimaryButton
+              label="Обновить"
+              onClick={fetch}
+              loading={isLoading}
+            />
+          </li>
+        )}
         <li className="em-header__menu-item">
           <Notification />
         </li>

@@ -18,6 +18,7 @@ interface UserState {
   allModules: UserModule[];
   currentUser: LoginUser | null;
   sidebarSettings: SidebarSettings | null;
+  syncData: any;
 }
 
 const user =
@@ -29,6 +30,7 @@ const initialState: UserState = {
   allModules: [],
   currentUser: user ? JSON.parse(user) : null,
   sidebarSettings: null,
+  syncData: null,
 };
 
 const userSlice = createSlice({
@@ -50,11 +52,15 @@ const userSlice = createSlice({
     setSidebarSettings(state, action: PayloadAction<SidebarSettings | null>) {
       state.sidebarSettings = action.payload;
     },
+    setSyncData(state, action: PayloadAction<any>) {
+      state.syncData = action.payload;
+    },
   },
 });
 
 export const selectUserModules = (state: RootState) => state.user.modules;
 export const userState = (state: RootState) => state.user.currentUser;
+export const selectSyncData = (state: RootState) => state.user.syncData;
 
 export const selectSelectedModules = createSelector(
   [selectUserModules],
@@ -120,5 +126,6 @@ export const {
   setAllModules,
   setCurrentUser,
   setSidebarSettings,
+  setSyncData,
 } = userSlice.actions;
 export default userSlice.reducer;

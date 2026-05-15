@@ -22,7 +22,7 @@ function MainCard({
   active,
   handleClick,
   showEye = false,
-  id
+  id,
 }: {
   title: string;
   mainText: string;
@@ -34,7 +34,10 @@ function MainCard({
   showEye?: boolean;
   id: string;
 }) {
-  const [showBankCash, setShowBankCash] = useLocalStorage(`show-bank-cash-${id}`, true);
+  const [showBankCash, setShowBankCash] = useLocalStorage(
+    `show-bank-cash-${id}`,
+    true,
+  );
   return (
     <CardLayout handleClick={handleClick} active={active}>
       <Stack spacing={2}>
@@ -42,7 +45,7 @@ function MainCard({
           sx={{
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center"
+            alignItems: "center",
           }}
         >
           <ContainerTitle base title={title} Icon={Icon} />
@@ -53,19 +56,25 @@ function MainCard({
                 setShowBankCash((prev) => !prev);
               }}
             >
-              {showBankCash ? <TwotoneEye /> : <EyeSlashIcon color="var(--mui-palette-red-main)" />}
+              {showBankCash ? (
+                <TwotoneEye />
+              ) : (
+                <EyeSlashIcon color="var(--mui-palette-red-main)" />
+              )}
             </IconButton>
           )}
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <BigText color="var(--mui-palette-text4-main)">{showBankCash ? mainText : "--------"}</BigText>
+          <BigText color="var(--mui-palette-text4-main)">
+            {showBankCash ? mainText : "--------"}
+          </BigText>
           {extra && (
             <Box
               sx={{
                 backgroundColor: "var(--mui-palette-grey-200)",
                 padding: "4px 8px",
                 color: "var(--mui-palette-warning-main)",
-                borderRadius: "8px"
+                borderRadius: "8px",
               }}
             >
               {extra}
@@ -84,21 +93,58 @@ export default function MainCards({
   bankCash,
   employeeStats,
   totalClients,
+  source,
 }: {
   activeCard?: string;
   setActiveCard?: (card: string) => void;
   bankCash?: any;
   employeeStats?: { total_employees: number; sum_of_salaries: number } | null;
   totalClients?: number;
+  source?: any;
 }) {
+  const syncData = useAppSelector((state) => state.user.syncData);
   const currentUser = useAppSelector((state) => state.user.currentUser);
+
+  const { cashAmountDate, clientsDate } = useMemo(() => {
+    let cashAmountSyncDate, clientsSyncDate;
+    const syncSources = syncData?.results;
+    cashAmountSyncDate = source?.sync_statuses?.find(
+      (status: any) => status.entity_type === "bank_cash_amounts",
+    )?.last_sync_at;
+    clientsSyncDate = source?.sync_statuses?.find(
+      (status: any) => status.entity_type === "clients",
+    )?.last_sync_at;
+    if (syncSources) {
+      const cashAmountSync = syncSources?.sync_statuses?.find(
+        (status: any) => status.integration === "bank_cash_amounts",
+      );
+      if (cashAmountSync.status === "success") {
+        cashAmountSyncDate = syncData.finished_at;
+      }
+      const clientsSync = syncSources?.sync_statuses?.find(
+        (status: any) => status.integration === "clients",
+      );
+      if (clientsSync.status === "success") {
+        clientsSyncDate = syncData.finished_at;
+      }
+    }
+    return {
+      cashAmountDate: cashAmountSyncDate
+        ? new Date(cashAmountSyncDate).toLocaleString()
+        : "",
+      clientsDate: clientsSyncDate
+        ? new Date(clientsSyncDate).toLocaleString()
+        : "",
+    };
+  }, [source?.sync_statuses, syncData]);
+
   const cards = useMemo(
     () => [
       {
         title: "Банковский счет",
         Icon: <BankIcon />,
         mainText: `${bankCash?.data?.bank_total?.toLocaleString() ?? 0} сом`,
-        date: "Обновлен: 14:45 10.02.2025",
+        date: `Обновлен: ${cashAmountDate}`,
         key: "bank",
         handleClick: () => {
           setActiveCard?.("bank");
@@ -109,7 +155,7 @@ export default function MainCards({
         title: "Касса",
         Icon: <WalletIcon />,
         mainText: `${bankCash?.data?.cash_total?.toLocaleString() ?? 0} сом`,
-        date: "Обновлен: 14:45 10.02.2025",
+        date: `Обновлен: ${cashAmountDate}`,
         key: "cash",
         handleClick: () => {
           setActiveCard?.("cash");
@@ -120,7 +166,7 @@ export default function MainCards({
         title: "Клиенты",
         Icon: <PeopleIcon />,
         mainText: `${totalClients?.toLocaleString() ?? 0}`,
-        date: "Обновлен: 14:45 10.02.2025",
+        date: `Обновлен: ${clientsDate}`,
         key: "clients",
       },
       {
@@ -146,7 +192,7 @@ export default function MainCards({
       sx={{
         display: "grid",
         gap: "1rem",
-        gridTemplateColumns: "repeat(4, 1fr)"
+        gridTemplateColumns: "repeat(4, 1fr)",
       }}
     >
       {cards.map((i) => (
