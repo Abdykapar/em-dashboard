@@ -1,7 +1,7 @@
 import { getUser, UserInterface } from '@/services/user.service';
 import { useEffect, useState } from 'react';
 
-export function useSingleUser(id: string | null, init?: false) {
+export function useSingleUser(id: string | null, init?: boolean) {
   const [data, setData] = useState<UserInterface | null>(null);
 
   useEffect(() => {

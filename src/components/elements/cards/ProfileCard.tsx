@@ -81,7 +81,7 @@ export default function ProfileCard({ data }: { data: UserInterface }) {
 
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "flex-end" }}>
-          <IconButton onClick={() => router.push("/admin/funnel")}>
+          <IconButton onClick={() => router.push(`/funnel/${data.id}`)}>
             <FilterIcon color="var(--mui-palette-info-main)" />
           </IconButton>
           <IconButton>

@@ -28,8 +28,7 @@ function DetailCard({
     <CardLayout>
       <Stack spacing={2}>
         <BigText>
-          Жунал банковских документов за период с{" "}
-          {startDate.toLocaleDateString("ru-RU")} по{" "}
+          Жунал банковских документов за период с {startDate.toLocaleDateString("ru-RU")} по{" "}
           {endDate.toLocaleDateString("ru-RU")}
         </BigText>
         {/* <Box>
@@ -44,7 +43,7 @@ function DetailCard({
             <tr
               style={{
                 color: "var(--mui-palette-info-main)",
-                borderBottom: "0.5px solid var(--mui-palette-border-main)",
+                borderBottom: "0.5px solid var(--mui-palette-border-main)"
               }}
             >
               <th style={{ textAlign: "left" }}>Документ</th>
@@ -60,15 +59,19 @@ function DetailCard({
               <tr
                 key={item.id}
                 style={{
-                  borderBottom: "0.5px solid var(--mui-palette-border-main)",
+                  borderBottom: "0.5px solid var(--mui-palette-border-main)"
                 }}
               >
                 <td>{item.type}</td>
                 <td>{item.date}</td>
                 <td>{item.counterparty}</td>
                 <td>-</td>
-                <td>{FormatNumberWithSpaces(item.income)} KGS</td>
-                <td>{FormatNumberWithSpaces(item.expense)} KGS</td>
+                <td>
+                  {FormatNumberWithSpaces(item.income)} {item.currency ?? "KGS"}
+                </td>
+                <td>
+                  {FormatNumberWithSpaces(item.expense)} {item.currency ?? "KGS"}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -100,7 +103,14 @@ export default function AnalyticsDetail() {
 
   const dataSource = useMemo(() => {
     if (params.type === "bank") return data?.data?.documents ?? [];
-    else if (params.type === "cash") return dataCash?.data?.documents ?? [];
+    else if (params.type === "cash")
+      return (
+        dataCash?.data?.documents?.map((doc: any) => ({
+          ...doc,
+          income: doc?.type === "ПКО" ? doc.amount : 0,
+          expense: doc?.type === "РКО" ? doc.amount : 0
+        })) ?? []
+      );
     else return null;
   }, [data, dataCash, params.type]);
 

@@ -11,7 +11,7 @@ import { useParams } from 'next/navigation';
 export default function AdminProfile() {
   const params = useParams<{ id: string }>();
 
-  const { data } = useSingleUser(params.id);
+  const { data } = useSingleUser(params.id, true);
 
   if (!data) return;
 

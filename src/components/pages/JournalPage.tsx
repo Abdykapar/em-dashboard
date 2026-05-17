@@ -3,18 +3,47 @@
 
 import React, { useCallback, useMemo } from "react";
 import CardLayout from "../layouts/CardLayout";
-import { Box } from "@mui/material";
-import PrimaryButton, { SecondaryButton } from "../elements/buttons/Buttons";
 import { useActivityLogsList } from "@/hooks/service/useActivityLogsList";
 import DefaultTable from "../elements/table/DefaultTable";
 import { ActivityInterface } from "@/services/activity.service";
+import { formatDate } from "@/utils/helpers";
+import { Chip } from "@mui/material";
 
 const columns = [
   { key: "name", title: "ФИО", width: "200px" },
   { key: "action", title: "Действия" },
-  { key: "old", title: "Было", width: "200px" },
-  { key: "new", title: "Стало", width: "200px" },
+  { key: "record", title: "Запись", width: "200px" },
+  { key: "section", title: "Раздел", width: "200px" },
+  { key: "time", title: "Время", width: "200px" }
 ];
+
+const actionColor: { [key: string]: any } = {
+  CREATE: "success",
+  UPDATE: "info",
+  DELETE: "error"
+};
+
+const actionNames: { [key: string]: string } = {
+  CREATE: "Создано",
+  UPDATE: "Обновлено",
+  DELETE: "Удалено"
+};
+
+const sectionNames: { [key: string]: string } = {
+  apartment: "Квартиры",
+  apartmentlayout: "Планировки",
+  building: "Объекты",
+  comment: "Комментарии",
+  datasource: "Объекты",
+  file: "Файл(фото)",
+  notepad: "Блокнот",
+  plannerboard: "Доска задач",
+  plannertask: "Задачи",
+  role: "Роли",
+  salesfunnel: "Воронка продаж",
+  staffrequest: "Заявки",
+  useraccount: "Сотрудники"
+};
 
 export default function JournalPage() {
   const { data, count, fetch } = useActivityLogsList();
@@ -23,9 +52,12 @@ export default function JournalPage() {
     () =>
       data?.map((log: ActivityInterface) => ({
         name: `${log?.user?.first_name} ${log?.user?.last_name}`,
-        action: log.action,
+        action: <Chip label={actionNames[log.action]} color={actionColor[log.action]} />,
+        record: log.object_repr,
+        section: sectionNames[log.content_type],
+        time: formatDate(log.timestamp)
       })) ?? [],
-    [data],
+    [data]
   );
 
   const handlePagination = useCallback(
@@ -45,24 +77,7 @@ export default function JournalPage() {
 
   return (
     <CardLayout>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          marginBottom: "1rem",
-        }}
-      >
-        <Box sx={{ display: "flex", gap: "16px" }}>
-          <PrimaryButton label="Активные" />
-          <SecondaryButton label="Подозрительные" />
-        </Box>
-      </Box>
-      <DefaultTable
-        columns={columns}
-        rows={rows}
-        paginationProps={paginationProps}
-      />
+      <DefaultTable columns={columns} rows={rows} paginationProps={paginationProps} />
     </CardLayout>
   );
 }

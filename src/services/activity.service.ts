@@ -11,6 +11,9 @@ export interface ActivityInterface {
     first_name: string;
     last_name: string;
   };
+  object_repr: string;
+  timestamp: string;
+  content_type: string;
 }
 
 export async function activityLogsList(

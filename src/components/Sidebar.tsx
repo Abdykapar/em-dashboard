@@ -181,6 +181,7 @@ export default function Sidebar() {
     dispatch(setCurrentUser(null));
     dispatch(setUserModules([]));
     dispatch(setUserRole(null));
+    dispatch(setSidebarSettings({ isAdminMode: false }));
 
     route.push("/login");
   };
