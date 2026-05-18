@@ -9,13 +9,14 @@ export default function RadioForm({
   options,
   Wrapper,
   name,
+  sx
 }: {
   options: { key: string; title: string }[];
   Wrapper?: React.ElementType;
   name?: string;
+  sx?: any;
 }) {
-  const { values, setFieldValue } =
-    useFormikContext<Record<string, any>>() || {};
+  const { values, setFieldValue } = useFormikContext<Record<string, any>>() || {};
 
   const fieldValue = name ? getIn(values, name) : undefined;
 
@@ -24,6 +25,7 @@ export default function RadioForm({
       aria-labelledby="demo-radio-buttons-group-label"
       value={fieldValue ?? ""}
       name={name || undefined}
+      sx={sx}
       onChange={(e) => {
         if (!name || !setFieldValue) return;
         setFieldValue(name || "", e.target.value);
@@ -32,11 +34,7 @@ export default function RadioForm({
       {options.map((option, index) =>
         Wrapper ? (
           <Wrapper key={index} value={option?.key || option}>
-            <FormControlLabel
-              value={option?.key || option}
-              control={<Radio />}
-              label={option.title}
-            />
+            <FormControlLabel value={option?.key || option} control={<Radio />} label={option.title} />
           </Wrapper>
         ) : (
           <FormControlLabel

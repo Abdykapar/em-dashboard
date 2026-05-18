@@ -108,6 +108,10 @@ export async function apartmentOptionsList(
   );
 }
 
+export async function apartmentSalesStats(params?: object): Promise<any> {
+  return apiFetch(`buildings/apartments/sales-stats/${params ? ObjectToQueryString(params) : ""}`);
+}
+
 export async function createApartmentOptions(
   data: object,
 ): Promise<RequestResponse<ApartmentInterface>> {

@@ -43,8 +43,9 @@ function Content({
 
   const handleStatusChange = useCallback(
     async (status: string) => {
-      await updateStatus({ status }, user.id);
-      fetch();
+      updateStatus({ status }, user.id).then(() => {
+        fetch();
+      });
     },
     [updateStatus, user.id, fetch]
   );
@@ -115,6 +116,18 @@ function Buttons({
   );
 }
 
+const statusNames: { [key: string]: string } = {
+  active: "Активные",
+  suspended: "Приостановленные",
+  archived: "Удаленные"
+};
+
+const statusColors: { [key: string]: "success" | "error" | "default" } = {
+  active: "success",
+  suspended: "default",
+  archived: "error"
+};
+
 export default function AdminMain({
   data,
   fetch,
@@ -133,12 +146,12 @@ export default function AdminMain({
         phone: user.phone,
         status: (
           <Chip
-            label={user.status === "active" ? "Активен" : "Не активен"}
-            color={user.status === "active" ? "success" : "error"}
+            label={statusNames[user.status] || user.status}
+            color={statusColors[user.status] || "default"}
             size="small"
           />
         ),
-        settings: <Buttons user={user} fetch={fetch} />,
+        settings: <Buttons user={user} fetch={fetch} />
       })),
     [data, fetch]
   );

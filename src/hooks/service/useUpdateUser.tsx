@@ -7,17 +7,17 @@ export default function useUpdateUser() {
   const [isLoading, setIsLoading] = useState(false);
   const updateStatus = useCallback((params: any, id: string) => {
     setIsLoading(true);
-    updateUser(params, id)
+    return updateUser(params, id)
       .then(() => {
-        enqueueSnackbar('Профиль успешно обновлен', {
-          variant: 'success',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Профиль успешно обновлен", {
+          variant: "success",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       })
       .catch(() => {
-        enqueueSnackbar('Ошибка при обновлении профиля', {
-          variant: 'error',
-          anchorOrigin: { vertical: 'top', horizontal: 'right' }
+        enqueueSnackbar("Ошибка при обновлении профиля", {
+          variant: "error",
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       })
       .finally(() => {

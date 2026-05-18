@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApartmentsList } from "@/hooks/service/useApartmentsList";
+import { useApartmentsSalesStats } from "@/hooks/service/useApartmentsSalesStats";
 import { useSourceList } from "@/hooks/service/useSourceList";
 import { BuildingInterface } from "@/services/building.service";
 import SinglePageContext from "@/utils/context/SinglePageContext";
@@ -12,6 +13,7 @@ export default function ObjectsPage({ children }: { children: React.ReactNode })
     count: apartmentsCount,
     currentPage: apartmentsCurrentPage
   } = useApartmentsList(false);
+  const { data: salesData, fetch: fetchSalesData } = useApartmentsSalesStats(true);
   const [value, setValue] = useState<any>(null);
   const { data, isLoading } = useSourceList();
   const options = (data ?? []) as BuildingInterface[];
@@ -32,7 +34,9 @@ export default function ObjectsPage({ children }: { children: React.ReactNode })
           apartmentsCount,
           apartmentsCurrentPage,
           isSourceLoading: isLoading,
-          sourceOptions: options
+          sourceOptions: options,
+          salesData,
+          fetchSalesData
         },
         setValue
       }}

@@ -10,7 +10,7 @@ import { IconButton, Stack } from "@mui/material";
 import React from "react";
 
 export default function page() {
-  const onlyView = true;
+  const onlyView = false;
   const Actions = () => {
     return (
       <IconButton>

@@ -24,7 +24,7 @@ function DotsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content({ data }: { data: any }) {
+function Content({ data, fetchSalesData }: { data: any; fetchSalesData?: () => void }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -38,11 +38,12 @@ function Content({ data }: { data: any }) {
             variant: "success",
             anchorOrigin: { vertical: "top", horizontal: "right" }
           });
+          fetchSalesData?.();
         })
         .catch((err) => console.log(err))
         .finally(() => setLoading(false));
     },
-    [data.id]
+    [data.id, fetchSalesData]
   );
   return (
     <>
@@ -68,10 +69,13 @@ function Content({ data }: { data: any }) {
   );
 }
 
-const Actions = ({ data }: { data?: any }) => {
+const Actions = ({ data, fetchSalesData }: { data?: any; fetchSalesData?: () => void }) => {
   return (
     <>
-      <SimplePopover Component={DotsButton} Content={() => <Content data={data} />} />
+      <SimplePopover
+        Component={DotsButton}
+        Content={() => <Content fetchSalesData={fetchSalesData} data={data} />}
+      />
       <IconButton>
         <ExportIcon />
       </IconButton>
@@ -117,7 +121,9 @@ function ObjectsViewContent() {
         handleSelect={handleTab}
       />
       <ObjectFilterCard />
-      <ObjectListControl Actions={(params) => <Actions {...params} />} />
+      <ObjectListControl
+        Actions={(params) => <Actions {...params} fetchSalesData={value?.fetchSalesData} />}
+      />
     </Stack>
   );
 }

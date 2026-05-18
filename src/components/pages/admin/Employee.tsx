@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import FormikForm from "@/components/elements/forms/FormikForm";
-import { create, updateUser } from "@/services/auth.service";
+import { create, generateEmail, updateUser } from "@/services/auth.service";
 import { Box, Stack } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import React, { useMemo, useState } from "react";
@@ -10,15 +10,22 @@ import RoleForm from "./RoleForm";
 import EmailForm from "./EmailForm";
 import useHandleFiles from "@/hooks/useHandleFiles";
 
+//TODO: need to refactor email validation
 const schema = yup.object().shape({
   first_name: yup.string().required("Обязательное поле"),
   last_name: yup.string().required("Обязательное поле"),
   phone: yup.string().required("Обязательное поле"),
-  email: yup
-    .string()
-    .email("Неверный формат почты")
-    .required("Обязательное поле"),
-  role: yup.string().required("Обязательное поле"),
+  loginType: yup.string(),
+  username: yup.string().when("loginType", (loginType, schema) => {
+    return loginType[0] === "withUsername" ? schema.required("Обязательное поле") : schema;
+  }),
+  password: yup.string(),
+  email: yup.string().when("loginType", (loginType, schema) => {
+    return loginType[0] === "withEmail"
+      ? schema.email("Неверный формат почты").required("Обязательное поле")
+      : schema;
+  }),
+  role: yup.string().required("Обязательное поле")
 });
 
 export default function Employee({ data: user }: { data?: any }) {
@@ -45,6 +52,8 @@ export default function Employee({ data: user }: { data?: any }) {
             phone: user.phone || "",
             email: user.email || "",
             role: user.role?.id || "",
+            loginType: user?.username ? "withUsername" : "withEmail",
+            username: user.username || ""
           }
         : {
             first_name: "",
@@ -52,16 +61,21 @@ export default function Employee({ data: user }: { data?: any }) {
             phone: "",
             email: "",
             role: "",
+            loginType: "withEmail",
+            username: ""
           },
-    [user],
+    [user]
   );
 
-  async function handleSubmit(
-    data: any,
-    { resetForm }: { resetForm: () => void },
-  ) {
+  async function handleSubmit(data: any, { resetForm }: { resetForm: (nextState?: any) => void }) {
     try {
       setLoading(true);
+      if (data?.loginType === "withUsername") {
+        const { email } = await generateEmail();
+        data.email = email;
+      } else if (data?.loginType === "withEmail") {
+        data.username = "";
+      }
       if (image) {
         const res = await uploadFile(image);
         data.profile_picture = res?.id;
@@ -69,25 +83,46 @@ export default function Employee({ data: user }: { data?: any }) {
         setImage(null);
       }
       if (user?.id) {
-        await updateUser(data, user.id);
-        resetForm();
+        const updatedUser = await updateUser(data, user.id);
+        user = updatedUser;
+        resetForm({
+          values: {
+            ...data,
+            first_name: updatedUser.first_name || data.first_name || "",
+            last_name: updatedUser.last_name || data.last_name || "",
+            phone: updatedUser.phone || data.phone || "",
+            email: updatedUser.email || data.email || "",
+            role: updatedUser.role?.id || data.role || "",
+            loginType: data.loginType
+          }
+        });
         enqueueSnackbar("Сотрудник успешно обновлен", {
           variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       } else {
-        await create(data);
-        resetForm();
+        const updatedUser = await create(data);
+        resetForm({
+          values: {
+            ...data,
+            first_name: updatedUser.first_name || data.first_name || "",
+            last_name: updatedUser.last_name || data.last_name || "",
+            phone: updatedUser.phone || data.phone || "",
+            email: updatedUser.email || data.email || "",
+            role: updatedUser.role?.id || data.role || "",
+            loginType: data.loginType
+          }
+        });
         enqueueSnackbar("Сотрудник успешно создан", {
           variant: "success",
-          anchorOrigin: { vertical: "top", horizontal: "right" },
+          anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       }
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Что то пошло не так", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } finally {
       setLoading(false);

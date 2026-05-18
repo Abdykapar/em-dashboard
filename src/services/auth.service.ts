@@ -45,10 +45,10 @@ export async function logout(): Promise<void> {
   return apiFetch("accounts/logout", { method: "POST" });
 }
 
-export async function create(data: CreateUser): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>("accounts/create/", {
+export async function create(data: CreateUser): Promise<LoginUser> {
+  return apiFetch<LoginUser>("accounts/create/", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
 }
 

@@ -13,7 +13,7 @@ import { setObjectsPage } from "@/store/slices/pagesSlice";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { objectsPageListTabs } from "@/utils/pages";
 import { Box, Stack } from "@mui/material";
-import React, { useCallback, useContext } from "react";
+import React, { useCallback, useContext, useMemo } from "react";
 
 const statuses = [
   { label: "Все", value: "all", name: "all" },
@@ -91,6 +91,18 @@ export default function ObjectFilterCard() {
     [setValue, value, debouncedRef]
   );
 
+  const salesStats = useMemo(() => {
+    const d = value?.salesData ?? {};
+    return {
+      ...d,
+      room1: d.rooms?.find((r: any) => r.room === 1) ?? { sold: 0, total: 0 },
+      room2: d.rooms?.find((r: any) => r.room === 2) ?? { sold: 0, total: 0 },
+      room3: d.rooms?.find((r: any) => r.room === 3) ?? { sold: 0, total: 0 },
+      room4: d.rooms?.find((r: any) => r.room === 4) ?? { sold: 0, total: 0 },
+      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 }
+    };
+  }, [value?.salesData]);
+
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -98,7 +110,7 @@ export default function ObjectFilterCard() {
           <FilterSearchIcon />
           <BaseText>Фильтр</BaseText>
         </Box>
-        <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+        <Box sx={{ display: "flex", gap: "2rem", alignItems: "flex-end" }}>
           <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <ApartmentStatus />
           </Box>
@@ -110,13 +122,34 @@ export default function ObjectFilterCard() {
             name="search"
             handleChange={handleSearch}
           />
+          {/* <Box
+            sx={{
+              display: "flex",
+              gap: "2rem"
+            }}
+          > */}
+          <BaseInputForm
+            label="Комнаты:"
+            fullWidth
+            inputProps={{ type: "number" }}
+            name="room"
+            handleChange={(e) => handleFloorRoom(e.target.value, "room")}
+          />
+          <BaseInputForm
+            label="Этажи:"
+            fullWidth
+            name="floor"
+            inputProps={{ type: "number" }}
+            handleChange={(e) => handleFloorRoom(e.target.value, "floor")}
+          />
+          {/* </Box> */}
         </Box>
         <Box
           sx={{
             display: "flex",
             gap: "0.5rem",
             alignItems: "center",
-            justifyContent: "space-between",
+            justifyContent: "space-between"
           }}
         >
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
@@ -124,31 +157,49 @@ export default function ObjectFilterCard() {
               tabs={objectsPageListTabs}
               type="icon"
               selectedTab={listType}
-              onTabChange={(t) =>
-                dispatch(setObjectsPage({ listType: t.value, tab }))
-              }
+              onTabChange={(t) => dispatch(setObjectsPage({ listType: t.value, tab }))}
             />
 
-            <BigText>15/450</BigText>
-          </Box>
-          <Box
-            sx={{
-              display: "flex",
-              gap: "2rem",
-            }}
-          >
-            <BaseInputForm
-              label="Комнаты:"
-              inputProps={{ type: "number" }}
-              name="room"
-              handleChange={(e) => handleFloorRoom(e.target.value, "room")}
-            />
-            <BaseInputForm
-              label="Этажи:"
-              name="floor"
-              inputProps={{ type: "number" }}
-              handleChange={(e) => handleFloorRoom(e.target.value, "floor")}
-            />
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>Общие кв:</BaseText>
+              <BigText>
+                {salesStats.sold}/{salesStats.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>1 кв:</BaseText>
+              <BigText>
+                {salesStats.room1?.sold}/{salesStats.room1?.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>2 кв:</BaseText>
+              <BigText>
+                {salesStats.room2?.sold}/{salesStats.room2?.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>3 кв:</BaseText>
+              <BigText>
+                {salesStats.room3?.sold}/{salesStats.room3?.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>4 кв:</BaseText>
+              <BigText>
+                {salesStats.room4?.sold}/{salesStats.room4?.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>5 кв:</BaseText>
+              <BigText>
+                {salesStats.room5?.sold}/{salesStats.room5?.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>в %:</BaseText>
+              <BigText>{salesStats.percent_sold ?? 0}%</BigText>
+            </Box>
           </Box>
         </Box>
       </Stack>

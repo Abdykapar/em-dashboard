@@ -30,11 +30,8 @@ import Link from "next/link";
 import useThemeMode from "@/hooks/useThemeMode";
 
 const schema = yup.object({
-  email: yup
-    .string()
-    .email("Invalid email format")
-    .required("Email is required"),
-  password: yup.string().required("Password is required"),
+  email: yup.string().required("Email/Username is required"),
+  password: yup.string().required("Password is required")
 });
 
 export default function LoginForm() {

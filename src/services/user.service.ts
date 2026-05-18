@@ -63,6 +63,10 @@ export async function getClient(id: string): Promise<ClientWithUser> {
   return apiFetch(`accounts/clients/${id}/`);
 }
 
+export async function accountStatus(): Promise<any> {
+  return apiFetch(`accounts/status-counts/`);
+}
+
 export async function getUser(id: string): Promise<UserInterface> {
   return apiFetch(`accounts/${id}/`);
 }

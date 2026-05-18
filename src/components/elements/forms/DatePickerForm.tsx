@@ -8,11 +8,12 @@ import CalendarIcon from "@/components/icons/CalendarIcon";
 import BaseText from "../Texts";
 import { getIn, useFormikContext } from "formik";
 import dayjs from "dayjs";
+import CustomErrorMessage from "./CustomErrorMessage";
 
 export default function DatePickerForm({ fullWidth, label, name }: { fullWidth?: boolean; label?: string; name: string }) {
   const [open, setOpen] = React.useState(false);
   const data = useFormikContext<Record<string, any>>();
-  const { setFieldValue, values } = data ?? {};
+  const { setFieldValue, values, errors } = data ?? {};
 
   const fieldValue = getIn(values, name) ?? null;
 
@@ -31,7 +32,7 @@ export default function DatePickerForm({ fullWidth, label, name }: { fullWidth?:
           onClose={() => setOpen(false)}
           onChange={(newValue) => setFieldValue(name, newValue)}
           value={dayjs(fieldValue)}
-          format='DD.MM.YYYY'
+          format="DD.MM.YYYY"
           slots={{
             openPickerIcon: () => null
           }}
@@ -49,8 +50,8 @@ export default function DatePickerForm({ fullWidth, label, name }: { fullWidth?:
                   }
                 },
                 startAdornment: (
-                  <InputAdornment position='end'>
-                    <IconButton onClick={() => setOpen(true)} edge='start'>
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setOpen(true)} edge="start">
                       <CalendarIcon />
                     </IconButton>
                   </InputAdornment>
@@ -60,6 +61,7 @@ export default function DatePickerForm({ fullWidth, label, name }: { fullWidth?:
           }}
         />
       </LocalizationProvider>
+      {errors?.[name || ""] && <CustomErrorMessage message={errors[name ?? ""]} />}
     </Stack>
   );
 }
