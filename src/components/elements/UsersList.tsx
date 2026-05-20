@@ -7,7 +7,6 @@ import DefaultTable, {
 } from "@/components/elements/table/DefaultTable";
 import BaseText from "@/components/elements/Texts";
 import DollarSignIcon from "@/components/icons/DollarSignIcon";
-import { NotificationIconV2 } from "@/components/icons/NotificationIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import { paymentAmount } from "@/utils/helpers";
 import { Box, PaginationProps, Stack } from "@mui/material";
