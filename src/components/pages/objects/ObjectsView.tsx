@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IconButton, Stack } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import React, { useCallback, useContext, useState } from "react";
 import ObjectFilterCard from "./ObjectFilterCard";
 import ObjectListControl from "./ObjectListControl";
@@ -15,6 +15,10 @@ import { enqueueSnackbar } from "notistack";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { BuildingInterface } from "@/services/building.service";
 import SelectObjects from "@/components/elements/SelectObjects";
+import Tabs from "@/components/elements/Tabs";
+import { objectsPageListTabs } from "@/utils/pages";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setObjectsPage } from "@/store/slices/pagesSlice";
 
 function DotsButton(props: React.PropsWithChildren) {
   return (
@@ -24,7 +28,13 @@ function DotsButton(props: React.PropsWithChildren) {
   );
 }
 
-function Content({ data, fetchSalesData }: { data: any; fetchSalesData?: () => void }) {
+function Content({
+  data,
+  fetchSalesData,
+}: {
+  data: any;
+  fetchSalesData?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -36,14 +46,14 @@ function Content({ data, fetchSalesData }: { data: any; fetchSalesData?: () => v
         .then(() => {
           enqueueSnackbar("Квартира успешно обновлена", {
             variant: "success",
-            anchorOrigin: { vertical: "top", horizontal: "right" }
+            anchorOrigin: { vertical: "top", horizontal: "right" },
           });
           fetchSalesData?.();
         })
         .catch((err) => console.log(err))
         .finally(() => setLoading(false));
     },
-    [data.id, fetchSalesData]
+    [data.id, fetchSalesData],
   );
   return (
     <>
@@ -51,7 +61,7 @@ function Content({ data, fetchSalesData }: { data: any; fetchSalesData?: () => v
         sx={{
           backgroundColor: "background.paper",
           borderRadius: "8px",
-          padding: "5px 0"
+          padding: "5px 0",
         }}
       >
         <TextButton
@@ -69,7 +79,13 @@ function Content({ data, fetchSalesData }: { data: any; fetchSalesData?: () => v
   );
 }
 
-const Actions = ({ data, fetchSalesData }: { data?: any; fetchSalesData?: () => void }) => {
+const Actions = ({
+  data,
+  fetchSalesData,
+}: {
+  data?: any;
+  fetchSalesData?: () => void;
+}) => {
   return (
     <>
       <SimplePopover
@@ -94,6 +110,8 @@ export default function ObjectsView() {
 function ObjectsViewContent() {
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
+  const { listType, tab } = useAppSelector((s) => s.pages.objectsPage);
+  const dispatch = useAppDispatch();
   const handleTab = useCallback(
     (building: BuildingInterface | null) => {
       setValue?.({
@@ -105,24 +123,36 @@ function ObjectsViewContent() {
           all: "",
           reserved: "",
           available: "",
-          sold: ""
-        }
+          sold: "",
+        },
       });
       value?.fetchApartments({ data_source: building?.id });
     },
-    [setValue, value]
+    [setValue, value],
   );
 
   return (
     <Stack spacing={2}>
-      <SelectObjects
-        options={value?.sourceOptions}
-        isLoading={value?.isSourceLoading}
-        handleSelect={handleTab}
-      />
+      <Box sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <SelectObjects
+          options={value?.sourceOptions}
+          isLoading={value?.isSourceLoading}
+          handleSelect={handleTab}
+        />
+        <Tabs
+          tabs={objectsPageListTabs}
+          type="icon"
+          selectedTab={listType}
+          onTabChange={(t) =>
+            dispatch(setObjectsPage({ listType: t.value, tab }))
+          }
+        />
+      </Box>
       <ObjectFilterCard />
       <ObjectListControl
-        Actions={(params) => <Actions {...params} fetchSalesData={value?.fetchSalesData} />}
+        Actions={(params) => (
+          <Actions {...params} fetchSalesData={value?.fetchSalesData} />
+        )}
       />
     </Stack>
   );

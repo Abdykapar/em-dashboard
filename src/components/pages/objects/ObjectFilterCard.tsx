@@ -2,16 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseCheckboxForm from "@/components/elements/forms/BaseCheckboxForm";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
-import Tabs from "@/components/elements/Tabs";
 import BaseText, { BigText } from "@/components/elements/Texts";
 import FilterSearchIcon from "@/components/icons/FilterSearchIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import useSearchHook from "@/hooks/useSearchHook";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setObjectsPage } from "@/store/slices/pagesSlice";
 import SinglePageContext from "@/utils/context/SinglePageContext";
-import { objectsPageListTabs } from "@/utils/pages";
 import { Box, Stack } from "@mui/material";
 import React, { useCallback, useContext, useMemo } from "react";
 
@@ -30,12 +26,12 @@ function ApartmentStatus() {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const params = {
         ...(value.apartmentParams ?? {}),
-        status: e.target.value
+        status: e.target.value,
       };
       setValue?.({ ...value, apartmentParams: params });
       value?.fetchApartments(params);
     },
-    [value, setValue]
+    [value, setValue],
   );
 
   return (
@@ -55,8 +51,6 @@ function ApartmentStatus() {
 }
 
 export default function ObjectFilterCard() {
-  const dispatch = useAppDispatch();
-  const { listType, tab } = useAppSelector((s) => s.pages.objectsPage);
   const context = useContext(SinglePageContext);
   const { value, setValue } = context ?? {};
   const fetchSearchFunc = (params: any) =>
@@ -74,7 +68,7 @@ export default function ObjectFilterCard() {
       });
       debouncedRef.current({ search: e.target.value, page: 0 });
     },
-    [setValue, value, debouncedRef]
+    [setValue, value, debouncedRef],
   );
 
   const handleFloorRoom = useCallback(
@@ -88,7 +82,7 @@ export default function ObjectFilterCard() {
       });
       debouncedRef.current({ [type]: v, page: 0 });
     },
-    [setValue, value, debouncedRef]
+    [setValue, value, debouncedRef],
   );
 
   const salesStats = useMemo(() => {
@@ -99,67 +93,68 @@ export default function ObjectFilterCard() {
       room2: d.rooms?.find((r: any) => r.room === 2) ?? { sold: 0, total: 0 },
       room3: d.rooms?.find((r: any) => r.room === 3) ?? { sold: 0, total: 0 },
       room4: d.rooms?.find((r: any) => r.room === 4) ?? { sold: 0, total: 0 },
-      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 }
+      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 },
     };
   }, [value?.salesData]);
 
   return (
     <CardLayout>
-      <Stack spacing={2}>
-        <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-          <FilterSearchIcon />
-          <BaseText>Фильтр</BaseText>
-        </Box>
-        <Box sx={{ display: "flex", gap: "2rem", alignItems: "flex-end" }}>
-          <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <ApartmentStatus />
+      <Stack spacing={3}>
+        <Box>
+          <Box
+            sx={{
+              display: "flex",
+              gap: "0.5rem",
+              alignItems: "center",
+            }}
+          >
+            <FilterSearchIcon />
+            <BaseText>Фильтр</BaseText>
           </Box>
-          <BaseInputForm
-            placeholder="Квартира"
-            fullWidth
-            Icon={SearchIcon}
-            value={value?.apartmentParams?.search}
-            name="search"
-            handleChange={handleSearch}
-          />
-          {/* <Box
+          <Box sx={{ display: "flex", gap: "2rem", alignItems: "flex-end" }}>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <ApartmentStatus />
+            </Box>
+            <BaseInputForm
+              placeholder="Квартира"
+              fullWidth
+              Icon={SearchIcon}
+              value={value?.apartmentParams?.search}
+              name="search"
+              handleChange={handleSearch}
+            />
+            {/* <Box
             sx={{
               display: "flex",
               gap: "2rem"
             }}
           > */}
-          <BaseInputForm
-            label="Комнаты:"
-            fullWidth
-            inputProps={{ type: "number" }}
-            name="room"
-            handleChange={(e) => handleFloorRoom(e.target.value, "room")}
-          />
-          <BaseInputForm
-            label="Этажи:"
-            fullWidth
-            name="floor"
-            inputProps={{ type: "number" }}
-            handleChange={(e) => handleFloorRoom(e.target.value, "floor")}
-          />
-          {/* </Box> */}
+            <BaseInputForm
+              label="Комнаты:"
+              fullWidth
+              inputProps={{ type: "number" }}
+              name="room"
+              handleChange={(e) => handleFloorRoom(e.target.value, "room")}
+            />
+            <BaseInputForm
+              label="Этажи:"
+              fullWidth
+              name="floor"
+              inputProps={{ type: "number" }}
+              handleChange={(e) => handleFloorRoom(e.target.value, "floor")}
+            />
+            {/* </Box> */}
+          </Box>
         </Box>
         <Box
           sx={{
             display: "flex",
             gap: "0.5rem",
             alignItems: "center",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
           }}
         >
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
-            <Tabs
-              tabs={objectsPageListTabs}
-              type="icon"
-              selectedTab={listType}
-              onTabChange={(t) => dispatch(setObjectsPage({ listType: t.value, tab }))}
-            />
-
             <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <BaseText>Общие кв:</BaseText>
               <BigText>

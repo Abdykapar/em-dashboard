@@ -294,49 +294,49 @@ export const menuItems = [
     key: PERMISSIONS.MAIN,
     name: "Главная",
     Icon: MainRoleIcon,
-    href: "main"
+    href: "main",
   },
   {
     key: PERMISSIONS.ACCOUNTING,
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
-    href: "accounting"
+    href: "accounting",
   },
   {
     key: PERMISSIONS.ANALYTICS,
     name: "Аналитика",
     Icon: PresentationIcon,
-    href: "analytics"
+    href: "analytics",
   },
   {
     key: PERMISSIONS.STAFF_REQUESTS,
     name: "Заявки",
     Icon: NoteIcon,
-    href: "applications"
+    href: "applications",
   },
   {
     key: PERMISSIONS.EMPLOYEE,
     name: "Сотрудники",
     Icon: Profile2UserIcon,
-    href: "employee"
+    href: "employee",
   },
   {
     key: PERMISSIONS.ISSUES,
     name: "Задачи",
     Icon: TaskSquareIcon,
-    href: "tasks"
+    href: "tasks",
   },
   {
     key: "general",
     name: "Общие",
     Icon: MainIcon,
-    href: "/"
+    href: "/",
   },
   {
     key: PERMISSIONS.JOURNAL,
     name: "Журнал действии",
     Icon: JournalIcon,
-    href: "journal"
+    href: "journal",
   },
   {
     key: "roles",
@@ -348,21 +348,21 @@ export const menuItems = [
         key: "admin/general",
         code: "full_users_access",
         name: "Общие",
-        href: "admin/general"
+        href: "admin/general",
       },
       {
         key: "admin/role",
         code: "full_roles_access",
         href: "admin/role",
-        name: "Роли"
+        name: "Роли",
       },
       {
         href: "admin/employee",
         code: "full_users_access",
         key: "admin/employee",
-        name: "Новый Сотрудник"
-      }
-    ]
+        name: "Новый Сотрудник",
+      },
+    ],
   },
   //   {
   //     key: "dashboard",
@@ -383,68 +383,68 @@ export const menuItems = [
       {
         href: "clients/main",
         code: "clients/main",
-        name: "Клиенты 1С"
-      }
+        name: "Клиенты 1С",
+      },
       // {
       //   href: 'clients/base',
       //   name: 'База клиентов'
       // }
-    ]
+    ],
   },
   {
     href: "users",
     name: "Клиенты",
     Icon: ClientIcon,
-    key: "owner_clients"
+    key: "owner_clients",
   },
   {
     key: PERMISSIONS.DOCUMENTS,
     href: "documents",
     name: "Документы",
-    Icon: FolderOpenIcon
+    Icon: FolderOpenIcon,
   },
   {
     key: PERMISSIONS.OBJECTS,
     href: "objects",
     name: "Объекты",
-    Icon: ObjectsIcon
+    Icon: ObjectsIcon,
   },
   {
     key: PERMISSIONS.BUILDINGS,
     href: "buildings",
     name: "Объекты",
-    Icon: ObjectsIcon
+    Icon: ObjectsIcon,
   },
   {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
-    Icon: ArchiveBookIcon
+    Icon: ArchiveBookIcon,
   },
   {
     href: "chat",
     key: PERMISSIONS.CHAT,
     name: "Чат",
-    Icon: MessagesIcon
+    Icon: MessagesIcon,
   },
   {
     href: "funnel",
     key: PERMISSIONS.SALES_FUNNELS,
     name: "Воронка",
-    Icon: FilterIcon
+    Icon: FilterIcon,
   },
   {
     key: PERMISSIONS.SIGNATURES,
     href: "signature",
     name: "На подпись",
-    Icon: EditIcon
+    Icon: EditIcon,
   },
   {
     href: "rating",
     key: PERMISSIONS.RATING,
     name: "Рейтинг",
-    Icon: MedalIcon
-  }
+    Icon: MedalIcon,
+  },
 ];
 
 export const OWNER_LINKS = [
@@ -463,7 +463,7 @@ export const OWNER_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.GENERAL],
   PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS],
   // PERMISSIONS_LINKS[PERMISSIONS.ROLES],
-  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS]
+  PERMISSIONS_LINKS[PERMISSIONS.SETTINGS],
 ];
 
 export const ADMIN_LINKS = [
@@ -474,7 +474,7 @@ export const ADMIN_LINKS = [
   // PERMISSIONS_LINKS[PERMISSIONS.CHAT],
   // PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
   PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS],
-  PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS]
+  PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = [
@@ -487,7 +487,7 @@ export const PAYMENT_STATUSES = {
   PARTIAL: "partial",
   OVERDUE: "overdue",
   OVERPAYMENT: "overpay",
-  UNPAID: "unpaid",
+  COMPLETED: "completed",
 };
 
 export const PAYMENT_STATUS_LABELS: { [key: string]: string } = {
@@ -495,7 +495,7 @@ export const PAYMENT_STATUS_LABELS: { [key: string]: string } = {
   [PAYMENT_STATUSES.PARTIAL]: "Частично",
   [PAYMENT_STATUSES.OVERDUE]: "Просрочено",
   [PAYMENT_STATUSES.OVERPAYMENT]: "Переплата",
-  [PAYMENT_STATUSES.UNPAID]: "Не оплачено",
+  [PAYMENT_STATUSES.COMPLETED]: "Завершено",
 };
 
 export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
@@ -503,7 +503,7 @@ export const PAYMENT_STATUS_COLORS: { [key: string]: string } = {
   [PAYMENT_STATUSES.PARTIAL]: "secondary",
   [PAYMENT_STATUSES.OVERDUE]: "error",
   [PAYMENT_STATUSES.OVERPAYMENT]: "info",
-  [PAYMENT_STATUSES.UNPAID]: "default",
+  [PAYMENT_STATUSES.COMPLETED]: "default",
 };
 
 export const statusTabs = [
@@ -512,7 +512,7 @@ export const statusTabs = [
   { name: "Оплачено", value: PAYMENT_STATUSES.PAID },
   { name: "Частично", value: PAYMENT_STATUSES.PARTIAL },
   { name: "Переплата", value: PAYMENT_STATUSES.OVERPAYMENT },
-  { name: "Не оплачено", value: PAYMENT_STATUSES.UNPAID },
+  { name: "Завершено", value: PAYMENT_STATUSES.COMPLETED },
 ];
 
 export const APPLICATION_STATUSES = {
