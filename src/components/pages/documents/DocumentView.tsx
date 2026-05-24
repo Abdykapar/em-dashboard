@@ -31,7 +31,7 @@ export default function DocumentView() {
   };
   return (
     <Stack spacing={3}>
-      <DocumentTabs />
+      <DocumentTabs tabs={[]} />
 
       <DocumentsListCard searchable Actions={<Actions />} />
     </Stack>
