@@ -2,14 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import BaseCheckboxForm from "@/components/elements/forms/BaseCheckboxForm";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
-import BaseText, { BigText } from "@/components/elements/Texts";
+import BaseText from "@/components/elements/Texts";
 import FilterSearchIcon from "@/components/icons/FilterSearchIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import CardLayout from "@/components/layouts/CardLayout";
 import useSearchHook from "@/hooks/useSearchHook";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { Box, Stack } from "@mui/material";
-import React, { useCallback, useContext, useMemo } from "react";
+import React, { useCallback, useContext } from "react";
 
 const statuses = [
   { label: "Все", value: "all", name: "all" },
@@ -85,18 +85,6 @@ export default function ObjectFilterCard() {
     [setValue, value, debouncedRef],
   );
 
-  const salesStats = useMemo(() => {
-    const d = value?.salesData ?? {};
-    return {
-      ...d,
-      room1: d.rooms?.find((r: any) => r.room === 1) ?? { sold: 0, total: 0 },
-      room2: d.rooms?.find((r: any) => r.room === 2) ?? { sold: 0, total: 0 },
-      room3: d.rooms?.find((r: any) => r.room === 3) ?? { sold: 0, total: 0 },
-      room4: d.rooms?.find((r: any) => r.room === 4) ?? { sold: 0, total: 0 },
-      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 },
-    };
-  }, [value?.salesData]);
-
   return (
     <CardLayout>
       <Stack spacing={3}>
@@ -105,7 +93,7 @@ export default function ObjectFilterCard() {
             sx={{
               display: "flex",
               gap: "0.5rem",
-              alignItems: "center",
+              alignItems: "center"
             }}
           >
             <FilterSearchIcon />
@@ -146,12 +134,12 @@ export default function ObjectFilterCard() {
             {/* </Box> */}
           </Box>
         </Box>
-        <Box
+        {/* <Box
           sx={{
             display: "flex",
             gap: "0.5rem",
             alignItems: "center",
-            justifyContent: "space-between",
+            justifyContent: "space-between"
           }}
         >
           <Box sx={{ display: "flex", gap: "2rem", alignItems: "center" }}>
@@ -159,6 +147,12 @@ export default function ObjectFilterCard() {
               <BaseText>Общие кв:</BaseText>
               <BigText>
                 {salesStats.sold}/{salesStats.total}
+              </BigText>
+            </Box>
+            <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <BaseText>кв2м:</BaseText>
+              <BigText>
+                {salesStats.sold_area}/{salesStats.total_area}
               </BigText>
             </Box>
             <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
@@ -196,7 +190,7 @@ export default function ObjectFilterCard() {
               <BigText>{salesStats.percent_sold ?? 0}%</BigText>
             </Box>
           </Box>
-        </Box>
+        </Box> */}
       </Stack>
     </CardLayout>
   );

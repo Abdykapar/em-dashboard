@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box, IconButton, Stack } from "@mui/material";
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useContext, useMemo, useState } from "react";
 import ObjectFilterCard from "./ObjectFilterCard";
 import ObjectListControl from "./ObjectListControl";
 import DotsIcon from "@/components/icons/DotsIcon";
@@ -19,6 +19,8 @@ import Tabs from "@/components/elements/Tabs";
 import { objectsPageListTabs } from "@/utils/pages";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setObjectsPage } from "@/store/slices/pagesSlice";
+import CardLayout from "@/components/layouts/CardLayout";
+import BaseText, { BigText } from "@/components/elements/Texts";
 
 function DotsButton(props: React.PropsWithChildren) {
   return (
@@ -99,6 +101,58 @@ const Actions = ({
   );
 };
 
+function StatsItem({ title, content }: { title: string; content: string }) {
+  return (
+    <CardLayout>
+      <BaseText>{title}</BaseText>
+      <BigText>{content}</BigText>
+    </CardLayout>
+  );
+}
+
+function Stats() {
+  const context = useContext(SinglePageContext);
+  const { value } = context ?? {};
+  const salesStats = useMemo(() => {
+    const d = value?.salesData ?? {};
+    return {
+      ...d,
+      room1: d.rooms?.find((r: any) => r.room === 1) ?? { sold: 0, total: 0 },
+      room2: d.rooms?.find((r: any) => r.room === 2) ?? { sold: 0, total: 0 },
+      room3: d.rooms?.find((r: any) => r.room === 3) ?? { sold: 0, total: 0 },
+      room4: d.rooms?.find((r: any) => r.room === 4) ?? { sold: 0, total: 0 },
+      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 }
+    };
+  }, [value?.salesData]);
+  return (
+    <Box sx={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
+      <StatsItem title="Общие квартиры:" content={`${salesStats.sold}/${salesStats.total}`} />
+      <StatsItem title="Общие кв2м:" content={`${salesStats.sold_area}/${salesStats.total_area}`} />
+      <StatsItem title="в %:" content={`${salesStats.percent_sold ?? 0}%`} />
+      <StatsItem
+        title="Пятикомнатные квартира:"
+        content={`${salesStats.room5?.sold}/${salesStats.room5?.total}`}
+      />
+      <StatsItem
+        title="Однокомнатная квартиры:"
+        content={`${salesStats.room1?.sold}/${salesStats.room1?.total}`}
+      />
+      <StatsItem
+        title="Двухкомнатные квартира:"
+        content={`${salesStats.room2?.sold}/${salesStats.room2?.total}`}
+      />
+      <StatsItem
+        title="Трехкомнатные квартира:"
+        content={`${salesStats.room3?.sold}/${salesStats.room3?.total}`}
+      />
+      <StatsItem
+        title="Четырехкомнатные квартира:"
+        content={`${salesStats.room4?.sold}/${salesStats.room4?.total}`}
+      />
+    </Box>
+  );
+}
+
 export default function ObjectsView() {
   return (
     <ObjectsPage>
@@ -127,6 +181,7 @@ function ObjectsViewContent() {
         },
       });
       value?.fetchApartments({ data_source: building?.id });
+      value?.fetchSalesData({ data_source: building?.id });
     },
     [setValue, value],
   );
@@ -143,16 +198,13 @@ function ObjectsViewContent() {
           tabs={objectsPageListTabs}
           type="icon"
           selectedTab={listType}
-          onTabChange={(t) =>
-            dispatch(setObjectsPage({ listType: t.value, tab }))
-          }
+          onTabChange={(t) => dispatch(setObjectsPage({ listType: t.value, tab }))}
         />
       </Box>
+      <Stats />
       <ObjectFilterCard />
       <ObjectListControl
-        Actions={(params) => (
-          <Actions {...params} fetchSalesData={value?.fetchSalesData} />
-        )}
+        Actions={(params) => <Actions {...params} fetchSalesData={value?.fetchSalesData} />}
       />
     </Stack>
   );
