@@ -104,8 +104,10 @@ const Actions = ({
 function StatsItem({ title, content }: { title: string; content: string }) {
   return (
     <CardLayout>
-      <BaseText>{title}</BaseText>
-      <BigText>{content}</BigText>
+      <Stack spacing={1}>
+        <BaseText>{title}</BaseText>
+        <BigText>{content}</BigText>
+      </Stack>
     </CardLayout>
   );
 }
