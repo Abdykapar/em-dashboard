@@ -6,7 +6,7 @@ import { BaseTitle } from "@/components/elements/Texts";
 import TransitionModal from "@/components/elements/TransitionModal";
 import CloseSquare from "@/components/icons/CloseSquare";
 import CardLayout from "@/components/layouts/CardLayout";
-import { createLabel, updateLabel } from "@/services/common.service";
+import { createPaperCategory, updatePaperCategory } from "@/services/papers.service";
 import { Box, IconButton, Stack } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import React, { useMemo, useState } from "react";
@@ -43,13 +43,13 @@ export default function DocumentCreateLabel({
       };
       setLoading(true);
       if (data?.id) {
-        await updateLabel(data?.id, content);
+        await updatePaperCategory(data?.id, content);
         enqueueSnackbar("Доска успешно обновлена", {
           variant: "success",
           anchorOrigin: { vertical: "top", horizontal: "right" }
         });
       } else {
-        await createLabel(content);
+        await createPaperCategory(content);
         enqueueSnackbar("Доска успешно создана", {
           variant: "success",
           anchorOrigin: { vertical: "top", horizontal: "right" }

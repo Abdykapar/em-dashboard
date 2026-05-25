@@ -1,15 +1,15 @@
 import { createDocument, deleteDocument } from "@/services/document.service";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useState } from "react";
+const maxSizeBytes = 5 * 1024 * 1024;
 
-export default function useHandleFiles() {
+export default function useHandleFiles(fileSize = maxSizeBytes) {
   const [deleting, setDeleting] = useState(false);
   const uploadFile = useCallback(async (file: File) => {
-    const maxSizeBytes = 5 * 1024 * 1024;
-    if (file.size > maxSizeBytes) {
+    if (file.size > fileSize) {
       enqueueSnackbar("File size exceeds 5MB", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
       throw new Error("File size exceeds 5MB");
     }

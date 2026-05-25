@@ -10,8 +10,8 @@ import React, { useCallback, useMemo } from "react";
 import ConfirmModal from "@/components/elements/ConfirmModal";
 import { useAppSelector } from "@/store/hooks";
 import DocumentCreateLabel from "./DocumentCreateLabel";
-import { deleteLabel } from "@/services/common.service";
-import { useLabelsList } from "@/hooks/service/useLabelsList";
+import { usePaperCategoriesList } from "@/hooks/service/usePaperCategoriesList";
+import { deletePaperCategory } from "@/services/papers.service";
 
 const columns: DefaultTableColumnType[] = [
   { key: "name", title: "Название" },
@@ -32,7 +32,7 @@ const TableActions = ({ user, fetch }: any) => {
 
   function onDelete() {
     if (user?.id) {
-      deleteLabel(user?.id).then(() => {
+      deletePaperCategory(user?.id).then(() => {
         fetch();
         setConfirmOpen(false);
       });
@@ -48,7 +48,7 @@ const TableActions = ({ user, fetch }: any) => {
         <TrashIcon />
       </IconButton>
 
-      <LabelsModal data={user} fetchBoard={fetch} />
+      <LabelsModal data={user} fetchLabels={fetch} />
 
       {confirmOpen && (
         <ConfirmModal
@@ -72,7 +72,7 @@ export default function DocumentLabels({
   setOpenModal: (open: boolean) => void;
   fetchLabels: () => void;
 }) {
-  const { data, fetch, count } = useLabelsList();
+  const { data, fetch, count } = usePaperCategoriesList();
   const ferchData = useCallback(() => {
     fetch();
     fetchLabels();

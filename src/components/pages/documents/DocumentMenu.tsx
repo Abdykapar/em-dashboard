@@ -15,11 +15,11 @@ import { Edit2 } from "lucide-react";
 import DocumentCreateLabel from "../objects/DocumentCreateLabel";
 import DocumentLabels from "../objects/DocumentLabels";
 import useModalHook from "@/hooks/useModalHook";
-import { useLabelsList } from "@/hooks/service/useLabelsList";
+import { usePaperCategoriesList } from "@/hooks/service/usePaperCategoriesList";
 
-export default function DocumentMenu() {
+export default function DocumentMenu({ setSelectedTab }: { setSelectedTab: (tab: any) => void }) {
   const [openModal, setOpenModal] = React.useState(false);
-  const { data, fetch: fetchLabels } = useLabelsList();
+  const { data, fetch: fetchLabels } = usePaperCategoriesList();
 
   const { setOpen, Modal: LabelCreateModal } = useModalHook(DocumentCreateLabel);
   const { setOpen: openLabels, Modal: LabelsModal } = useModalHook(DocumentLabels);
@@ -38,13 +38,15 @@ export default function DocumentMenu() {
   return (
     <>
       <Box sx={{ display: "flex", gap: "1rem" }}>
-        <IconButton onClick={() => openLabels(true)}>
-          <Edit2 style={{ width: "20px", height: "20px" }} color="var(--mui-palette-grey-300)" />
-        </IconButton>
+        {tabs?.length ? (
+          <IconButton onClick={() => openLabels(true)}>
+            <Edit2 style={{ width: "20px", height: "20px" }} color="var(--mui-palette-grey-300)" />
+          </IconButton>
+        ) : null}
         <IconButton onClick={handleAddDocument}>
           <AddSquareIcon />
         </IconButton>
-        <DocumentTabs tabs={tabs} />
+        <DocumentTabs setTab={setSelectedTab} tabs={tabs} />
       </Box>
       <TransitionModal open={openModal} onClose={() => setOpenModal(false)}>
         <CardLayout>
