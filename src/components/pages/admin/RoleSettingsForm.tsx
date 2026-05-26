@@ -142,14 +142,16 @@ export default function RoleSettingsForm({
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <ContainerTitle title='Настройка' Icon={<SettingsIcon color='var(--mui-palette-primary-main)' />} />
+        <ContainerTitle title="Настройка" Icon={<SettingsIcon color="var(--mui-palette-primary-main)" />} />
 
-        <InputForm name='role_name' label='Наименование' fullWidth />
+        <InputForm name="role_name" label="Наименование" fullWidth />
 
         <Stack spacing={1}>
-          {permissions?.map((r) => (
-            <RoleItem handleRoleChange={handleRoleChange} key={r.id} name={r.code_name} id={r.id} />
-          ))}
+          {permissions
+            ?.filter((r) => !!permissionLabels[r.code_name])
+            .map((r) => (
+              <RoleItem handleRoleChange={handleRoleChange} key={r.id} name={r.code_name} id={r.id} />
+            ))}
         </Stack>
       </Stack>
     </CardLayout>

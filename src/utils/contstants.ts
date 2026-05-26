@@ -171,13 +171,13 @@ export const PERMISSIONS = {
   OWNER_CLIENTS: "owner_clients",
   BUILDINGS: "buildings",
   GENERAL: "general",
-  EMPLOYEE: "employee",
+  EMPLOYEE: "users",
   SETTINGS: "settings",
-  JOURNAL: "logs",
+  JOURNAL: "logs"
   // ADMIN_CLIENTS: "admin_clients"
 };
 
-export const permissionLabels = {
+export const permissionLabels: Record<string, string> = {
   main: "Главная",
   accounting: "Бухгалтерия",
   analytics: "Аналитика",
@@ -195,7 +195,7 @@ export const permissionLabels = {
   clients: "Клиенты",
   buildings: "Объекты",
   admin_clients: "Админ Клиенты",
-  logs: "Журнал действий",
+  logs: "Журнал действий"
 };
 
 export const extraFunctionPermissions = {
