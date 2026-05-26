@@ -50,8 +50,13 @@ export default function UploadFileForm({ tab, fetch }: { tab: Tab | null; fetch:
         fetch(null);
         setAcceptedFiles([]);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.log(err);
+      const message = err?.status === 413 ? "File is too large" : err.message;
+      enqueueSnackbar(message, {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" }
+      });
     } finally {
       setLoading(false);
     }
