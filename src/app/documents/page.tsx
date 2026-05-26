@@ -22,7 +22,7 @@ export default function page() {
   );
 }
 
-export function DocumentPage() {
+function DocumentPage() {
   const [tab, setTab] = useState(null);
   const { data, fetch } = usePapersList(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
