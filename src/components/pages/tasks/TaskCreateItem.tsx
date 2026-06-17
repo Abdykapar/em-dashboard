@@ -21,7 +21,7 @@ import * as yup from "yup";
 const schema = yup.object().shape({
   description: yup.string().required("Обязательное поле"),
   date: yup.string().required("Обязательное поле"),
-  assignees: yup.string().required("Обязательное поле"),
+  assignees: yup.string(),
 });
 
 export default function TaskCreateItem({

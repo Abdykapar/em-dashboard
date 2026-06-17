@@ -173,7 +173,7 @@ export const PERMISSIONS = {
   GENERAL: "general",
   EMPLOYEE: "users",
   SETTINGS: "settings",
-  JOURNAL: "logs"
+  JOURNAL: "logs",
   // ADMIN_CLIENTS: "admin_clients"
 };
 
@@ -195,7 +195,7 @@ export const permissionLabels: Record<string, string> = {
   clients: "Клиенты",
   buildings: "Объекты",
   admin_clients: "Админ Клиенты",
-  logs: "Журнал действий"
+  logs: "Журнал действий",
 };
 
 export const extraFunctionPermissions = {
@@ -232,8 +232,8 @@ export const extraFunctionPermissions = {
 export const extraFunctionsList = [
   PERMISSIONS.BUILDINGS,
   PERMISSIONS.STAFF_REQUESTS,
-  PERMISSIONS.USERS,
-  PERMISSIONS.DOCUMENTS,
+  // PERMISSIONS.USERS,
+  // PERMISSIONS.DOCUMENTS,
   // PERMISSIONS.CLIENTS,
   PERMISSIONS.CHAT,
   PERMISSIONS.SALES_FUNNELS,
@@ -245,10 +245,10 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_staff_requests_access: "Бухгалтер",
   manage_staff_requests: "Снабженец",
   // awaiting_approval_staff_requests: "Прораб",
-  manager: "Менеджер",
-  manage_own_clients_only: "Только свои клиенты",
-  download_documents: "Возможность скачать документы",
-  view_documents: "Только просмотр",
+  // manager: "Менеджер",
+  // manage_own_clients_only: "Только свои клиенты",
+  // download_documents: "Возможность скачать док`ументы",
+  // view_documents: "Только просмотр",`
   // download_excel_clients: "Возможность скачать по Excel",
   // view_clients: "Только просмотр",
   full_chat_access: "Чат",
@@ -257,7 +257,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_sales_funnels_access: "Менеджер продаж",
   manage_sales_funnels: "Продавец",
   manage_signatures: "Бухгалтер",
-  full_users_access: "Админ",
+  // full_users_access: "Админ",
   manage_buildings: "Менеджер продаж",
   // full_clients_access: "Клиенты",
   // manage_clients: "Админ клиенты"
@@ -542,6 +542,7 @@ export const EXTRA_PERMISSIONS_NEEDED = {
   ],
   [PERMISSIONS.SIGNATURES]: ["full_documents_access"],
   [PERMISSIONS.ISSUES]: ["full_planner_access", "view_users"],
+  [PERMISSIONS.DOCUMENTS]: ["manage_papers"],
 };
 
 export const PERMISSION_ACCESSES = {

@@ -1,10 +1,9 @@
 import * as React from "react";
-import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import BaseText, { BaseTitle } from "./Texts";
 import { Box } from "@mui/material";
-import PrimaryButton from "./buttons/Buttons";
+import { RedButton, SecondaryButton } from "./buttons/Buttons";
 
 export default function ConfirmModal({
   description,
@@ -12,7 +11,7 @@ export default function ConfirmModal({
   open,
   handleClose,
   handleConfirm,
-  isDeleting
+  isDeleting,
 }: {
   description: string;
   question: string;
@@ -26,8 +25,8 @@ export default function ConfirmModal({
       <Dialog
         open={open}
         onClose={handleClose}
-        aria-labelledby='alert-dialog-title'
-        aria-describedby='alert-dialog-description'
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
       >
         <Box sx={{ p: "1rem" }}>
           <Box
@@ -35,21 +34,21 @@ export default function ConfirmModal({
               display: "flex",
               flexDirection: "column",
               gap: "1rem",
-              mb: "1rem"
+              mb: "1rem",
             }}
           >
             <BaseTitle>{question}</BaseTitle>
             <BaseText>{description}</BaseText>
           </Box>
           <DialogActions>
-            <Button onClick={handleClose}>Отменить</Button>
-            <PrimaryButton
-              label='Удалить'
+            <SecondaryButton label="Отменить" onClick={handleClose} />
+            <RedButton
+              label="Удалить"
               loading={isDeleting}
-              color='error'
+              color="error"
               onClick={handleConfirm}
               autoFocus
-            ></PrimaryButton>
+            ></RedButton>
           </DialogActions>
         </Box>
       </Dialog>

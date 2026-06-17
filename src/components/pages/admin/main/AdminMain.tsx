@@ -18,7 +18,7 @@ import Edit2Icon from "@/components/icons/Edit2Icon";
 
 const columns = [
   { key: "name", title: "ФИО", width: "200px" },
-  { key: "email", title: "Почта", width: "260px" },
+  { key: "email", title: "Почта (Логин):", width: "260px" },
   { key: "phone", title: "Номер" },
   { key: "status", title: "Статус" },
   { key: "settings", title: "", width: "10px" },
@@ -47,7 +47,7 @@ function Content({
         fetch();
       });
     },
-    [updateStatus, user.id, fetch]
+    [updateStatus, user.id, fetch],
   );
 
   return (
@@ -119,13 +119,13 @@ function Buttons({
 const statusNames: { [key: string]: string } = {
   active: "Активные",
   suspended: "Приостановленные",
-  archived: "Удаленные"
+  archived: "Удаленные",
 };
 
 const statusColors: { [key: string]: "success" | "error" | "default" } = {
   active: "success",
   suspended: "default",
-  archived: "error"
+  archived: "error",
 };
 
 export default function AdminMain({
@@ -142,7 +142,7 @@ export default function AdminMain({
       data.map((user: UserInterface) => ({
         id: user.id,
         name: `${user.first_name} ${user.last_name}`,
-        email: user.email,
+        email: user.username || user.email,
         phone: user.phone,
         status: (
           <Chip
@@ -151,9 +151,9 @@ export default function AdminMain({
             size="small"
           />
         ),
-        settings: <Buttons user={user} fetch={fetch} />
+        settings: <Buttons user={user} fetch={fetch} />,
       })),
-    [data, fetch]
+    [data, fetch],
   );
 
   return (
