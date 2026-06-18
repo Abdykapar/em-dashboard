@@ -70,7 +70,7 @@ export default function TaskCreateItem({
     try {
       const content = {
         ...body,
-        assignees: [body.assignees],
+        assignees: body.assignees ? [body.assignees] : [],
         board: tab.value,
         title: "no title",
       };
