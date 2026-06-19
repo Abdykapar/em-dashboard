@@ -557,13 +557,13 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "manage_documents",
     "manage_apartments",
     "mark_apartments_as_sold",
-    "view_apartments",
+    "view_apartments"
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
   [PERMISSIONS.CLIENTS]: ["view_clients", "edit_users"],
   [PERMISSIONS.SIGNATURES]: ["manage_documents"],
   [PERMISSIONS.ISSUES]: ["full_planner_access", "view_users"],
-  [PERMISSIONS.DOCUMENTS]: ["manage_papers"],
+  [PERMISSIONS.DOCUMENTS]: ["full_papers_access"]
 };
 
 export const FUNNEL_STATUSES = {
