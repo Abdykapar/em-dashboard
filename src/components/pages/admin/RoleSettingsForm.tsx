@@ -8,7 +8,11 @@ import SettingsIcon from "@/components/icons/SettingsIcon";
 import TwotoneLayer from "@/components/icons/TwotoneLayer";
 import CardLayout from "@/components/layouts/CardLayout";
 import { ModuleInterface, UserModule } from "@/services/role.service";
-import { extraFunctionsList, permissionLabels } from "@/utils/contstants";
+import {
+  extraFunctionsList,
+  PERMISSION_MAINS,
+  permissionLabels,
+} from "@/utils/contstants";
 import { Box, Stack } from "@mui/material";
 import { useFormikContext } from "formik";
 import React, { useCallback, useEffect, useMemo } from "react";
@@ -17,12 +21,15 @@ function RoleItem({
   id,
   Icon,
   name,
-  handleRoleChange
+  handleRoleChange,
 }: {
   id: string;
   Icon?: React.ElementType;
   name: keyof typeof permissionLabels;
-  handleRoleChange?: (e: React.ChangeEvent<HTMLInputElement>, code: string) => void;
+  handleRoleChange?: (
+    e: React.ChangeEvent<HTMLInputElement>,
+    code: string,
+  ) => void;
 }) {
   const context = useFormikContext<{
     current: string;
@@ -43,11 +50,13 @@ function RoleItem({
         display: "flex",
         alignItems: "center",
         gap: "0.7rem",
-        marginLeft: "0.5rem"
+        marginLeft: "0.5rem",
       }}
     >
       {Icon && <Icon />}
-      <BaseText sxStyle={selected ? { color: "info.main" } : {}}>{permissionLabels[name] || name}</BaseText>
+      <BaseText sxStyle={selected ? { color: "info.main" } : {}}>
+        {permissionLabels[name] || name}
+      </BaseText>
     </Box>
   );
   return (
@@ -58,7 +67,9 @@ function RoleItem({
         alignItems: "center",
         justifyContent: "space-between",
         padding: "0 0.5rem",
-        ...(selected ? { backgroundColor: "grey.200", borderRadius: "8px" } : null)
+        ...(selected
+          ? { backgroundColor: "grey.200", borderRadius: "8px" }
+          : null),
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -71,7 +82,9 @@ function RoleItem({
         />
       </Box>
 
-      {extraFunctionsList.includes(name) && <TwotoneLayer onClick={() => handleExtraFunction(id)} />}
+      {extraFunctionsList.includes(name) && (
+        <TwotoneLayer onClick={() => handleExtraFunction(id)} />
+      )}
     </Box>
   );
 }
@@ -80,7 +93,7 @@ export default function RoleSettingsForm({
   permissions,
   roles,
   roleModules,
-  fetchRoleModules
+  fetchRoleModules,
 }: {
   permissions?: any[];
   roles: any[];
@@ -105,19 +118,29 @@ export default function RoleSettingsForm({
       const name = roles.find((r) => r.id === values.role_id)?.name || "";
       setFieldValue("role_name", name);
 
-      const selectedModules = modules.filter((m) => !m.has_none_access);
+      const selectedModules = modules.filter((m) => {
+        const perms = [m.permissions?.full, ...(m.permissions?.some || [])];
+        const curr = PERMISSION_MAINS[m.code_name] ?? [];
+        return perms.some((p) => curr.includes(p.codename) && p.value);
+      });
       const extraFunctions: any = {};
       selectedModules.forEach((s) => {
+        const curr = PERMISSION_MAINS[s.code_name] ?? [];
         const selected = s?.permissions?.full?.value
           ? s?.permissions?.full?.id
-          : s?.permissions?.some?.find((p) => p.value)?.id;
+          : s?.permissions?.some?.find(
+              (p) => p.value && curr.includes(p.codename),
+            )?.id;
         extraFunctions[s.code_name] = selected;
       });
       setFieldValue("extra_functions", extraFunctions);
       setFieldValue("current", null);
       setFieldValue(
         "permissions",
-        selectedModules.reduce((acc: any, s) => (acc = { ...acc, [s.id]: true }), {})
+        selectedModules.reduce(
+          (acc: any, s) => (acc = { ...acc, [s.id]: true }),
+          {},
+        ),
       );
     }
   }, [fetchRoleModules, roleModules, roles, setFieldValue, values.role_id]);
@@ -126,7 +149,10 @@ export default function RoleSettingsForm({
     init();
   }, [values.role_id, roles, setFieldValue, permissions, init]);
 
-  const handleRoleChange = (e: React.ChangeEvent<HTMLInputElement>, code: string) => {
+  const handleRoleChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    code: string,
+  ) => {
     const { name, checked, value } = e.target;
     if (setFieldValue) {
       setFieldValue(name, checked);
@@ -134,7 +160,7 @@ export default function RoleSettingsForm({
       if (!checked) {
         setFieldValue("extra_functions", {
           ...values.extra_functions,
-          [code]: null
+          [code]: null,
         });
       }
     }
@@ -142,7 +168,10 @@ export default function RoleSettingsForm({
   return (
     <CardLayout>
       <Stack spacing={2}>
-        <ContainerTitle title="Настройка" Icon={<SettingsIcon color="var(--mui-palette-primary-main)" />} />
+        <ContainerTitle
+          title="Настройка"
+          Icon={<SettingsIcon color="var(--mui-palette-primary-main)" />}
+        />
 
         <InputForm name="role_name" label="Наименование" fullWidth />
 
@@ -150,7 +179,12 @@ export default function RoleSettingsForm({
           {permissions
             ?.filter((r) => !!permissionLabels[r.code_name])
             .map((r) => (
-              <RoleItem handleRoleChange={handleRoleChange} key={r.id} name={r.code_name} id={r.id} />
+              <RoleItem
+                handleRoleChange={handleRoleChange}
+                key={r.id}
+                name={r.code_name}
+                id={r.id}
+              />
             ))}
         </Stack>
       </Stack>

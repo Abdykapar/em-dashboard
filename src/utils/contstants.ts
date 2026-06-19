@@ -177,6 +177,30 @@ export const PERMISSIONS = {
   // ADMIN_CLIENTS: "admin_clients"
 };
 
+export const PERMISSION_MAINS = {
+  [PERMISSIONS.MAIN]: ["full_main_access"],
+  [PERMISSIONS.ACCOUNTING]: ["full_accounting_access"],
+  [PERMISSIONS.ANALYTICS]: ["full_analytics_access"],
+  [PERMISSIONS.STAFF_REQUESTS]: [
+    "full_staff_requests_access",
+    "manage_staff_requests",
+  ],
+  [PERMISSIONS.USERS]: ["full_users_access"],
+  [PERMISSIONS.ISSUES]: ["full_issues_access"],
+  [PERMISSIONS.DOCUMENTS]: ["full_documents_access"],
+  // [PERMISSIONS.OBJECTS]: ["objects"],
+  [PERMISSIONS.NOTEPADS]: ["full_notepads_access"],
+  [PERMISSIONS.CHAT]: ["full_chat_access", "manage_chat"],
+  [PERMISSIONS.SALES_FUNNELS]: [
+    "full_sales_funnels_access",
+    "manage_sales_funnels",
+  ],
+  [PERMISSIONS.SIGNATURES]: ["full_signatures_access"],
+  [PERMISSIONS.ROLES]: ["full_roles_access"],
+  [PERMISSIONS.CLIENTS]: ["full_clients_access"],
+  [PERMISSIONS.BUILDINGS]: ["full_buildings_access", "manage_buildings"],
+};
+
 export const permissionLabels: Record<string, string> = {
   main: "Главная",
   accounting: "Бухгалтерия",
@@ -233,7 +257,7 @@ export const extraFunctionsList = [
   PERMISSIONS.BUILDINGS,
   PERMISSIONS.STAFF_REQUESTS,
   // PERMISSIONS.USERS,
-  // PERMISSIONS.DOCUMENTS,
+  PERMISSIONS.DOCUMENTS,
   // PERMISSIONS.CLIENTS,
   PERMISSIONS.CHAT,
   PERMISSIONS.SALES_FUNNELS,
@@ -241,6 +265,7 @@ export const extraFunctionsList = [
 
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_buildings_access: "Админ",
+  manage_documents: "Админ",
   // share_buildings: "Только делиться",
   full_staff_requests_access: "Бухгалтер",
   manage_staff_requests: "Снабженец",
@@ -248,7 +273,7 @@ export const PERMISSIONS_LABEL: { [key: string]: string } = {
   // manager: "Менеджер",
   // manage_own_clients_only: "Только свои клиенты",
   // download_documents: "Возможность скачать док`ументы",
-  // view_documents: "Только просмотр",`
+  view_documents: "Только просмотр",
   // download_excel_clients: "Возможность скачать по Excel",
   // view_clients: "Только просмотр",
   full_chat_access: "Чат",
@@ -269,9 +294,10 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.STAFF_REQUESTS]: "/applications",
   [PERMISSIONS.EMPLOYEE]: "/employee",
   [PERMISSIONS.DOCUMENTS]: "/documents",
-  [PERMISSIONS.CLIENTS]: "/clients",
+  [PERMISSIONS.CLIENTS]: "/users",
   // [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
-  [PERMISSIONS.OWNER_CLIENTS]: "/users",
+  // [PERMISSIONS.OWNER_CLIENTS]: "/users",
+  [PERMISSIONS.USERS]: "/employee",
   [PERMISSIONS.CHAT]: "/chat",
   [PERMISSIONS.SALES_FUNNELS]: "/funnel",
   [PERMISSIONS.SIGNATURES]: "/signature",
@@ -524,48 +550,20 @@ export const APPLICATION_STATUSES = {
 };
 
 export const EXTRA_PERMISSIONS_NEEDED = {
-  [PERMISSIONS.MAIN]: ["full_clients_access"],
-  [PERMISSIONS.ACCOUNTING]: ["full_clients_access"],
-  [PERMISSIONS.ANALYTICS]: ["full_clients_access"],
+  [PERMISSIONS.MAIN]: ["manage_clients"],
+  [PERMISSIONS.ACCOUNTING]: ["manage_clients"],
+  [PERMISSIONS.ANALYTICS]: ["manage_clients"],
   [PERMISSIONS.BUILDINGS]: [
-    "full_documents_access",
+    "manage_documents",
     "manage_apartments",
     "mark_apartments_as_sold",
     "view_apartments",
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
   [PERMISSIONS.CLIENTS]: ["view_clients", "edit_users"],
-  [PERMISSIONS.SALES_FUNNELS]: [
-    "full_sales_funnels_access",
-    "manage_sales_funnels",
-    "full_users_access",
-  ],
-  [PERMISSIONS.SIGNATURES]: ["full_documents_access"],
+  [PERMISSIONS.SIGNATURES]: ["manage_documents"],
   [PERMISSIONS.ISSUES]: ["full_planner_access", "view_users"],
   [PERMISSIONS.DOCUMENTS]: ["manage_papers"],
-};
-
-export const PERMISSION_ACCESSES = {
-  [PERMISSIONS.STAFF_REQUESTS]: "full_staff_requests_access",
-  [PERMISSIONS.EMPLOYEE]: "/employee",
-  [PERMISSIONS.DOCUMENTS]: "/documents",
-  [PERMISSIONS.CLIENTS]: "/clients",
-  // [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
-  [PERMISSIONS.OWNER_CLIENTS]: "/users",
-  [PERMISSIONS.CHAT]: "/chat",
-  [PERMISSIONS.SALES_FUNNELS]: "/funnel",
-  [PERMISSIONS.SIGNATURES]: "/signature",
-  [PERMISSIONS.RATING]: "/rating",
-  [PERMISSIONS.ROLES]: "/admin",
-  [PERMISSIONS.OBJECTS]: "/objects",
-  [PERMISSIONS.NOTEPADS]: "/notebook",
-  [PERMISSIONS.ANALYTICS]: "/analytics",
-  [PERMISSIONS.ACCOUNTING]: "/accounting",
-  [PERMISSIONS.MAIN]: "/main",
-  [PERMISSIONS.GENERAL]: "/general",
-  [PERMISSIONS.SETTINGS]: "/settings",
-  [PERMISSIONS.JOURNAL]: "/journal",
-  [PERMISSIONS.ISSUES]: "/tasks",
 };
 
 export const FUNNEL_STATUSES = {
