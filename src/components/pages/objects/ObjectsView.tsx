@@ -38,7 +38,6 @@ function Content({
   fetchSalesData?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   // const handleSold = useCallback(
   //   (e: any) => {
@@ -61,7 +60,7 @@ function Content({
     e.stopPropagation();
 
     if (data.status === "reserved") {
-      setLoading(true);
+      // setLoading(true);
       cancelReservation(data.id)
         .then(() => {
           enqueueSnackbar("Квартира успешно обновлена", {
@@ -70,8 +69,8 @@ function Content({
           });
           fetchSalesData?.();
         })
-        .catch((err) => console.log(err))
-        .finally(() => setLoading(false));
+        .catch((err) => console.log(err));
+      // .finally(() => setLoading(false));
     } else setOpen(true);
   }, []);
   return (
