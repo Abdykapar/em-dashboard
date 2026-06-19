@@ -10,7 +10,7 @@ import SimplePopover from "@/components/elements/SimplePopover";
 import { TextButton } from "@/components/elements/buttons/Buttons";
 import ObjectBookModal from "./ObjectBookModal";
 import ObjectsPage from "./ObjectsPage";
-import { soldApartment } from "@/services/apartment.service";
+import { cancelReservation } from "@/services/apartment.service";
 import { enqueueSnackbar } from "notistack";
 import SinglePageContext from "@/utils/context/SinglePageContext";
 import { BuildingInterface } from "@/services/building.service";
@@ -40,11 +40,29 @@ function Content({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSold = useCallback(
-    (e: any) => {
-      e.stopPropagation();
+  // const handleSold = useCallback(
+  //   (e: any) => {
+  //     e.stopPropagation();
+  //     setLoading(true);
+  //     soldApartment(data.id)
+  //       .then(() => {
+  //         enqueueSnackbar("Квартира успешно обновлена", {
+  //           variant: "success",
+  //           anchorOrigin: { vertical: "top", horizontal: "right" },
+  //         });
+  //         fetchSalesData?.();
+  //       })
+  //       .catch((err) => console.log(err))
+  //       .finally(() => setLoading(false));
+  //   },
+  //   [data.id, fetchSalesData],
+  // );
+  const handleBook = useCallback((e: any) => {
+    e.stopPropagation();
+
+    if (data.status === "reserved") {
       setLoading(true);
-      soldApartment(data.id)
+      cancelReservation(data.id)
         .then(() => {
           enqueueSnackbar("Квартира успешно обновлена", {
             variant: "success",
@@ -54,9 +72,8 @@ function Content({
         })
         .catch((err) => console.log(err))
         .finally(() => setLoading(false));
-    },
-    [data.id, fetchSalesData],
-  );
+    } else setOpen(true);
+  }, []);
   return (
     <>
       <Stack
@@ -67,13 +84,14 @@ function Content({
         }}
       >
         <TextButton
-          label="Забронировать"
-          onClick={(e: any) => {
-            e.stopPropagation();
-            setOpen(true);
-          }}
+          label={
+            data.status === "reserved"
+              ? "Отменить бронирование"
+              : "Забронировать"
+          }
+          onClick={handleBook}
         />
-        <TextButton loading={loading} label="Продано" onClick={handleSold} />
+        {/* <TextButton loading={loading} label="Продано" onClick={handleSold} /> */}
       </Stack>
 
       <ObjectBookModal openModal={open} setOpenModal={setOpen} data={data} />
@@ -123,13 +141,25 @@ function Stats() {
       room2: d.rooms?.find((r: any) => r.room === 2) ?? { sold: 0, total: 0 },
       room3: d.rooms?.find((r: any) => r.room === 3) ?? { sold: 0, total: 0 },
       room4: d.rooms?.find((r: any) => r.room === 4) ?? { sold: 0, total: 0 },
-      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 }
+      room5: d.rooms?.find((r: any) => r.room === 5) ?? { sold: 0, total: 0 },
     };
   }, [value?.salesData]);
   return (
-    <Box sx={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
-      <StatsItem title="Общие квартиры:" content={`${salesStats.sold}/${salesStats.total}`} />
-      <StatsItem title="Общие кв2м:" content={`${salesStats.sold_area}/${salesStats.total_area}`} />
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: "1rem",
+      }}
+    >
+      <StatsItem
+        title="Общие квартиры:"
+        content={`${salesStats.sold}/${salesStats.total}`}
+      />
+      <StatsItem
+        title="Общие кв2м:"
+        content={`${salesStats.sold_area}/${salesStats.total_area}`}
+      />
       <StatsItem title="в %:" content={`${salesStats.percent_sold ?? 0}%`} />
       <StatsItem
         title="Пятикомнатные квартира:"
@@ -200,13 +230,17 @@ function ObjectsViewContent() {
           tabs={objectsPageListTabs}
           type="icon"
           selectedTab={listType}
-          onTabChange={(t) => dispatch(setObjectsPage({ listType: t.value, tab }))}
+          onTabChange={(t) =>
+            dispatch(setObjectsPage({ listType: t.value, tab }))
+          }
         />
       </Box>
       <Stats />
       <ObjectFilterCard />
       <ObjectListControl
-        Actions={(params) => <Actions {...params} fetchSalesData={value?.fetchSalesData} />}
+        Actions={(params) => (
+          <Actions {...params} fetchSalesData={value?.fetchSalesData} />
+        )}
       />
     </Stack>
   );

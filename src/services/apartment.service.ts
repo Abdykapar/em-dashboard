@@ -75,6 +75,15 @@ export async function reserveApartment(
   });
 }
 
+export async function cancelReservation(
+  id: string,
+): Promise<RequestResponse<ApartmentInterface>> {
+  return apiFetch(`buildings/apartments/${id}/cancel-reservation/`, {
+    method: "PATCH",
+    auth: { token: undefined },
+  });
+}
+
 export async function soldApartment(
   id: string,
 ): Promise<RequestResponse<ApartmentInterface>> {
@@ -109,7 +118,9 @@ export async function apartmentOptionsList(
 }
 
 export async function apartmentSalesStats(params?: object): Promise<any> {
-  return apiFetch(`buildings/apartments/sales-stats/${params ? ObjectToQueryString(params) : ""}`);
+  return apiFetch(
+    `buildings/apartments/sales-stats/${params ? ObjectToQueryString(params) : ""}`,
+  );
 }
 
 export async function createApartmentOptions(

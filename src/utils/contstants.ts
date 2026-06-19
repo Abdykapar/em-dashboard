@@ -187,7 +187,7 @@ export const PERMISSION_MAINS = {
   ],
   [PERMISSIONS.USERS]: ["full_users_access"],
   [PERMISSIONS.ISSUES]: ["full_issues_access"],
-  [PERMISSIONS.DOCUMENTS]: ["full_documents_access"],
+  [PERMISSIONS.DOCUMENTS]: ["full_documents_access", "view_documents"],
   // [PERMISSIONS.OBJECTS]: ["objects"],
   [PERMISSIONS.NOTEPADS]: ["full_notepads_access"],
   [PERMISSIONS.CHAT]: ["full_chat_access", "manage_chat"],
@@ -265,7 +265,7 @@ export const extraFunctionsList = [
 
 export const PERMISSIONS_LABEL: { [key: string]: string } = {
   full_buildings_access: "Админ",
-  manage_documents: "Админ",
+  full_documents_access: "Админ",
   // share_buildings: "Только делиться",
   full_staff_requests_access: "Бухгалтер",
   manage_staff_requests: "Снабженец",
