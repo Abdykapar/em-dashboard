@@ -15,6 +15,7 @@ import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import { getRoleModules } from "@/services/role.service";
 import {
   ADMIN_LINKS,
+  PERMISSION_MAINS,
   PERMISSIONS,
   PERMISSIONS_LINKS,
 } from "@/utils/contstants";
@@ -31,7 +32,7 @@ import useThemeMode from "@/hooks/useThemeMode";
 
 const schema = yup.object({
   email: yup.string().required("Email/Username is required"),
-  password: yup.string().required("Password is required")
+  password: yup.string().required("Password is required"),
 });
 
 export default function LoginForm() {
@@ -40,7 +41,10 @@ export default function LoginForm() {
   const [passwordVisible, setPasswordVisible] = React.useState(false);
   const { isDarkMode } = useThemeMode();
 
-  const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>("auth", { token: "", refresh: "" });
+  const [, setAuth] = useLocalStorage<{ token: string; refresh: string }>(
+    "auth",
+    { token: "", refresh: "" },
+  );
   const [, setUser] = useLocalStorage<{
     email: string;
     first_name: string;
@@ -65,17 +69,31 @@ export default function LoginForm() {
           dispatch(setUserRole(role));
 
           const selectedModules = role.modules.filter((module) => {
-            const allPermissions = [module.permissions.full, ...module.permissions.some];
-            return allPermissions.some((permission) => permission.value);
+            const allPermissions = [
+              module.permissions.full,
+              ...module.permissions.some,
+            ];
+            const mainPermissions = PERMISSION_MAINS[module.code_name] || [];
+            return allPermissions.some(
+              (permission) =>
+                permission.value &&
+                mainPermissions.includes(permission.codename),
+            );
           });
           dispatch(setUserModules(selectedModules));
 
           const firstModule = role.modules[0];
 
           if (PERMISSIONS_LINKS[firstModule.code_name]) {
-            if (firstModule?.permissions?.some?.some((i) => i.codename === "manage_buildings")) {
+            if (
+              firstModule?.permissions?.some?.some(
+                (i) => i.codename === "manage_buildings",
+              )
+            ) {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
-            } else if (firstModule?.permissions?.full?.codename === "full_clients_access") {
+            } else if (
+              firstModule?.permissions?.full?.codename === "full_clients_access"
+            ) {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS]);
             } else navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);
           }
@@ -83,10 +101,12 @@ export default function LoginForm() {
       })
       .catch((error) => {
         console.log("Login error:", error);
-        const errorMessage = error.detail ? Object.values(error.detail).flat().join(" ") : "Login failed";
+        const errorMessage = error.detail
+          ? Object.values(error.detail).flat().join(" ")
+          : "Login failed";
         enqueueSnackbar(errorMessage, {
           variant: "error",
-          anchorOrigin: { vertical: "top", horizontal: "right" }
+          anchorOrigin: { vertical: "top", horizontal: "right" },
         });
       });
   };
@@ -100,23 +120,37 @@ export default function LoginForm() {
         height: "100vh",
         width: "100%",
         padding: "24px",
-        background: "var(--mui-palette-background-default)"
+        background: "var(--mui-palette-background-default)",
       }}
     >
-      <Formik initialValues={{ email: "", password: "" }} validationSchema={schema} onSubmit={handleSubmit}>
+      <Formik
+        initialValues={{ email: "", password: "" }}
+        validationSchema={schema}
+        onSubmit={handleSubmit}
+      >
         {({
           values,
           handleSubmit,
-          handleChange
+          handleChange,
           /* and other goodies */
         }) => (
           <form className="login-form" onSubmit={handleSubmit}>
             <Stack spacing={3}>
               <div className="login__logo">
                 {isDarkMode ? (
-                  <img src="/logo-2.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                  <img
+                    src="/logo-2.png"
+                    alt="Nurkeldi Kurulush"
+                    width={216}
+                    height={72}
+                  />
                 ) : (
-                  <img src="/logo.png" alt="Nurkeldi Kurulush" width={216} height={72} />
+                  <img
+                    src="/logo.png"
+                    alt="Nurkeldi Kurulush"
+                    width={216}
+                    height={72}
+                  />
                 )}
               </div>
               <BaseInputForm
