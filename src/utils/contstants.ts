@@ -320,49 +320,49 @@ export const menuItems = [
     key: PERMISSIONS.MAIN,
     name: "Главная",
     Icon: MainRoleIcon,
-    href: "main",
+    href: "main"
   },
   {
     key: PERMISSIONS.ACCOUNTING,
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
-    href: "accounting",
+    href: "accounting"
   },
   {
     key: PERMISSIONS.ANALYTICS,
     name: "Аналитика",
     Icon: PresentationIcon,
-    href: "analytics",
+    href: "analytics"
   },
   {
     key: PERMISSIONS.STAFF_REQUESTS,
     name: "Заявки",
     Icon: NoteIcon,
-    href: "applications",
+    href: "applications"
   },
   {
     key: PERMISSIONS.EMPLOYEE,
     name: "Сотрудники",
     Icon: Profile2UserIcon,
-    href: "employee",
+    href: "employee"
   },
   {
     key: PERMISSIONS.ISSUES,
     name: "Задачи",
     Icon: TaskSquareIcon,
-    href: "tasks",
+    href: "tasks"
   },
   {
     key: "general",
     name: "Общие",
     Icon: MainIcon,
-    href: "/",
+    href: "/"
   },
   {
     key: PERMISSIONS.JOURNAL,
     name: "Журнал действии",
     Icon: JournalIcon,
-    href: "journal",
+    href: "journal"
   },
   {
     key: "roles",
@@ -374,21 +374,21 @@ export const menuItems = [
         key: "admin/general",
         code: "full_users_access",
         name: "Общие",
-        href: "admin/general",
+        href: "admin/general"
       },
       {
         key: "admin/role",
         code: "full_roles_access",
         href: "admin/role",
-        name: "Роли",
+        name: "Роли"
       },
       {
         href: "admin/employee",
         code: "full_users_access",
         key: "admin/employee",
-        name: "Новый Сотрудник",
-      },
-    ],
+        name: "Новый Сотрудник"
+      }
+    ]
   },
   //   {
   //     key: "dashboard",
@@ -400,77 +400,77 @@ export const menuItems = [
   //     name: "Контент",
   //     Icon: ContentIcon,
   //   },
-  {
-    key: "admin_clients",
-    href: "clients",
-    name: "Клиенты",
-    Icon: ClientIcon,
-    children: [
-      {
-        href: "clients/main",
-        code: "clients/main",
-        name: "Клиенты 1С",
-      },
-      // {
-      //   href: 'clients/base',
-      //   name: 'База клиентов'
-      // }
-    ],
-  },
+  // {
+  //   key: "admin_clients",
+  //   href: "clients",
+  //   name: "Клиенты",
+  //   Icon: ClientIcon,
+  //   children: [
+  //     {
+  //       href: "clients/main",
+  //       code: "clients/main",
+  //       name: "Клиенты 1С",
+  //     },
+  // {
+  //   href: 'clients/base',
+  //   name: 'База клиентов'
+  // }
+  // ],
+  // },
   {
     href: "users",
     name: "Клиенты",
     Icon: ClientIcon,
-    key: "owner_clients",
+    key: "owner_clients"
   },
   {
     key: PERMISSIONS.DOCUMENTS,
     href: "documents",
     name: "Документы",
-    Icon: FolderOpenIcon,
+    Icon: FolderOpenIcon
   },
   {
     key: PERMISSIONS.OBJECTS,
     href: "objects",
     name: "Объекты",
-    Icon: ObjectsIcon,
+    Icon: ObjectsIcon
   },
   {
     key: PERMISSIONS.BUILDINGS,
     href: "buildings",
     name: "Объекты",
-    Icon: ObjectsIcon,
+    Icon: ObjectsIcon
   },
   {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
-    Icon: ArchiveBookIcon,
+    Icon: ArchiveBookIcon
   },
   {
     href: "chat",
     key: PERMISSIONS.CHAT,
     name: "Чат",
-    Icon: MessagesIcon,
+    Icon: MessagesIcon
   },
   {
     href: "funnel",
     key: PERMISSIONS.SALES_FUNNELS,
     name: "Воронка",
-    Icon: FilterIcon,
+    Icon: FilterIcon
   },
   {
     key: PERMISSIONS.SIGNATURES,
     href: "signature",
     name: "На подпись",
-    Icon: EditIcon,
+    Icon: EditIcon
   },
   {
     href: "rating",
     key: PERMISSIONS.RATING,
     name: "Рейтинг",
-    Icon: MedalIcon,
-  },
+    Icon: MedalIcon
+  }
 ];
 
 export const OWNER_LINKS = [
