@@ -15,7 +15,7 @@ import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import { getRoleModules } from "@/services/role.service";
 import {
   ADMIN_LINKS,
-  PERMISSION_MAINS,
+  filterModulesByMainPermissions,
   PERMISSIONS,
   PERMISSIONS_LINKS,
 } from "@/utils/contstants";
@@ -68,31 +68,21 @@ export default function LoginForm() {
 
           dispatch(setUserRole(role));
 
-          const selectedModules = role.modules.filter((module) => {
-            const allPermissions = [
-              module.permissions.full,
-              ...module.permissions.some,
-            ];
-            const mainPermissions = PERMISSION_MAINS[module.code_name] || [];
-            return allPermissions.some(
-              (permission) =>
-                permission.value &&
-                mainPermissions.includes(permission.codename),
-            );
-          });
+          const selectedModules = filterModulesByMainPermissions(role.modules);
           dispatch(setUserModules(selectedModules));
 
-          const firstModule = role.modules[0];
+          const firstModule = selectedModules[0];
 
-          if (PERMISSIONS_LINKS[firstModule.code_name]) {
+          if (firstModule && PERMISSIONS_LINKS[firstModule.code_name]) {
             if (
               firstModule?.permissions?.some?.some(
-                (i) => i.codename === "manage_buildings",
+                (i) => i.codename === "manage_buildings" && i.value,
               )
             ) {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OBJECTS]);
             } else if (
-              firstModule?.permissions?.full?.codename === "full_clients_access"
+              firstModule?.permissions?.full?.codename === "full_clients_access" &&
+              firstModule?.permissions?.full?.value
             ) {
               navigate.push(PERMISSIONS_LINKS[PERMISSIONS.OWNER_CLIENTS]);
             } else navigate.push(PERMISSIONS_LINKS[firstModule.code_name]);

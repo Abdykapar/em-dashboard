@@ -13,8 +13,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import {
   ADMIN_LINKS,
+  filterModulesByMainPermissions,
   OWNER_LINKS,
-  PERMISSION_MAINS,
   PERMISSIONS,
   PERMISSIONS_LINKS,
 } from "./contstants";
@@ -57,17 +57,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
 
       dispatch(setUserRole(role));
 
-      const nextSelectedModules = role.modules.filter((module) => {
-        const allPermissions = [
-          module.permissions.full,
-          ...module.permissions.some,
-        ];
-        const mainPermissions = PERMISSION_MAINS[module.code_name] || [];
-        return allPermissions.some(
-          (permission) =>
-            permission.value && mainPermissions.includes(permission.codename),
-        );
-      });
+      const nextSelectedModules = filterModulesByMainPermissions(role.modules);
 
       dispatch(setUserModules(nextSelectedModules));
 
@@ -81,8 +71,6 @@ export default function Auth({ children }: { children: React.ReactNode }) {
         return link ? pathname.startsWith(link) : false;
       },
     );
-
-    console.log("modulesForCheck", modulesForCheck, pathname, validPath);
 
     if (!validPath) {
       if (

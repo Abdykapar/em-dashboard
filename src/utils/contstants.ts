@@ -201,6 +201,18 @@ export const PERMISSION_MAINS = {
   [PERMISSIONS.BUILDINGS]: ["full_buildings_access", "manage_buildings"],
 };
 
+export function filterModulesByMainPermissions<
+  T extends { code_name: string; permissions: { full: { codename: string; value: boolean }; some: { codename: string; value: boolean }[] } },
+>(modules: T[]): T[] {
+  return modules.filter((module) => {
+    const allPermissions = [module.permissions.full, ...module.permissions.some];
+    const mainPermissions = PERMISSION_MAINS[module.code_name] ?? [];
+    return allPermissions.some(
+      (permission) => permission.value && mainPermissions.includes(permission.codename),
+    );
+  });
+}
+
 export const permissionLabels: Record<string, string> = {
   main: "Главная",
   accounting: "Бухгалтерия",
@@ -295,8 +307,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.EMPLOYEE]: "/employee",
   [PERMISSIONS.DOCUMENTS]: "/documents",
   [PERMISSIONS.CLIENTS]: "/users",
-  // [PERMISSIONS.ADMIN_CLIENTS]: "/clients",
-  // [PERMISSIONS.OWNER_CLIENTS]: "/users",
+  [PERMISSIONS.OWNER_CLIENTS]: "/users",
   [PERMISSIONS.USERS]: "/employee",
   [PERMISSIONS.CHAT]: "/chat",
   [PERMISSIONS.SALES_FUNNELS]: "/funnel",
@@ -494,13 +505,9 @@ export const OWNER_LINKS = [
 
 export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.JOURNAL],
-  // PERMISSIONS_LINKS[PERMISSIONS.ADMIN_CLIENTS],
   PERMISSIONS_LINKS[PERMISSIONS.ROLES],
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
-  // PERMISSIONS_LINKS[PERMISSIONS.CHAT],
-  // PERMISSIONS_LINKS[PERMISSIONS.SIGNATURES],
   PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS],
-  PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = [

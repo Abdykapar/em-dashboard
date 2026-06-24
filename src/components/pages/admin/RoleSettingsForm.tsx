@@ -10,6 +10,7 @@ import CardLayout from "@/components/layouts/CardLayout";
 import { ModuleInterface, UserModule } from "@/services/role.service";
 import {
   extraFunctionsList,
+  filterModulesByMainPermissions,
   PERMISSION_MAINS,
   permissionLabels,
 } from "@/utils/contstants";
@@ -118,11 +119,7 @@ export default function RoleSettingsForm({
       const name = roles.find((r) => r.id === values.role_id)?.name || "";
       setFieldValue("role_name", name);
 
-      const selectedModules = modules.filter((m) => {
-        const perms = [m.permissions?.full, ...(m.permissions?.some || [])];
-        const curr = PERMISSION_MAINS[m.code_name] ?? [];
-        return perms.some((p) => curr.includes(p.codename) && p.value);
-      });
+      const selectedModules = filterModulesByMainPermissions(modules);
       const extraFunctions: any = {};
       selectedModules.forEach((s) => {
         const curr = PERMISSION_MAINS[s.code_name] ?? [];
