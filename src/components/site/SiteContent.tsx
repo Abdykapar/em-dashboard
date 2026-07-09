@@ -11,16 +11,134 @@ import TrashIcon from "@/components/icons/TrashIcon";
 import ObjectsBlock from "@/components/site/ObjectsBlock";
 import NewsBlock from "@/components/site/NewsBlock";
 import ReviewsBlock from "@/components/site/ReviewsBlock";
+import PlusIcon from "../icons/PlusIcon";
 
 interface StatItem {
   number: string;
   text: string;
 }
 
+function PhoneNumbers({
+  phones,
+  onPhonesChange,
+}: {
+  phones: string[];
+  onPhonesChange: (phones: string[]) => void;
+}) {
+  return (
+    <Stack spacing={2}>
+      {phones.map((phone, index) => (
+        <Box
+          key={index}
+          sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}
+        >
+          <BaseInputForm
+            label="Номер телефона"
+            fullWidth
+            value={phone}
+            handleChange={(e) => {
+              const newPhones = [...phones];
+              newPhones[index] = e.target.value;
+              onPhonesChange(newPhones);
+            }}
+          />
+          {index > 0 && (
+            <IconButton
+              onClick={() => {
+                const newPhones = phones.filter((_, i) => i !== index);
+                onPhonesChange(newPhones);
+              }}
+              size="small"
+              disabled={phones.length <= 1}
+            >
+              <TrashIcon />
+            </IconButton>
+          )}
+        </Box>
+      ))}
+      {phones.length < 3 && (
+        <Box sx={{ display: "flex", gap: "1rem" }}>
+          <IconButton
+            onClick={() => onPhonesChange([...phones, ""])}
+            size="small"
+            disabled={phones.length >= 3}
+          >
+            <PlusIcon />
+          </IconButton>
+        </Box>
+      )}
+    </Stack>
+  );
+}
+
+function Statistics({
+  stats,
+  onStatsChange,
+}: {
+  stats: StatItem[];
+  onStatsChange: (stats: StatItem[]) => void;
+}) {
+  return (
+    <Stack spacing={2}>
+      <BaseText>Статистика</BaseText>
+      {stats.map((stat, index) => (
+        <Box
+          key={index}
+          sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}
+        >
+          <BaseInputForm
+            label="Число"
+            fullWidth
+            value={stat.number}
+            handleChange={(e) => {
+              const newStats = [...stats];
+              newStats[index].number = e.target.value;
+              onStatsChange(newStats);
+            }}
+          />
+          <BaseInputForm
+            label="Текст"
+            fullWidth
+            value={stat.text}
+            handleChange={(e) => {
+              const newStats = [...stats];
+              newStats[index].text = e.target.value;
+              onStatsChange(newStats);
+            }}
+          />
+          {index > 0 && (
+            <IconButton
+              onClick={() => {
+                const newStats = stats.filter((_, i) => i !== index);
+                onStatsChange(newStats);
+              }}
+              size="small"
+              disabled={stats.length <= 1}
+            >
+              <TrashIcon />
+            </IconButton>
+          )}
+        </Box>
+      ))}
+      {stats.length < 5 && (
+        <Box sx={{ display: "flex", gap: "1rem" }}>
+          <IconButton
+            onClick={() => onStatsChange([...stats, { number: "", text: "" }])}
+            size="small"
+            disabled={stats.length >= 5}
+          >
+            <PlusIcon />
+          </IconButton>
+        </Box>
+      )}
+    </Stack>
+  );
+}
+
 export default function SiteContent() {
   const [mainText, setMainText] = useState("");
   const [description, setDescription] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phones, setPhones] = useState([""]);
 
   const [mainButtonText, setMainButtonText] = useState("");
   const [mainButtonLink, setMainButtonLink] = useState("");
@@ -40,12 +158,7 @@ export default function SiteContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [bannerLink, setBannerLink] = useState("");
 
-  const [stats, setStats] = useState<StatItem[]>([
-    { number: "", text: "" },
-    { number: "", text: "" },
-    { number: "", text: "" },
-    { number: "", text: "" },
-  ]);
+  const [stats, setStats] = useState<StatItem[]>([{ number: "", text: "" }]);
 
   const handlePickImage = () => fileInputRef.current?.click();
 
@@ -94,14 +207,11 @@ export default function SiteContent() {
                 value={description}
                 handleChange={(e) => setDescription(e.target.value)}
               />
-              <BaseInputForm
-                label="Номер телефона"
-                fullWidth
-                value={phone}
-                handleChange={(e) => setPhone(e.target.value)}
-              />
+              <PhoneNumbers phones={phones} onPhonesChange={setPhones} />
 
-              <Box sx={{ display: "flex", gap: "1rem" }}>
+              <Statistics stats={stats} onStatsChange={setStats} />
+
+              {/* <Box sx={{ display: "flex", gap: "1rem" }}>
                 <Stack spacing={1} sx={{ flex: 1 }}>
                   <BaseText>Главная кнопка</BaseText>
                   <BaseInputForm
@@ -132,7 +242,7 @@ export default function SiteContent() {
                     handleChange={(e) => setSecondButtonLink(e.target.value)}
                   />
                 </Stack>
-              </Box>
+              </Box> */}
             </Stack>
 
             <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
@@ -167,6 +277,7 @@ export default function SiteContent() {
             </Stack>
 
             <Stack spacing={2} sx={{ width: "280px" }}>
+              <BaseText>Главная фотография</BaseText>
               <Box
                 sx={{
                   position: "relative",
@@ -216,15 +327,15 @@ export default function SiteContent() {
                   onChange={handleImageChange}
                 />
               </Box>
-
+              {/* 
               <BaseInputForm
                 label="Ссылка"
                 fullWidth
                 value={bannerLink}
                 handleChange={(e) => setBannerLink(e.target.value)}
-              />
+              /> */}
 
-              <Stack spacing={1}>
+              {/* <Stack spacing={1}>
                 <BaseText>Статистика</BaseText>
                 <Box
                   sx={{
@@ -254,7 +365,7 @@ export default function SiteContent() {
                     </Stack>
                   ))}
                 </Box>
-              </Stack>
+              </Stack> */}
             </Stack>
           </Box>
         </Stack>

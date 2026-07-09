@@ -1,17 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Box, Stack } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BaseText from "@/components/elements/Texts";
-import ArrowRight2Icon from "@/components/icons/ArrowRight2Icon";
+import BaseSelectForm from "@/components/elements/forms/BaseSelectForm";
 
 export const SECTIONS = [
   { key: "main", label: "Главная", href: "/site-admin" },
   { key: "about", label: "О нас", href: "/site-admin/about" },
   { key: "vacancies", label: "Вакансии", href: "/site-admin/vacancies" },
   { key: "title", label: "Название" },
+];
+
+const LANGUAGES = [
+  { value: "ru", label: "Русский" },
+  { value: "kg", label: "Кыргызча" },
 ];
 
 function DragHandleIcon() {
@@ -29,12 +34,17 @@ function DragHandleIcon() {
 
 export default function SiteSidebar() {
   const pathname = usePathname();
+  const [language, setLanguage] = useState(LANGUAGES[0]);
 
   return (
     <div className="site-sidebar">
       <Box className="site-sidebar__lang">
-        <BaseText>Русский</BaseText>
-        <ArrowRight2Icon />
+        <BaseSelectForm
+          fullWidth
+          options={LANGUAGES}
+          value={language}
+          handleChange={(option) => setLanguage(option)}
+        />
       </Box>
 
       <Stack className="site-sidebar__menu">
