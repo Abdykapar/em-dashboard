@@ -12,6 +12,11 @@ import ObjectsBlock from "@/components/site/ObjectsBlock";
 import NewsBlock from "@/components/site/NewsBlock";
 import ReviewsBlock from "@/components/site/ReviewsBlock";
 import PlusIcon from "../icons/PlusIcon";
+import { GreenButton } from "../elements/buttons/Buttons";
+import { updateWebsiteHome } from "@/services/website.service";
+import { enqueueSnackbar } from "notistack";
+import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
+import useHandleFiles from "@/hooks/useHandleFiles";
 
 interface StatItem {
   number: string;
@@ -136,19 +141,16 @@ function Statistics({
 }
 
 export default function SiteContent() {
+  const { language } = useSiteAdminContext();
+
   const [mainText, setMainText] = useState("");
   const [description, setDescription] = useState("");
   const [phones, setPhones] = useState([""]);
 
-  const [mainButtonText, setMainButtonText] = useState("");
-  const [mainButtonLink, setMainButtonLink] = useState("");
-  const [secondButtonText, setSecondButtonText] = useState("");
-  const [secondButtonLink, setSecondButtonLink] = useState("");
-
   const [whatsapp, setWhatsapp] = useState("");
   const [facebook, setFacebook] = useState("");
   const [instagram, setInstagram] = useState("");
-  const [instagram2, setInstagram2] = useState("");
+  const [telegram, setTelegram] = useState("");
 
   const [image, setImage] = useState<File | null>(null);
   const imageUrl = useMemo(
@@ -156,7 +158,8 @@ export default function SiteContent() {
     [image],
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [bannerLink, setBannerLink] = useState("");
+
+  const { uploadFile } = useHandleFiles();
 
   const [stats, setStats] = useState<StatItem[]>([{ number: "", text: "" }]);
 
@@ -167,14 +170,34 @@ export default function SiteContent() {
     if (file) setImage(file);
   };
 
-  const handleStatChange = (
-    index: number,
-    field: keyof StatItem,
-    value: string,
-  ) => {
-    setStats((prev) =>
-      prev.map((stat, i) => (i === index ? { ...stat, [field]: value } : stat)),
-    );
+  const handleSave = async () => {
+    try {
+      const data = {
+        main_text: { [language.value]: mainText },
+        main_description: { [language.value]: description },
+        phones: phones,
+        whatsapp: whatsapp,
+        facebook: facebook,
+        instagram: instagram,
+        telegram: telegram,
+        statistics: stats,
+        main_image: "",
+      };
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.main_image = uploadedDocument.id;
+      }
+      await updateWebsiteHome(data);
+      enqueueSnackbar("Данные успешно сохранены.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } catch (error) {
+      enqueueSnackbar("Ошибка при сохранении данных.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    }
   };
 
   return (
@@ -268,11 +291,11 @@ export default function SiteContent() {
                 handleChange={(e) => setInstagram(e.target.value)}
               />
               <BaseInputForm
-                label="Instagram"
+                label="Telegram"
                 fullWidth
                 placeholder="Ссылка"
-                value={instagram2}
-                handleChange={(e) => setInstagram2(e.target.value)}
+                value={telegram}
+                handleChange={(e) => setTelegram(e.target.value)}
               />
             </Stack>
 
@@ -367,6 +390,16 @@ export default function SiteContent() {
                 </Box>
               </Stack> */}
             </Stack>
+          </Box>
+
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: "1rem",
+            }}
+          >
+            <GreenButton onClick={handleSave} label="Сохранить" />
           </Box>
         </Stack>
       </CardLayout>
