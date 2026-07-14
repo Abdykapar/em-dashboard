@@ -1,10 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Box, IconButton, Stack } from "@mui/material";
+import { useFormikContext } from "formik";
 import CardLayout from "@/components/layouts/CardLayout";
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
+import InputForm from "@/components/elements/forms/InputForm";
+import FormikForm from "@/components/elements/forms/FormikForm";
 import BaseText from "@/components/elements/Texts";
 import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
@@ -13,30 +17,56 @@ import NewsBlock from "@/components/site/NewsBlock";
 import ReviewsBlock from "@/components/site/ReviewsBlock";
 import PlusIcon from "../icons/PlusIcon";
 import { GreenButton } from "../elements/buttons/Buttons";
-import { updateWebsiteHome } from "@/services/website.service";
+import { getWebsiteHome, updateWebsiteHome } from "@/services/website.service";
 import { enqueueSnackbar } from "notistack";
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
 import useHandleFiles from "@/hooks/useHandleFiles";
+import * as yup from "yup";
 
 interface StatItem {
   number: string;
   text: string;
 }
 
-function PhoneNumbers({
-  phones,
-  onPhonesChange,
-}: {
+interface MainFormValues {
+  main_text: string;
+  main_description: string;
   phones: string[];
-  onPhonesChange: (phones: string[]) => void;
-}) {
+  whatsapp: string;
+  facebook: string;
+  instagram: string;
+  telegram: string;
+  statistics: StatItem[];
+}
+
+const schema = yup.object().shape({
+  main_text: yup.string().required("Обязательное поле"),
+  main_description: yup.string().required("Обязательное поле"),
+  phones: yup.array().of(yup.string()).max(3, "Максимум три номера телефона"),
+  whatsapp: yup.string().url("Неверный формат ссылки").nullable(),
+  facebook: yup.string().url("Неверный формат ссылки").nullable(),
+  instagram: yup.string().url("Неверный формат ссылки").nullable(),
+  telegram: yup.string().url("Неверный формат ссылки").nullable(),
+  statistics: yup
+    .array()
+    .of(
+      yup.object().shape({
+        number: yup.string(),
+        text: yup.string()
+      })
+    )
+    .max(5, "Максимум пять элементов статистики")
+});
+
+function PhoneNumbers({ name }: { name: string }) {
+  const { values, setFieldValue } = useFormikContext<Record<string, any>>();
+  const phones: string[] = values[name];
+  const onPhonesChange = (newPhones: string[]) => setFieldValue(name, newPhones);
+
   return (
     <Stack spacing={2}>
       {phones.map((phone, index) => (
-        <Box
-          key={index}
-          sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}
-        >
+        <Box key={index} sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
           <BaseInputForm
             label="Номер телефона"
             fullWidth
@@ -76,21 +106,16 @@ function PhoneNumbers({
   );
 }
 
-function Statistics({
-  stats,
-  onStatsChange,
-}: {
-  stats: StatItem[];
-  onStatsChange: (stats: StatItem[]) => void;
-}) {
+function Statistics({ name }: { name: string }) {
+  const { values, setFieldValue } = useFormikContext<Record<string, any>>();
+  const stats: StatItem[] = values[name];
+  const onStatsChange = (newStats: StatItem[]) => setFieldValue(name, newStats);
+
   return (
     <Stack spacing={2}>
       <BaseText>Статистика</BaseText>
       {stats.map((stat, index) => (
-        <Box
-          key={index}
-          sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}
-        >
+        <Box key={index} sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
           <BaseInputForm
             label="Число"
             fullWidth
@@ -143,60 +168,101 @@ function Statistics({
 export default function SiteContent() {
   const { language } = useSiteAdminContext();
 
-  const [mainText, setMainText] = useState("");
-  const [description, setDescription] = useState("");
-  const [phones, setPhones] = useState([""]);
-
-  const [whatsapp, setWhatsapp] = useState("");
-  const [facebook, setFacebook] = useState("");
-  const [instagram, setInstagram] = useState("");
-  const [telegram, setTelegram] = useState("");
+  const [siteData, setSiteData] = useState<Record<string, any> | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const [image, setImage] = useState<File | null>(null);
-  const imageUrl = useMemo(
-    () => (image ? URL.createObjectURL(image) : null),
-    [image],
-  );
+  const [existingImage, setExistingImage] = useState<string | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
+  const imageUrl = useMemo(() => {
+    if (image) return URL.createObjectURL(image);
+    return imageRemoved ? null : existingImage;
+  }, [image, existingImage, imageRemoved]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { uploadFile } = useHandleFiles();
 
-  const [stats, setStats] = useState<StatItem[]>([{ number: "", text: "" }]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await getWebsiteHome();
+        setSiteData(data as unknown as Record<string, any>);
+        const mainImage = (data as any)?.main_image;
+        setExistingImage(typeof mainImage === "string" ? mainImage : mainImage?.file || null);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const initialValues: MainFormValues = useMemo(
+    () => ({
+      main_text: siteData?.main_text?.[language.value] || "",
+      main_description: siteData?.main_description?.[language.value] || "",
+      phones: siteData?.phones?.length ? siteData.phones : [""],
+      whatsapp: siteData?.whatsapp || "",
+      facebook: siteData?.facebook || "",
+      instagram: siteData?.instagram || "",
+      telegram: siteData?.telegram || "",
+      statistics: siteData?.statistics?.length
+        ? siteData.statistics
+        : [{ number: "", text: "" }]
+    }),
+    [siteData, language.value]
+  );
 
   const handlePickImage = () => fileInputRef.current?.click();
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setImage(file);
+    if (file) {
+      setImage(file);
+      setImageRemoved(false);
+    }
   };
 
-  const handleSave = async () => {
+  const handleRemoveImage = () => {
+    setImage(null);
+    setImageRemoved(true);
+  };
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = async (values: MainFormValues) => {
     try {
-      const data = {
-        main_text: { [language.value]: mainText },
-        main_description: { [language.value]: description },
-        phones: phones,
-        whatsapp: whatsapp,
-        facebook: facebook,
-        instagram: instagram,
-        telegram: telegram,
-        statistics: stats,
-        main_image: "",
+      setIsSaving(true);
+      const data: Record<string, unknown> = {
+        main_text: { [language.value]: values.main_text },
+        main_description: { [language.value]: values.main_description },
+        phones: values.phones.filter((i) => i),
+        whatsapp: values.whatsapp,
+        facebook: values.facebook,
+        instagram: values.instagram,
+        telegram: values.telegram,
+        statistics: values.statistics.filter((i) => i.number || i.text)
       };
       if (image) {
         const uploadedDocument = await uploadFile(image);
         data.main_image = uploadedDocument.id;
+      } else if (imageRemoved) {
+        data.main_image = "";
       }
       await updateWebsiteHome(data);
       enqueueSnackbar("Данные успешно сохранены.", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
-    } catch (error) {
+    } catch (err) {
+      console.log(err);
       enqueueSnackbar("Ошибка при сохранении данных.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -209,199 +275,100 @@ export default function SiteContent() {
         backgroundColor: "var(--mui-palette-background-default)",
         display: "flex",
         flexDirection: "column",
-        gap: "1.5rem",
+        gap: "1.5rem"
       }}
     >
       <CardLayout>
-        <Stack spacing={3}>
-          <ContainerTitle title="Главный блок" base />
+        <FormikForm
+          key={`${language.value}-${isLoaded ? "loaded" : "loading"}`}
+          schema={schema}
+          init={initialValues}
+          handleSubmit={handleSave}
+        >
+          <Stack spacing={3}>
+            <ContainerTitle title="Главный блок" base />
 
-          <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
-            <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
-              <BaseInputForm
-                label="Главный текст"
-                fullWidth
-                value={mainText}
-                handleChange={(e) => setMainText(e.target.value)}
-              />
-              <BaseInputForm
-                label="Описание"
-                fullWidth
-                value={description}
-                handleChange={(e) => setDescription(e.target.value)}
-              />
-              <PhoneNumbers phones={phones} onPhonesChange={setPhones} />
+            <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
+              <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
+                <InputForm label="Главный текст" fullWidth name="main_text" />
+                <InputForm label="Описание" fullWidth name="main_description" />
+                <PhoneNumbers name="phones" />
 
-              <Statistics stats={stats} onStatsChange={setStats} />
+                <Statistics name="statistics" />
+              </Stack>
 
-              {/* <Box sx={{ display: "flex", gap: "1rem" }}>
-                <Stack spacing={1} sx={{ flex: 1 }}>
-                  <BaseText>Главная кнопка</BaseText>
-                  <BaseInputForm
-                    fullWidth
-                    placeholder="Напишите"
-                    value={mainButtonText}
-                    handleChange={(e) => setMainButtonText(e.target.value)}
-                  />
-                  <BaseInputForm
-                    fullWidth
-                    placeholder="Ссылка"
-                    value={mainButtonLink}
-                    handleChange={(e) => setMainButtonLink(e.target.value)}
-                  />
-                </Stack>
-                <Stack spacing={1} sx={{ flex: 1 }}>
-                  <BaseText>Вторая кнопка</BaseText>
-                  <BaseInputForm
-                    fullWidth
-                    placeholder="Напишите"
-                    value={secondButtonText}
-                    handleChange={(e) => setSecondButtonText(e.target.value)}
-                  />
-                  <BaseInputForm
-                    fullWidth
-                    placeholder="Ссылка"
-                    value={secondButtonLink}
-                    handleChange={(e) => setSecondButtonLink(e.target.value)}
-                  />
-                </Stack>
-              </Box> */}
-            </Stack>
+              <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
+                <InputForm label="Whatsapp" fullWidth placeholder="Ссылка" name="whatsapp" />
+                <InputForm label="Facebook" fullWidth placeholder="Ссылка" name="facebook" />
+                <InputForm label="Instagram" fullWidth placeholder="Ссылка" name="instagram" />
+                <InputForm label="Telegram" fullWidth placeholder="Ссылка" name="telegram" />
+              </Stack>
 
-            <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-              <BaseInputForm
-                label="Whatsapp"
-                fullWidth
-                placeholder="Ссылка"
-                value={whatsapp}
-                handleChange={(e) => setWhatsapp(e.target.value)}
-              />
-              <BaseInputForm
-                label="Facebook"
-                fullWidth
-                placeholder="Ссылка"
-                value={facebook}
-                handleChange={(e) => setFacebook(e.target.value)}
-              />
-              <BaseInputForm
-                label="Instagram"
-                fullWidth
-                placeholder="Ссылка"
-                value={instagram}
-                handleChange={(e) => setInstagram(e.target.value)}
-              />
-              <BaseInputForm
-                label="Telegram"
-                fullWidth
-                placeholder="Ссылка"
-                value={telegram}
-                handleChange={(e) => setTelegram(e.target.value)}
-              />
-            </Stack>
-
-            <Stack spacing={2} sx={{ width: "280px" }}>
-              <BaseText>Главная фотография</BaseText>
-              <Box
-                sx={{
-                  position: "relative",
-                  width: "100%",
-                  height: "192px",
-                  borderRadius: "8px",
-                  background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
-              >
-                <Stack
-                  direction="row"
-                  spacing={0.5}
-                  sx={{ position: "absolute", bottom: "8px", right: "8px" }}
-                >
-                  <IconButton
-                    onClick={handlePickImage}
-                    size="small"
-                    sx={{
-                      backgroundColor: "var(--mui-palette-background-paper)",
-                      "&:hover": {
-                        backgroundColor: "var(--mui-palette-background-paper)",
-                      },
-                    }}
-                  >
-                    <GalleryEdit width={18} height={18} />
-                  </IconButton>
-                  <IconButton
-                    onClick={() => setImage(null)}
-                    size="small"
-                    sx={{
-                      backgroundColor: "var(--mui-palette-background-paper)",
-                      "&:hover": {
-                        backgroundColor: "var(--mui-palette-background-paper)",
-                      },
-                    }}
-                  >
-                    <TrashIcon width={18} height={18} />
-                  </IconButton>
-                </Stack>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={handleImageChange}
-                />
-              </Box>
-              {/* 
-              <BaseInputForm
-                label="Ссылка"
-                fullWidth
-                value={bannerLink}
-                handleChange={(e) => setBannerLink(e.target.value)}
-              /> */}
-
-              {/* <Stack spacing={1}>
-                <BaseText>Статистика</BaseText>
+              <Stack spacing={2} sx={{ width: "280px" }}>
+                <BaseText>Главная фотография</BaseText>
                 <Box
                   sx={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "1rem",
+                    position: "relative",
+                    width: "100%",
+                    height: "192px",
+                    borderRadius: "8px",
+                    background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center"
                   }}
                 >
-                  {stats.map((stat, index) => (
-                    <Stack spacing={1} key={index}>
-                      <BaseInputForm
-                        label="Номер"
-                        fullWidth
-                        value={stat.number}
-                        handleChange={(e) =>
-                          handleStatChange(index, "number", e.target.value)
+                  <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ position: "absolute", bottom: "8px", right: "8px" }}
+                  >
+                    <IconButton
+                      onClick={handlePickImage}
+                      size="small"
+                      sx={{
+                        backgroundColor: "var(--mui-palette-background-paper)",
+                        "&:hover": {
+                          backgroundColor: "var(--mui-palette-background-paper)"
                         }
-                      />
-                      <BaseInputForm
-                        label="Текст"
-                        fullWidth
-                        value={stat.text}
-                        handleChange={(e) =>
-                          handleStatChange(index, "text", e.target.value)
+                      }}
+                    >
+                      <GalleryEdit width={18} height={18} />
+                    </IconButton>
+                    <IconButton
+                      onClick={handleRemoveImage}
+                      size="small"
+                      sx={{
+                        backgroundColor: "var(--mui-palette-background-paper)",
+                        "&:hover": {
+                          backgroundColor: "var(--mui-palette-background-paper)"
                         }
-                      />
-                    </Stack>
-                  ))}
+                      }}
+                    >
+                      <TrashIcon width={18} height={18} />
+                    </IconButton>
+                  </Stack>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={handleImageChange}
+                  />
                 </Box>
-              </Stack> */}
-            </Stack>
-          </Box>
+              </Stack>
+            </Box>
 
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "flex-end",
-              marginTop: "1rem",
-            }}
-          >
-            <GreenButton onClick={handleSave} label="Сохранить" />
-          </Box>
-        </Stack>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+                marginTop: "1rem"
+              }}
+            >
+              <GreenButton type="submit" label="Сохранить" loading={isSaving} disabled={isSaving} />
+            </Box>
+          </Stack>
+        </FormikForm>
       </CardLayout>
 
       <ObjectsBlock />

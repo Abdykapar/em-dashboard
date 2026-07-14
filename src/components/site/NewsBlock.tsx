@@ -1,62 +1,55 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Box, IconButton, Stack } from "@mui/material";
 import CardLayout from "@/components/layouts/CardLayout";
 import ContainerTitle from "@/components/elements/ContainerTitle";
-import BaseInputForm from "@/components/elements/forms/BaseInputForm";
-import BaseTextAreaForm from "@/components/elements/forms/BaseTextAreaForm";
+import InputForm from "@/components/elements/forms/InputForm";
+import TextAreaForm from "@/components/elements/forms/TextAreaForm";
+import FormikForm from "@/components/elements/forms/FormikForm";
+import ConfirmModal from "@/components/elements/ConfirmModal";
 import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { BlackButton, RedButton } from "@/components/elements/buttons/Buttons";
+import { GreenButton, RedButton } from "@/components/elements/buttons/Buttons";
+import {
+  createWebsiteNews,
+  updateWebsiteNews,
+  deleteWebsiteNews,
+  websiteNewsList,
+} from "@/services/website-news.service";
+import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
+import useHandleFiles from "@/hooks/useHandleFiles";
+import { enqueueSnackbar } from "notistack";
 
-interface NewsItem {
-  id: number;
-  title: string;
-  source: string;
-  link: string;
-  description: string;
-  image: File | null;
+const emptyNewsValues = {
+  title: "",
+  description: "",
+};
+
+function getImageSrc(image: any): string | null {
+  if (!image) return null;
+  return typeof image === "string" ? image : image?.file || null;
 }
 
-let nextNewsId = 1;
-
-const createEmptyNewsItem = (): NewsItem => ({
-  id: nextNewsId++,
-  title: "",
-  source: "",
-  link: "",
-  description: "",
-  image: null,
-});
-
-function NewsCard({
-  item,
-  onChange,
-  onImageChange,
-  onRemove,
+function NewsFormFields({
+  imageUrl,
+  onPickImage,
+  onRemoveImage,
+  fileInputRef,
+  onImageFileChange,
 }: {
-  item: NewsItem;
-  onChange: (field: keyof NewsItem, value: string) => void;
-  onImageChange: (file: File | null) => void;
-  onRemove: () => void;
+  imageUrl: string | null;
+  onPickImage: () => void;
+  onRemoveImage: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const imageUrl = item.image ? URL.createObjectURL(item.image) : null;
-
   return (
-    <Box
-      sx={{
-        display: "flex",
-        gap: "1.5rem",
-        padding: "1rem",
-        borderRadius: "8px",
-        flexWrap: "wrap",
-      }}
-    >
+    <Box sx={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
       <Stack spacing={1} sx={{ width: "240px" }}>
         <Box
-          onClick={() => imageInputRef.current?.click()}
+          onClick={onPickImage}
           sx={{
             width: "100%",
             height: "180px",
@@ -68,28 +61,25 @@ function NewsCard({
           }}
         >
           <input
-            ref={imageInputRef}
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onImageChange(file);
-            }}
+            onChange={onImageFileChange}
           />
         </Box>
 
         <Box sx={{ display: "flex", gap: "0.5rem" }}>
           <IconButton
             size="small"
-            onClick={() => imageInputRef.current?.click()}
+            onClick={onPickImage}
             sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
           >
             <GalleryEdit width={18} height={18} />
           </IconButton>
           <IconButton
             size="small"
-            onClick={() => onImageChange(null)}
+            onClick={onRemoveImage}
             sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
           >
             <TrashIcon width={18} height={18} />
@@ -98,112 +88,258 @@ function NewsCard({
       </Stack>
 
       <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-        <BaseInputForm
-          label="Наименование объекта"
-          fullWidth
-          placeholder="Напишите"
-          value={item.title}
-          handleChange={(e) => onChange("title", e.target.value)}
-        />
-        <BaseInputForm
-          label="Источник"
-          fullWidth
-          placeholder="Напишите"
-          value={item.source}
-          handleChange={(e) => onChange("source", e.target.value)}
-        />
-        <BaseInputForm
-          label="Ссылка"
-          fullWidth
-          placeholder="Напишите"
-          value={item.link}
-          handleChange={(e) => onChange("link", e.target.value)}
-        />
+        <InputForm label="Название" fullWidth placeholder="Напишите" name="title" />
+        <Box sx={{ flex: 1, minWidth: "220px" }}>
+          <TextAreaForm label="Описание" fullWidth name="description" />
+        </Box>
       </Stack>
+    </Box>
+  );
+}
 
-      <Box sx={{ flex: 1, minWidth: "220px" }}>
-        <BaseTextAreaForm
-          label="Описание"
-          fullWidth
-          value={item.description}
-          onChange={(e) => onChange("description", e.target.value)}
-        />
-      </Box>
+function buildPayload(values: Record<string, any>, language: string) {
+  return {
+    title: { [language]: values.title },
+    description: { [language]: values.description },
+  } as Record<string, unknown>;
+}
 
-      <Box>
-        <RedButton label="Удалить" onClick={onRemove} />
-      </Box>
+function CreateNewsCard({ onCreated }: { onCreated: () => void }) {
+  const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
+  const [creating, setCreating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageUrl = image ? URL.createObjectURL(image) : null;
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setImage(file);
+  };
+
+  const handleCreate = async (values: Record<string, any>, { resetForm }: any) => {
+    try {
+      setCreating(true);
+      const data = buildPayload(values, language.value);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.cover = uploadedDocument.id;
+      }
+      await createWebsiteNews(data);
+      enqueueSnackbar("Новость успешно создана.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      resetForm();
+      setImage(null);
+      onCreated();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при создании новости.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <Box
+      sx={{
+        padding: "1rem",
+        borderRadius: "8px",
+        backgroundColor: "var(--mui-palette-background-paper)",
+      }}
+    >
+      <FormikForm init={emptyNewsValues} handleSubmit={handleCreate}>
+        <Stack spacing={2}>
+          <NewsFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={() => setImage(null)}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
+          </Box>
+        </Stack>
+      </FormikForm>
+    </Box>
+  );
+}
+
+function NewsCard({
+  news,
+  onUpdated,
+  onDeleted,
+}: {
+  news: any;
+  onUpdated: () => void;
+  onDeleted: () => void;
+}) {
+  const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const existingImage = getImageSrc(news.cover);
+  const imageUrl = image ? URL.createObjectURL(image) : imageRemoved ? null : existingImage;
+
+  const initialValues = useMemo(
+    () => ({
+      title: news.title?.[language.value] || "",
+      description: news.description?.[language.value] || "",
+    }),
+    [news, language.value],
+  );
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(file);
+      setImageRemoved(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImage(null);
+    setImageRemoved(true);
+  };
+
+  const handleUpdate = async (values: Record<string, any>) => {
+    try {
+      setUpdating(true);
+      const data = buildPayload(values, language.value);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.cover = uploadedDocument.id;
+      } else if (imageRemoved) {
+        data.cover = "";
+      }
+      await updateWebsiteNews(data, news.id);
+      enqueueSnackbar("Новость успешно обновлена.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      onUpdated();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при обновлении новости.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      setDeleting(true);
+      await deleteWebsiteNews(news.id);
+      enqueueSnackbar("Новость успешно удалена.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      setConfirmOpen(false);
+      onDeleted();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при удалении новости.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Box sx={{ padding: "1rem", borderRadius: "8px" }}>
+      <FormikForm
+        key={`${news.id}-${language.value}`}
+        init={initialValues}
+        handleSubmit={handleUpdate}
+      >
+        <Stack spacing={2}>
+          <NewsFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={handleRemoveImage}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <RedButton
+              label="Удалить"
+              onClick={() => setConfirmOpen(true)}
+              loading={deleting}
+              disabled={deleting || updating}
+            />
+            <GreenButton
+              type="submit"
+              label="Сохранить"
+              loading={updating}
+              disabled={updating || deleting}
+            />
+          </Box>
+        </Stack>
+      </FormikForm>
+
+      <ConfirmModal
+        open={confirmOpen}
+        handleClose={() => setConfirmOpen(false)}
+        handleConfirm={handleDelete}
+        isDeleting={deleting}
+        question="Вы уверены?"
+        description="Вы действительно хотите удалить эту новость?"
+      />
     </Box>
   );
 }
 
 export default function NewsBlock() {
-  const [sectionTitle, setSectionTitle] = useState("");
-  const [sectionDescription, setSectionDescription] = useState("");
-  const [news, setNews] = useState<NewsItem[]>([
-    createEmptyNewsItem(),
-    createEmptyNewsItem(),
-  ]);
+  const [newsData, setNewsData] = useState<any[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  const updateNews = (id: number, field: keyof NewsItem, value: string) => {
-    setNews((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
-    );
+  const fetchNews = async () => {
+    try {
+      const response = await websiteNewsList();
+      setNewsData(response.results || []);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setIsLoaded(true);
+    }
   };
 
-  const updateNewsImage = (id: number, file: File | null) => {
-    setNews((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, image: file } : item)),
-    );
-  };
-
-  const handleAddNews = () =>
-    setNews((prev) => [...prev, createEmptyNewsItem()]);
-
-  const handleRemoveNews = (id: number) =>
-    setNews((prev) => prev.filter((item) => item.id !== id));
+  useEffect(() => {
+    fetchNews();
+  }, []);
 
   return (
     <CardLayout>
       <Stack spacing={2}>
         <ContainerTitle title="Новостной блок" base />
 
-        <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
-          <Box sx={{ flex: 1, minWidth: "220px" }}>
-            <BaseInputForm
-              label="Название"
-              fullWidth
-              placeholder="Новости"
-              value={sectionTitle}
-              handleChange={(e) => setSectionTitle(e.target.value)}
-            />
-          </Box>
-          <Box sx={{ flex: 1, minWidth: "220px" }}>
-            <BaseInputForm
-              label="Описание"
-              fullWidth
-              placeholder="Напишите"
-              value={sectionDescription}
-              handleChange={(e) => setSectionDescription(e.target.value)}
-            />
-          </Box>
-        </Box>
+        <CreateNewsCard onCreated={fetchNews} />
 
         <Stack spacing={2}>
-          {news.map((item) => (
-            <NewsCard
-              key={item.id}
-              item={item}
-              onChange={(field, value) => updateNews(item.id, field, value)}
-              onImageChange={(file) => updateNewsImage(item.id, file)}
-              onRemove={() => handleRemoveNews(item.id)}
-            />
-          ))}
+          {isLoaded &&
+            newsData.map((news) => (
+              <NewsCard
+                key={news.id}
+                news={news}
+                onUpdated={fetchNews}
+                onDeleted={fetchNews}
+              />
+            ))}
         </Stack>
-
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <BlackButton label="Добавить новый объект" onClick={handleAddNews} />
-        </Box>
       </Stack>
     </CardLayout>
   );

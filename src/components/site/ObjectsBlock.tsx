@@ -1,75 +1,58 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Box, IconButton, Stack } from "@mui/material";
 import CardLayout from "@/components/layouts/CardLayout";
 import ContainerTitle from "@/components/elements/ContainerTitle";
-import BaseInputForm from "@/components/elements/forms/BaseInputForm";
+import InputForm from "@/components/elements/forms/InputForm";
+import FormikForm from "@/components/elements/forms/FormikForm";
+import ConfirmModal from "@/components/elements/ConfirmModal";
 import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { BlackButton, RedButton } from "@/components/elements/buttons/Buttons";
+import { GreenButton, RedButton } from "@/components/elements/buttons/Buttons";
+import {
+  createWebsiteBuilding,
+  updateWebsiteBuilding,
+  deleteWebsiteBuilding,
+  websiteBuildingsList,
+} from "@/services/website-building.service";
+import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
+import useHandleFiles from "@/hooks/useHandleFiles";
+import { enqueueSnackbar } from "notistack";
 
-interface ObjectItem {
-  id: number;
-  name: string;
-  buttonLink: string;
-  handover: string;
-  status: string;
-  city: string;
-  apartmentsLeft: string;
-  image: File | null;
-  thumbnails: (File | null)[];
-  activeThumbnail: number;
-}
-
-let nextObjectId = 1;
-
-const createEmptyObject = (): ObjectItem => ({
-  id: nextObjectId++,
+const emptyBuildingValues = {
   name: "",
-  buttonLink: "",
   handover: "",
   status: "",
   city: "",
+  locationLink: "",
   apartmentsLeft: "",
-  image: null,
-  thumbnails: [null, null, null, null],
-  activeThumbnail: 0,
-});
+};
 
-function ObjectCard({
-  item,
-  onChange,
-  onImageChange,
-  onThumbnailChange,
-  onThumbnailSelect,
-  handleRemoveObject,
+function getImageSrc(image: any): string | null {
+  if (!image) return null;
+  return typeof image === "string" ? image : image?.file || null;
+}
+
+function BuildingFormFields({
+  imageUrl,
+  onPickImage,
+  onRemoveImage,
+  fileInputRef,
+  onImageFileChange,
 }: {
-  item: ObjectItem;
-  onChange: (field: keyof ObjectItem, value: string) => void;
-  onImageChange: (file: File | null) => void;
-  onThumbnailChange: (index: number, file: File) => void;
-  onThumbnailSelect: (index: number) => void;
-  handleRemoveObject: () => void;
+  imageUrl: string | null;
+  onPickImage: () => void;
+  onRemoveImage: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const thumbnailInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  const imageUrl = item.image ? URL.createObjectURL(item.image) : null;
-
   return (
-    <Box
-      sx={{
-        display: "flex",
-        gap: "1.5rem",
-        padding: "1rem",
-        borderRadius: "8px",
-        flexWrap: "wrap",
-      }}
-    >
+    <Box sx={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
       <Stack spacing={1} sx={{ width: "240px" }}>
         <Box
-          onClick={() => imageInputRef.current?.click()}
+          onClick={onPickImage}
           sx={{
             position: "relative",
             width: "100%",
@@ -82,66 +65,25 @@ function ObjectCard({
           }}
         >
           <input
-            ref={imageInputRef}
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onImageChange(file);
-            }}
+            onChange={onImageFileChange}
           />
         </Box>
 
-        <Box sx={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-          {item.thumbnails.map((thumb, index) => {
-            const thumbUrl = thumb ? URL.createObjectURL(thumb) : null;
-            return (
-              <Box
-                key={index}
-                onClick={() => {
-                  onThumbnailSelect(index);
-                  thumbnailInputRefs.current[index]?.click();
-                }}
-                sx={{
-                  width: "40px",
-                  height: "40px",
-                  borderRadius: "6px",
-                  background: thumbUrl ? `url(${thumbUrl})` : "#AEADAD",
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  cursor: "pointer",
-                  border:
-                    item.activeThumbnail === index
-                      ? "2px solid var(--mui-palette-info-main)"
-                      : "2px solid transparent",
-                }}
-              >
-                <input
-                  ref={(el) => {
-                    thumbnailInputRefs.current[index] = el;
-                  }}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) onThumbnailChange(index, file);
-                  }}
-                />
-              </Box>
-            );
-          })}
+        <Box sx={{ display: "flex", gap: "0.5rem" }}>
           <IconButton
             size="small"
-            onClick={() => imageInputRef.current?.click()}
+            onClick={onPickImage}
             sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
           >
             <GalleryEdit width={18} height={18} />
           </IconButton>
           <IconButton
             size="small"
-            onClick={() => onImageChange(null)}
+            onClick={onRemoveImage}
             sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
           >
             <TrashIcon width={18} height={18} />
@@ -159,132 +101,271 @@ function ObjectCard({
         }}
       >
         <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-          <BaseInputForm
-            label="Наименование объекта"
-            fullWidth
-            placeholder="Напишите"
-            value={item.name}
-            handleChange={(e) => onChange("name", e.target.value)}
-          />
-          <BaseInputForm
-            label="Здача"
-            fullWidth
-            placeholder="Напишите"
-            value={item.handover}
-            handleChange={(e) => onChange("handover", e.target.value)}
-          />
-          <BaseInputForm
-            label="Город"
-            fullWidth
-            placeholder="Напишите"
-            value={item.city}
-            handleChange={(e) => onChange("city", e.target.value)}
-          />
+          <InputForm label="Наименование объекта" fullWidth placeholder="Напишите" name="name" />
+          <InputForm label="Здача" fullWidth placeholder="Напишите" name="handover" />
+          <InputForm label="Город" fullWidth placeholder="Напишите" name="city" />
         </Stack>
         <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-          <BaseInputForm
-            label="Кнопка"
-            fullWidth
-            placeholder="Ссылка"
-            value={item.buttonLink}
-            handleChange={(e) => onChange("buttonLink", e.target.value)}
-          />
-          <BaseInputForm
-            label="Статус"
-            fullWidth
-            placeholder="Напишите"
-            value={item.status}
-            handleChange={(e) => onChange("status", e.target.value)}
-          />
-          <BaseInputForm
-            label="Осталось квартир"
-            fullWidth
-            value={item.apartmentsLeft}
-            handleChange={(e) => onChange("apartmentsLeft", e.target.value)}
-          />
+          <InputForm label="Кнопка" fullWidth placeholder="Ссылка" name="locationLink" />
+          <InputForm label="Статус" fullWidth placeholder="Напишите" name="status" />
+          <InputForm label="Осталось квартир" fullWidth name="apartmentsLeft" />
         </Stack>
-      </Box>
-      <Box>
-        <RedButton label="Удалить" onClick={handleRemoveObject} />
       </Box>
     </Box>
   );
 }
 
+function buildPayload(values: Record<string, any>, language: string) {
+  return {
+    name: { [language]: values.name },
+    handover: { [language]: values.handover },
+    status: { [language]: values.status },
+    city: { [language]: values.city },
+    location_link: values.locationLink,
+    apartments_left: Number(values.apartmentsLeft) || 0,
+  } as Record<string, unknown>;
+}
+
+function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
+  const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
+  const [creating, setCreating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageUrl = image ? URL.createObjectURL(image) : null;
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setImage(file);
+  };
+
+  const handleCreate = async (values: Record<string, any>, { resetForm }: any) => {
+    try {
+      setCreating(true);
+      const data = buildPayload(values, language.value);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.hero_image = uploadedDocument.id;
+      }
+      await createWebsiteBuilding(data);
+      enqueueSnackbar("Объект успешно создан.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      resetForm();
+      setImage(null);
+      onCreated();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при создании объекта.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <Box
+      sx={{
+        padding: "1rem",
+        borderRadius: "8px",
+        backgroundColor: "var(--mui-palette-background-paper)",
+      }}
+    >
+      <FormikForm init={emptyBuildingValues} handleSubmit={handleCreate}>
+        <Stack spacing={2}>
+          <BuildingFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={() => setImage(null)}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
+          </Box>
+        </Stack>
+      </FormikForm>
+    </Box>
+  );
+}
+
+function BuildingCard({
+  building,
+  onUpdated,
+  onDeleted,
+}: {
+  building: any;
+  onUpdated: () => void;
+  onDeleted: () => void;
+}) {
+  const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const existingImage = getImageSrc(building.hero_image);
+  const imageUrl = image ? URL.createObjectURL(image) : imageRemoved ? null : existingImage;
+
+  const initialValues = useMemo(
+    () => ({
+      name: building.name?.[language.value] || "",
+      handover: building.handover?.[language.value] || "",
+      status: building.status?.[language.value] || "",
+      city: building.city?.[language.value] || "",
+      locationLink: building.location_link || "",
+      apartmentsLeft: building.apartments_left != null ? String(building.apartments_left) : "",
+    }),
+    [building, language.value],
+  );
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(file);
+      setImageRemoved(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImage(null);
+    setImageRemoved(true);
+  };
+
+  const handleUpdate = async (values: Record<string, any>) => {
+    try {
+      setUpdating(true);
+      const data = buildPayload(values, language.value);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.hero_image = uploadedDocument.id;
+      } else if (imageRemoved) {
+        data.hero_image = "";
+      }
+      await updateWebsiteBuilding(data, building.id);
+      enqueueSnackbar("Объект успешно обновлён.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      onUpdated();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при обновлении объекта.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      setDeleting(true);
+      await deleteWebsiteBuilding(building.id);
+      enqueueSnackbar("Объект успешно удалён.", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      setConfirmOpen(false);
+      onDeleted();
+    } catch (err) {
+      console.log(err);
+      enqueueSnackbar("Ошибка при удалении объекта.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" },
+      });
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Box sx={{ padding: "1rem", borderRadius: "8px" }}>
+      <FormikForm
+        key={`${building.id}-${language.value}`}
+        init={initialValues}
+        handleSubmit={handleUpdate}
+      >
+        <Stack spacing={2}>
+          <BuildingFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={handleRemoveImage}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <RedButton
+              label="Удалить"
+              onClick={() => setConfirmOpen(true)}
+              loading={deleting}
+              disabled={deleting || updating}
+            />
+            <GreenButton
+              type="submit"
+              label="Сохранить"
+              loading={updating}
+              disabled={updating || deleting}
+            />
+          </Box>
+        </Stack>
+      </FormikForm>
+
+      <ConfirmModal
+        open={confirmOpen}
+        handleClose={() => setConfirmOpen(false)}
+        handleConfirm={handleDelete}
+        isDeleting={deleting}
+        question="Вы уверены?"
+        description="Вы действительно хотите удалить этот объект?"
+      />
+    </Box>
+  );
+}
+
 export default function ObjectsBlock() {
-  const [objects, setObjects] = useState<ObjectItem[]>([
-    createEmptyObject(),
-    createEmptyObject(),
-  ]);
+  const [buildingsData, setBuildingsData] = useState<any[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  const updateObject = (id: number, field: keyof ObjectItem, value: string) => {
-    setObjects((prev) =>
-      prev.map((obj) => (obj.id === id ? { ...obj, [field]: value } : obj)),
-    );
+  const fetchBuildings = async () => {
+    try {
+      const response = await websiteBuildingsList();
+      setBuildingsData(response.results || []);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setIsLoaded(true);
+    }
   };
 
-  const updateObjectImage = (id: number, file: File | null) => {
-    setObjects((prev) =>
-      prev.map((obj) => (obj.id === id ? { ...obj, image: file } : obj)),
-    );
-  };
-
-  const updateThumbnail = (id: number, index: number, file: File) => {
-    setObjects((prev) =>
-      prev.map((obj) =>
-        obj.id === id
-          ? {
-              ...obj,
-              thumbnails: obj.thumbnails.map((thumb, i) =>
-                i === index ? file : thumb,
-              ),
-            }
-          : obj,
-      ),
-    );
-  };
-
-  const selectThumbnail = (id: number, index: number) => {
-    setObjects((prev) =>
-      prev.map((obj) =>
-        obj.id === id ? { ...obj, activeThumbnail: index } : obj,
-      ),
-    );
-  };
-
-  const handleAddObject = () =>
-    setObjects((prev) => [...prev, createEmptyObject()]);
-
-  const handleRemoveObject = (index: number) =>
-    setObjects((prev) => prev.filter((_, i) => i !== index));
+  useEffect(() => {
+    fetchBuildings();
+  }, []);
 
   return (
     <CardLayout>
       <Stack spacing={2}>
         <ContainerTitle title="Объекты блок" base />
 
-        <Stack spacing={2}>
-          {objects.map((item, index) => (
-            <ObjectCard
-              key={item.id}
-              item={item}
-              onChange={(field, value) => updateObject(item.id, field, value)}
-              onImageChange={(file) => updateObjectImage(item.id, file)}
-              onThumbnailChange={(index, file) =>
-                updateThumbnail(item.id, index, file)
-              }
-              onThumbnailSelect={(index) => selectThumbnail(item.id, index)}
-              handleRemoveObject={() => handleRemoveObject(index)}
-            />
-          ))}
-        </Stack>
+        <CreateBuildingCard onCreated={fetchBuildings} />
 
-        <Box sx={{ display: "flex", justifyContent: "center", gap: "1rem" }}>
-          <BlackButton
-            label="Добавить новый объект"
-            onClick={handleAddObject}
-          />
-        </Box>
+        <Stack spacing={2}>
+          {isLoaded &&
+            buildingsData.map((building) => (
+              <BuildingCard
+                key={building.id}
+                building={building}
+                onUpdated={fetchBuildings}
+                onDeleted={fetchBuildings}
+              />
+            ))}
+        </Stack>
       </Stack>
     </CardLayout>
   );
