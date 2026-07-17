@@ -1,11 +1,12 @@
-import { createDocument, deleteDocument } from "@/services/document.service";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { createDocument, deleteDocument, updateDocument } from "@/services/document.service";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useState } from "react";
 const maxSizeBytes = 5 * 1024 * 1024;
 
 export default function useHandleFiles(fileSize = maxSizeBytes) {
   const [deleting, setDeleting] = useState(false);
-  const uploadFile = useCallback(async (file: File) => {
+  const uploadFile = useCallback(async (file: File, description?: string) => {
     if (file.size > fileSize) {
       enqueueSnackbar("File size exceeds 5MB", {
         variant: "error",
@@ -15,8 +16,15 @@ export default function useHandleFiles(fileSize = maxSizeBytes) {
     }
     const fd = new FormData();
     fd.append("file", file);
+    fd.append("description", description ?? "");
 
     return await createDocument(fd);
+  }, []);
+
+  const updateFile = useCallback(async (data: any, id: string) => {
+    if (data) {
+      await updateDocument(data, id);
+    }
   }, []);
 
   const deleteFile = useCallback(async (id: string) => {
@@ -40,6 +48,7 @@ export default function useHandleFiles(fileSize = maxSizeBytes) {
   }, []);
 
   return {
+    updateFile,
     uploadFile,
     deleteFile,
     deleting

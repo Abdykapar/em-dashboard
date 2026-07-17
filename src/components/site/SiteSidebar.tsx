@@ -14,8 +14,8 @@ import {
 export const SECTIONS = [
   { key: "main", label: "Главная", href: "/site-admin" },
   { key: "about", label: "О нас", href: "/site-admin/about" },
-  { key: "vacancies", label: "Вакансии", href: "/site-admin/vacancies" },
-  { key: "title", label: "Название" },
+  { key: "objects", label: "Объекты", href: "/site-admin/objects" },
+  { key: "vacancies", label: "Вакансии", href: "/site-admin/vacancies" }
 ];
 
 function DragHandleIcon() {

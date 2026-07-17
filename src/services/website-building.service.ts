@@ -3,8 +3,17 @@ import { RequestResponse } from "@/types";
 import { apiFetch } from "./http";
 import { ObjectToQueryString } from "@/utils/helpers";
 
+export interface WebsiteBuildingCardItem {
+  title: {
+    ru: string;
+    ky: string;
+    en: string;
+  };
+  photo: string;
+}
+
 export interface WebsiteBuildingInterface {
-  advantages: string;
+  advantages: string[];
   apartments_left: number;
   building: string;
   city: {
@@ -12,9 +21,9 @@ export interface WebsiteBuildingInterface {
     ky: string;
     en: string;
   };
-  construction_reports: string;
-  description_info: string;
-  description_photos: string;
+  construction_reports: WebsiteBuildingCardItem[];
+  description_info: string[];
+  description_photos: string[];
   description_text: {
     ru: string;
     ky: string;
@@ -26,8 +35,8 @@ export interface WebsiteBuildingInterface {
     en: string;
   };
   discount_percent: number;
-  documents: string;
-  gallery: string;
+  documents: WebsiteBuildingCardItem[];
+  gallery: string[];
   handover: {
     ru: string;
     ky: string;
@@ -49,13 +58,13 @@ export interface WebsiteBuildingInterface {
   is_active: true;
   location_link: string;
   master_plan: string;
-  media_links: string;
+  media_links: string[];
   name: {
     ru: string;
     ky: string;
     en: string;
   };
-  nearby: string;
+  nearby: WebsiteBuildingCardItem[];
   numbers: string;
   order: number;
   status: {

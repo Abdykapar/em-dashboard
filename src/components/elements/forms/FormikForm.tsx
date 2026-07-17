@@ -25,6 +25,7 @@ export default function FormikForm({
       initialValues={init}
       validationSchema={validationSchema}
       onSubmit={handleSubmit}
+      enableReinitialize
     >
       {({ handleSubmit: _handleSubmit, errors }) => {
         console.log('errors', errors);

@@ -47,10 +47,10 @@ function ReviewFormFields() {
   );
 }
 
-function buildPayload(values: Record<string, any>, language: string) {
+function buildPayload(values: Record<string, any>, language: string, review?: Record<string, any>) {
   return {
     name: values.name,
-    text: { [language]: values.text },
+    text: { ...review?.text, [language]: values.text },
   } as Record<string, unknown>;
 }
 
@@ -117,7 +117,7 @@ function ReviewCard({
   const handleUpdate = async (values: Record<string, any>) => {
     try {
       setUpdating(true);
-      const data = buildPayload(values, language.value);
+      const data = buildPayload(values, language.value, review);
       await updateWebsiteReviews(data, review.id);
       enqueueSnackbar("Отзыв успешно обновлён.", {
         variant: "success",

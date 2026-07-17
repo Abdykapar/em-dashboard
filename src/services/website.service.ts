@@ -27,7 +27,7 @@ export interface WebSiteHomeInterface {
     {
       lat: number;
       lng: number;
-    },
+    }
   ];
   news_description: {
     ru: string;
@@ -40,7 +40,7 @@ export interface WebSiteHomeInterface {
     en: string;
   };
   phones: [string];
-  photos: string;
+  photos: string[];
   primary_button: string;
   secondary_button: string;
   socials: string;

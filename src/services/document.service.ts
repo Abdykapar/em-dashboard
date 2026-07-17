@@ -51,3 +51,11 @@ export async function createDocument(data: FormData): Promise<DocumentInterface>
     body: data
   });
 }
+
+export async function updateDocument(data: object, id: string): Promise<RequestResponse<DocumentInterface>> {
+  return apiFetch(`documents/${id}/update/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    auth: { token: undefined }
+  });
+}

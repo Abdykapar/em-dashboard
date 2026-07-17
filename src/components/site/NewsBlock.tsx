@@ -2,7 +2,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, IconButton, Stack } from "@mui/material";
+import { Box, FormControlLabel, IconButton, Stack, Switch } from "@mui/material";
+import { useFormikContext } from "formik";
 import CardLayout from "@/components/layouts/CardLayout";
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import InputForm from "@/components/elements/forms/InputForm";
@@ -25,11 +26,24 @@ import { enqueueSnackbar } from "notistack";
 const emptyNewsValues = {
   title: "",
   description: "",
+  useful: false
 };
 
 function getImageSrc(image: any): string | null {
   if (!image) return null;
   return typeof image === "string" ? image : image?.file || null;
+}
+
+function UsefulSwitch({ name }: { name: string }) {
+  const { values, setFieldValue } = useFormikContext<Record<string, any>>();
+  const checked = Boolean(values[name]);
+
+  return (
+    <FormControlLabel
+      control={<Switch checked={checked} onChange={(e) => setFieldValue(name, e.target.checked)} />}
+      label="ПОЛЕЗНОЕ"
+    />
+  );
 }
 
 function NewsFormFields({
@@ -45,62 +59,65 @@ function NewsFormFields({
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
+  const { values } = useFormikContext<Record<string, any>>();
+  const isUseful = Boolean(values.useful);
+
   return (
-    <Box sx={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
-      <Stack spacing={1} sx={{ width: "240px" }}>
-        <Box
-          onClick={onPickImage}
-          sx={{
-            width: "100%",
-            height: "180px",
-            borderRadius: "8px",
-            background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            cursor: "pointer",
-          }}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={onImageFileChange}
-          />
-        </Box>
+    <Stack spacing={2}>
+      <UsefulSwitch name="useful" />
+      <Box sx={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+        {!isUseful && (
+          <Stack spacing={1} sx={{ width: "240px" }}>
+            <Box
+              onClick={onPickImage}
+              sx={{
+                width: "100%",
+                height: "180px",
+                borderRadius: "8px",
+                background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                cursor: "pointer"
+              }}
+            >
+              <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={onImageFileChange} />
+            </Box>
 
-        <Box sx={{ display: "flex", gap: "0.5rem" }}>
-          <IconButton
-            size="small"
-            onClick={onPickImage}
-            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
-          >
-            <GalleryEdit width={18} height={18} />
-          </IconButton>
-          <IconButton
-            size="small"
-            onClick={onRemoveImage}
-            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
-          >
-            <TrashIcon width={18} height={18} />
-          </IconButton>
-        </Box>
-      </Stack>
+            <Box sx={{ display: "flex", gap: "0.5rem" }}>
+              <IconButton
+                size="small"
+                onClick={onPickImage}
+                sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+              >
+                <GalleryEdit width={18} height={18} />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={onRemoveImage}
+                sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+              >
+                <TrashIcon width={18} height={18} />
+              </IconButton>
+            </Box>
+          </Stack>
+        )}
 
-      <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-        <InputForm label="Название" fullWidth placeholder="Напишите" name="title" />
-        <Box sx={{ flex: 1, minWidth: "220px" }}>
-          <TextAreaForm label="Описание" fullWidth name="description" />
-        </Box>
-      </Stack>
-    </Box>
+        <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
+          <InputForm label="Название" fullWidth placeholder="Напишите" name="title" />
+          <Box sx={{ flex: 1, minWidth: "220px" }}>
+            <TextAreaForm label="Описание" fullWidth name="description" />
+          </Box>
+        </Stack>
+      </Box>
+    </Stack>
   );
 }
 
-function buildPayload(values: Record<string, any>, language: string) {
+function buildPayload(values: Record<string, any>, language: string, news?: Record<string, any>) {
   return {
-    title: { [language]: values.title },
-    description: { [language]: values.description },
+    title: { ...news?.title, [language]: values.title },
+    description: { ...news?.description, [language]: values.description },
+    source: values.useful ? "useful" : ""
   } as Record<string, unknown>;
 }
 
@@ -121,7 +138,7 @@ function CreateNewsCard({ onCreated }: { onCreated: () => void }) {
     try {
       setCreating(true);
       const data = buildPayload(values, language.value);
-      if (image) {
+      if (!values.useful && image) {
         const uploadedDocument = await uploadFile(image);
         data.cover = uploadedDocument.id;
       }
@@ -195,8 +212,9 @@ function NewsCard({
     () => ({
       title: news.title?.[language.value] || "",
       description: news.description?.[language.value] || "",
+      useful: news.source === "useful"
     }),
-    [news, language.value],
+    [news, language.value]
   );
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,14 +233,18 @@ function NewsCard({
   const handleUpdate = async (values: Record<string, any>) => {
     try {
       setUpdating(true);
-      const data = buildPayload(values, language.value);
-      if (image) {
+      const data = buildPayload(values, language.value, news);
+      if (values.useful) {
+        data.cover = "";
+      } else if (image) {
         const uploadedDocument = await uploadFile(image);
         data.cover = uploadedDocument.id;
       } else if (imageRemoved) {
         data.cover = "";
       }
       await updateWebsiteNews(data, news.id);
+      setImage(null);
+      setImageRemoved(false);
       enqueueSnackbar("Новость успешно обновлена.", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },

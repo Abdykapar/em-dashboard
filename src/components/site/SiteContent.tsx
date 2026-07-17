@@ -12,7 +12,6 @@ import FormikForm from "@/components/elements/forms/FormikForm";
 import BaseText from "@/components/elements/Texts";
 import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
-import ObjectsBlock from "@/components/site/ObjectsBlock";
 import NewsBlock from "@/components/site/NewsBlock";
 import ReviewsBlock from "@/components/site/ReviewsBlock";
 import PlusIcon from "../icons/PlusIcon";
@@ -22,11 +21,10 @@ import { enqueueSnackbar } from "notistack";
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
 import useHandleFiles from "@/hooks/useHandleFiles";
 import * as yup from "yup";
-
-interface StatItem {
-  number: string;
-  text: string;
-}
+import TextAreaForm from "../elements/forms/TextAreaForm";
+import { GalleryPhoto, GallerySelect, normalizeGalleryPhoto } from "./GalleryShared";
+import handleApiError from "@/utils/handleApiError";
+import Statistics, { StatItem } from "./StatisticsField";
 
 interface MainFormValues {
   main_text: string;
@@ -106,65 +104,6 @@ function PhoneNumbers({ name }: { name: string }) {
   );
 }
 
-function Statistics({ name }: { name: string }) {
-  const { values, setFieldValue } = useFormikContext<Record<string, any>>();
-  const stats: StatItem[] = values[name];
-  const onStatsChange = (newStats: StatItem[]) => setFieldValue(name, newStats);
-
-  return (
-    <Stack spacing={2}>
-      <BaseText>Статистика</BaseText>
-      {stats.map((stat, index) => (
-        <Box key={index} sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
-          <BaseInputForm
-            label="Число"
-            fullWidth
-            value={stat.number}
-            handleChange={(e) => {
-              const newStats = [...stats];
-              newStats[index].number = e.target.value;
-              onStatsChange(newStats);
-            }}
-          />
-          <BaseInputForm
-            label="Текст"
-            fullWidth
-            value={stat.text}
-            handleChange={(e) => {
-              const newStats = [...stats];
-              newStats[index].text = e.target.value;
-              onStatsChange(newStats);
-            }}
-          />
-          {index > 0 && (
-            <IconButton
-              onClick={() => {
-                const newStats = stats.filter((_, i) => i !== index);
-                onStatsChange(newStats);
-              }}
-              size="small"
-              disabled={stats.length <= 1}
-            >
-              <TrashIcon />
-            </IconButton>
-          )}
-        </Box>
-      ))}
-      {stats.length < 5 && (
-        <Box sx={{ display: "flex", gap: "1rem" }}>
-          <IconButton
-            onClick={() => onStatsChange([...stats, { number: "", text: "" }])}
-            size="small"
-            disabled={stats.length >= 5}
-          >
-            <PlusIcon />
-          </IconButton>
-        </Box>
-      )}
-    </Stack>
-  );
-}
-
 export default function SiteContent() {
   const { language } = useSiteAdminContext();
 
@@ -180,23 +119,96 @@ export default function SiteContent() {
   }, [image, existingImage, imageRemoved]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { uploadFile } = useHandleFiles();
+  const { uploadFile, deleteFile } = useHandleFiles();
+
+  const [pendingPhotos, setPendingPhotos] = useState<File[]>([]);
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+
+  const fetchData = async () => {
+    try {
+      const data = await getWebsiteHome();
+      setSiteData(data as unknown as Record<string, any>);
+      const mainImage = (data as any)?.main_image;
+      setExistingImage(typeof mainImage === "string" ? mainImage : mainImage?.file || null);
+      const photos = ((data as any)?.photos || [])
+        .map(normalizeGalleryPhoto)
+        .filter((photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null);
+      setGalleryPhotos(photos);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setIsLoaded(true);
+    }
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getWebsiteHome();
-        setSiteData(data as unknown as Record<string, any>);
-        const mainImage = (data as any)?.main_image;
-        setExistingImage(typeof mainImage === "string" ? mainImage : mainImage?.file || null);
-      } catch (err) {
-        console.log(err);
-      } finally {
-        setIsLoaded(true);
-      }
-    };
     fetchData();
   }, []);
+
+  const MAX_SITE_PHOTOS = 10;
+
+  const savePhotos = async (photos: GalleryPhoto[]) => {
+    await updateWebsiteHome({ photos: photos.map((photo) => photo.id) });
+  };
+
+  const handlePhotosChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    if (pendingPhotos.length + galleryPhotos.length + files.length > MAX_SITE_PHOTOS) {
+      enqueueSnackbar(`Вы можете загрузить не более ${MAX_SITE_PHOTOS} фото`, {
+        variant: "warning",
+        anchorOrigin: { vertical: "top", horizontal: "right" }
+      });
+      e.target.value = "";
+      return;
+    }
+
+    setPendingPhotos((prev) => [...prev, ...Array.from(files)]);
+    e.target.value = "";
+  };
+
+  const handlePendingPhotoDelete = (index: number) => {
+    setPendingPhotos((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleGalleryPhotoDelete = async (photo: GalleryPhoto) => {
+    try {
+      const success = await deleteFile(photo.id);
+      if (!success) return;
+
+      const nextPhotos = galleryPhotos.filter((p) => p.id !== photo.id);
+      await savePhotos(nextPhotos);
+      setGalleryPhotos(nextPhotos);
+    } catch (err) {
+      handleApiError(err);
+    }
+  };
+
+  const handleUploadPhotos = async () => {
+    if (pendingPhotos.length === 0) return;
+
+    setUploadingPhotos(true);
+    try {
+      const uploaded = await Promise.all(pendingPhotos.map((file) => uploadFile(file)));
+      const nextPhotos = [
+        ...galleryPhotos,
+        ...uploaded.map((document) => ({ id: document.id, file: document.file }))
+      ];
+      await savePhotos(nextPhotos);
+      setGalleryPhotos(nextPhotos);
+      setPendingPhotos([]);
+      enqueueSnackbar("Фото успешно загружены", {
+        variant: "success",
+        anchorOrigin: { vertical: "top", horizontal: "right" }
+      });
+    } catch (err) {
+      handleApiError(err);
+    } finally {
+      setUploadingPhotos(false);
+    }
+  };
 
   const initialValues: MainFormValues = useMemo(
     () => ({
@@ -235,8 +247,8 @@ export default function SiteContent() {
     try {
       setIsSaving(true);
       const data: Record<string, unknown> = {
-        main_text: { [language.value]: values.main_text },
-        main_description: { [language.value]: values.main_description },
+        main_text: { ...siteData?.main_text, [language.value]: values.main_text },
+        main_description: { ...siteData?.main_description, [language.value]: values.main_description },
         phones: values.phones.filter((i) => i),
         whatsapp: values.whatsapp,
         facebook: values.facebook,
@@ -251,6 +263,9 @@ export default function SiteContent() {
         data.main_image = "";
       }
       await updateWebsiteHome(data);
+      setImage(null);
+      setImageRemoved(false);
+      await fetchData();
       enqueueSnackbar("Данные успешно сохранены.", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" }
@@ -287,11 +302,10 @@ export default function SiteContent() {
         >
           <Stack spacing={3}>
             <ContainerTitle title="Главный блок" base />
-
             <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
               <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
                 <InputForm label="Главный текст" fullWidth name="main_text" />
-                <InputForm label="Описание" fullWidth name="main_description" />
+                <TextAreaForm label="Описание" fullWidth name="main_description" />
                 <PhoneNumbers name="phones" />
 
                 <Statistics name="statistics" />
@@ -358,6 +372,18 @@ export default function SiteContent() {
               </Stack>
             </Box>
 
+            <GallerySelect
+              title="ГАЛЕРЕЯ"
+              onPhotosChange={handlePhotosChange}
+              onUploadPhotos={handleUploadPhotos}
+              pendingPhotos={pendingPhotos}
+              uploading={uploadingPhotos}
+              galleryPhotos={galleryPhotos}
+              onGalleryPhotoDelete={handleGalleryPhotoDelete}
+              onPendingPhotoDelete={handlePendingPhotoDelete}
+              maxPhotos={MAX_SITE_PHOTOS}
+            />
+
             <Box
               sx={{
                 display: "flex",
@@ -370,8 +396,6 @@ export default function SiteContent() {
           </Stack>
         </FormikForm>
       </CardLayout>
-
-      <ObjectsBlock />
 
       <NewsBlock />
 
