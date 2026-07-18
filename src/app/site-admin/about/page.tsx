@@ -1,3 +1,5 @@
+"use client";
+
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteSidebar from "@/components/site/SiteSidebar";
 import AboutUsContent from "@/components/site/AboutUsContent";
