@@ -260,7 +260,7 @@ export default function SiteContent() {
           instagram: values.socials.instagram,
           telegram: values.socials.telegram
         },
-        statistics: values.statistics.filter((i) => i.number || i.text)
+        statistics: values.statistics.filter((i) => i.number || i.label)
       };
       if (image) {
         const uploadedDocument = await uploadFile(image);

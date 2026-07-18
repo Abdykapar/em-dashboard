@@ -11,7 +11,7 @@ import PlusIcon from "@/components/icons/PlusIcon";
 
 export interface StatItem {
   number: string;
-  text: string;
+  label: string;
 }
 
 const MAX_STATISTICS = 5;
@@ -39,10 +39,10 @@ export default function Statistics({ name }: { name: string }) {
           <BaseInputForm
             label="Текст"
             fullWidth
-            value={stat.text}
+            value={stat.label}
             handleChange={(e) => {
               const newStats = [...stats];
-              newStats[index] = { ...newStats[index], text: e.target.value };
+              newStats[index] = { ...newStats[index], label: e.target.value };
               onStatsChange(newStats);
             }}
           />
@@ -63,7 +63,7 @@ export default function Statistics({ name }: { name: string }) {
       {stats.length < MAX_STATISTICS && (
         <Box sx={{ display: "flex", gap: "1rem" }}>
           <IconButton
-            onClick={() => onStatsChange([...stats, { number: "", text: "" }])}
+            onClick={() => onStatsChange([...stats, { number: "", label: "" }])}
             size="small"
             disabled={stats.length >= MAX_STATISTICS}
           >
