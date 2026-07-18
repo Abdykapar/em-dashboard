@@ -30,10 +30,12 @@ interface MainFormValues {
   main_text: string;
   main_description: string;
   phones: string[];
-  whatsapp: string;
-  facebook: string;
-  instagram: string;
-  telegram: string;
+  socials: {
+    whatsapp: string;
+    facebook: string;
+    instagram: string;
+    telegram: string;
+  };
   statistics: StatItem[];
 }
 
@@ -41,10 +43,12 @@ const schema = yup.object().shape({
   main_text: yup.string().required("Обязательное поле"),
   main_description: yup.string().required("Обязательное поле"),
   phones: yup.array().of(yup.string()).max(3, "Максимум три номера телефона"),
-  whatsapp: yup.string().url("Неверный формат ссылки").nullable(),
-  facebook: yup.string().url("Неверный формат ссылки").nullable(),
-  instagram: yup.string().url("Неверный формат ссылки").nullable(),
-  telegram: yup.string().url("Неверный формат ссылки").nullable(),
+  socials: yup.object().shape({
+    whatsapp: yup.string(),
+    facebook: yup.string(),
+    instagram: yup.string(),
+    telegram: yup.string()
+  }),
   statistics: yup
     .array()
     .of(
@@ -215,13 +219,13 @@ export default function SiteContent() {
       main_text: siteData?.main_text?.[language.value] || "",
       main_description: siteData?.main_description?.[language.value] || "",
       phones: siteData?.phones?.length ? siteData.phones : [""],
-      whatsapp: siteData?.whatsapp || "",
-      facebook: siteData?.facebook || "",
-      instagram: siteData?.instagram || "",
-      telegram: siteData?.telegram || "",
-      statistics: siteData?.statistics?.length
-        ? siteData.statistics
-        : [{ number: "", text: "" }]
+      socials: {
+        whatsapp: siteData?.socials?.whatsapp || "",
+        facebook: siteData?.socials?.facebook || "",
+        instagram: siteData?.socials?.instagram || "",
+        telegram: siteData?.socials?.telegram || ""
+      },
+      statistics: siteData?.statistics?.length ? siteData.statistics : [{ number: "", text: "" }]
     }),
     [siteData, language.value]
   );
@@ -250,10 +254,12 @@ export default function SiteContent() {
         main_text: { ...siteData?.main_text, [language.value]: values.main_text },
         main_description: { ...siteData?.main_description, [language.value]: values.main_description },
         phones: values.phones.filter((i) => i),
-        whatsapp: values.whatsapp,
-        facebook: values.facebook,
-        instagram: values.instagram,
-        telegram: values.telegram,
+        socials: {
+          whatsapp: values.socials.whatsapp,
+          facebook: values.socials.facebook,
+          instagram: values.socials.instagram,
+          telegram: values.socials.telegram
+        },
         statistics: values.statistics.filter((i) => i.number || i.text)
       };
       if (image) {
@@ -312,10 +318,10 @@ export default function SiteContent() {
               </Stack>
 
               <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-                <InputForm label="Whatsapp" fullWidth placeholder="Ссылка" name="whatsapp" />
-                <InputForm label="Facebook" fullWidth placeholder="Ссылка" name="facebook" />
-                <InputForm label="Instagram" fullWidth placeholder="Ссылка" name="instagram" />
-                <InputForm label="Telegram" fullWidth placeholder="Ссылка" name="telegram" />
+                <InputForm label="Whatsapp" fullWidth placeholder="Ссылка" name="socials.whatsapp" />
+                <InputForm label="Facebook" fullWidth placeholder="Ссылка" name="socials.facebook" />
+                <InputForm label="Instagram" fullWidth placeholder="Ссылка" name="socials.instagram" />
+                <InputForm label="Telegram" fullWidth placeholder="Ссылка" name="socials.telegram" />
               </Stack>
 
               <Stack spacing={2} sx={{ width: "280px" }}>

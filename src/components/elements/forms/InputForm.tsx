@@ -2,7 +2,7 @@
 import { Box, Stack } from '@mui/material';
 import React, { useMemo } from 'react';
 import BaseText from '../Texts';
-import { useFormikContext } from 'formik';
+import { getIn, useFormikContext } from 'formik';
 import CustomErrorMessage from './CustomErrorMessage';
 
 export default function InputForm({
@@ -31,7 +31,7 @@ export default function InputForm({
 
   const fieldValue = useMemo(() => {
     if (name) {
-      return values?.[name] ?? '';
+      return getIn(values, name) ?? '';
     }
     return '';
   }, [name, values]);
@@ -100,7 +100,7 @@ export default function InputForm({
           name={name}
         />
       </Box>
-      {errors?.[name || ''] && <CustomErrorMessage message={errors[name ?? '']} />}
+      {name && getIn(errors, name) && <CustomErrorMessage message={getIn(errors, name)} />}
     </Stack>
   );
 }
