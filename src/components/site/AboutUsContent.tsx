@@ -89,7 +89,7 @@ function buildPayload(values: Record<string, any>, language: string, aboutData?:
   return {
     main_text: { ...aboutData?.main_text, [language]: values.main_text },
     description: { ...aboutData?.description, [language]: values.description },
-    statistics: (values.statistics || []).filter((s: StatItem) => s.number || s.text),
+    statistics: (values.statistics || []).filter((s: StatItem) => s.number || s.label),
     management_title_1: { ...aboutData?.management_title_1, [language]: values.management_title_1 },
     management_title_2: { ...aboutData?.management_title_2, [language]: values.management_title_2 },
     management_description_1: {
@@ -202,7 +202,7 @@ export default function AboutUsContent() {
     () => ({
       main_text: aboutData?.main_text?.[language.value] || "",
       description: aboutData?.description?.[language.value] || "",
-      statistics: aboutData?.statistics?.length ? aboutData.statistics : [{ number: "", text: "" }],
+      statistics: aboutData?.statistics?.length ? aboutData.statistics : [{ number: "", label: "" }],
       management_title_1: aboutData?.management_title_1?.[language.value] || "",
       management_title_2: aboutData?.management_title_2?.[language.value] || "",
       management_description_1: aboutData?.management_description_1?.[language.value] || "",
