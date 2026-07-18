@@ -22,6 +22,7 @@ import PresentationIcon from "@/components/icons/PresentationIcon";
 import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import MedalIcon from "@/components/icons/MedalIcon";
 import JournalIcon from "@/components/icons/JournalIcon";
+import { WebhookIcon } from "lucide-react";
 
 export const roles = [
   {
@@ -174,31 +175,26 @@ export const PERMISSIONS = {
   EMPLOYEE: "users",
   SETTINGS: "settings",
   JOURNAL: "logs",
-  // ADMIN_CLIENTS: "admin_clients"
+  WEBSITE: "website"
 };
 
 export const PERMISSION_MAINS = {
   [PERMISSIONS.MAIN]: ["full_main_access"],
   [PERMISSIONS.ACCOUNTING]: ["full_accounting_access"],
   [PERMISSIONS.ANALYTICS]: ["full_analytics_access"],
-  [PERMISSIONS.STAFF_REQUESTS]: [
-    "full_staff_requests_access",
-    "manage_staff_requests",
-  ],
+  [PERMISSIONS.STAFF_REQUESTS]: ["full_staff_requests_access", "manage_staff_requests"],
   [PERMISSIONS.USERS]: ["full_users_access"],
   [PERMISSIONS.ISSUES]: ["full_issues_access"],
   [PERMISSIONS.DOCUMENTS]: ["full_documents_access", "view_documents"],
   // [PERMISSIONS.OBJECTS]: ["objects"],
   [PERMISSIONS.NOTEPADS]: ["full_notepads_access"],
   [PERMISSIONS.CHAT]: ["full_chat_access", "manage_chat"],
-  [PERMISSIONS.SALES_FUNNELS]: [
-    "full_sales_funnels_access",
-    "manage_sales_funnels",
-  ],
+  [PERMISSIONS.SALES_FUNNELS]: ["full_sales_funnels_access", "manage_sales_funnels"],
   [PERMISSIONS.SIGNATURES]: ["full_signatures_access"],
   [PERMISSIONS.ROLES]: ["full_roles_access"],
   [PERMISSIONS.CLIENTS]: ["full_clients_access"],
   [PERMISSIONS.BUILDINGS]: ["full_buildings_access", "manage_buildings"],
+  [PERMISSIONS.WEBSITE]: ["full_website_access"]
 };
 
 export function filterModulesByMainPermissions<
@@ -232,6 +228,7 @@ export const permissionLabels: Record<string, string> = {
   buildings: "Объекты",
   admin_clients: "Админ Клиенты",
   logs: "Журнал действий",
+  website: "Website"
 };
 
 export const extraFunctionPermissions = {
@@ -324,6 +321,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.SETTINGS]: "/settings",
   [PERMISSIONS.JOURNAL]: "/journal",
   [PERMISSIONS.ISSUES]: "/tasks",
+  [PERMISSIONS.WEBSITE]: "/site-admin"
 };
 
 export const menuItems = [
@@ -453,6 +451,12 @@ export const menuItems = [
     Icon: ObjectsIcon
   },
   {
+    key: PERMISSIONS.WEBSITE,
+    name: "Website",
+    Icon: WebhookIcon,
+    href: "site-admin"
+  },
+  {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
@@ -508,6 +512,7 @@ export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.ROLES],
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
   PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS],
+  PERMISSIONS_LINKS[PERMISSIONS.WEBSITE]
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = [
