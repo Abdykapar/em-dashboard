@@ -12,6 +12,7 @@ export function PaymentScheduleTable({ paymentSchedule }: { paymentSchedule?: an
     const currentDate = new Date();
     const paymentDate = new Date(payment_date);
     if (status === "paid") return "green";
+    if (status === "overpay") return "blue";
     if (currentDate > paymentDate) return "red";
     return "";
   };
