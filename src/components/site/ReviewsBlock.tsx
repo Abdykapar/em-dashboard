@@ -11,6 +11,8 @@ import FormikForm from "@/components/elements/forms/FormikForm";
 import ConfirmModal from "@/components/elements/ConfirmModal";
 import ArrowLeft2Icon from "@/components/icons/ArrowLeft2Icon";
 import ArrowRight2Icon from "@/components/icons/ArrowRight2Icon";
+import GalleryEdit from "@/components/icons/GalleryEdit";
+import TrashIcon from "@/components/icons/TrashIcon";
 import { GreenButton, RedButton } from "@/components/elements/buttons/Buttons";
 import {
   createWebsiteReviews,
@@ -19,12 +21,18 @@ import {
   websiteReviewsList,
 } from "@/services/website-reviews.service";
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
+import useHandleFiles from "@/hooks/useHandleFiles";
 import { enqueueSnackbar } from "notistack";
 
 const emptyReviewValues = {
   name: "",
   text: "",
 };
+
+function getImageSrc(image: any): string | null {
+  if (!image) return null;
+  return typeof image === "string" ? image : image?.file || null;
+}
 
 const cardSx = {
   width: "280px",
@@ -38,9 +46,55 @@ const cardSx = {
   },
 };
 
-function ReviewFormFields() {
+function ReviewFormFields({
+  imageUrl,
+  onPickImage,
+  onRemoveImage,
+  fileInputRef,
+  onImageFileChange,
+}: {
+  imageUrl: string | null;
+  onPickImage: () => void;
+  onRemoveImage: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
   return (
     <>
+      <Stack spacing={1} alignItems="center">
+        <Box
+          onClick={onPickImage}
+          sx={{
+            width: "72px",
+            height: "72px",
+            borderRadius: "50%",
+            background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            cursor: "pointer",
+          }}
+        >
+          <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={onImageFileChange} />
+        </Box>
+
+        <Box sx={{ display: "flex", gap: "0.5rem" }}>
+          <IconButton
+            size="small"
+            onClick={onPickImage}
+            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+          >
+            <GalleryEdit width={18} height={18} />
+          </IconButton>
+          <IconButton
+            size="small"
+            onClick={onRemoveImage}
+            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+          >
+            <TrashIcon width={18} height={18} />
+          </IconButton>
+        </Box>
+      </Stack>
+
       <InputForm label="Имя" fullWidth placeholder="Напишите" name="name" />
       <TextAreaForm label="Текст" fullWidth placeholder="Напишите" name="text" />
     </>
@@ -56,18 +110,32 @@ function buildPayload(values: Record<string, any>, language: string, review?: Re
 
 function CreateReviewCard({ onCreated }: { onCreated: () => void }) {
   const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
   const [creating, setCreating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageUrl = image ? URL.createObjectURL(image) : null;
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setImage(file);
+  };
 
   const handleCreate = async (values: Record<string, any>, { resetForm }: any) => {
     try {
       setCreating(true);
       const data = buildPayload(values, language.value);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.avatar = uploadedDocument.id;
+      }
       await createWebsiteReviews(data);
       enqueueSnackbar("Отзыв успешно создан.", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },
       });
       resetForm();
+      setImage(null);
       onCreated();
     } catch (err) {
       console.log(err);
@@ -84,7 +152,13 @@ function CreateReviewCard({ onCreated }: { onCreated: () => void }) {
     <Stack spacing={2} sx={cardSx}>
       <FormikForm init={emptyReviewValues} handleSubmit={handleCreate}>
         <Stack spacing={2}>
-          <ReviewFormFields />
+          <ReviewFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={() => setImage(null)}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
           <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
         </Stack>
       </FormikForm>
@@ -102,9 +176,16 @@ function ReviewCard({
   onDeleted: () => void;
 }) {
   const { language } = useSiteAdminContext();
+  const { uploadFile } = useHandleFiles();
+  const [image, setImage] = useState<File | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const existingImage = getImageSrc(review.avatar);
+  const imageUrl = image ? URL.createObjectURL(image) : imageRemoved ? null : existingImage;
 
   const initialValues = useMemo(
     () => ({
@@ -114,11 +195,32 @@ function ReviewCard({
     [review, language.value],
   );
 
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(file);
+      setImageRemoved(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImage(null);
+    setImageRemoved(true);
+  };
+
   const handleUpdate = async (values: Record<string, any>) => {
     try {
       setUpdating(true);
       const data = buildPayload(values, language.value, review);
+      if (image) {
+        const uploadedDocument = await uploadFile(image);
+        data.avatar = uploadedDocument.id;
+      } else if (imageRemoved) {
+        data.avatar = "";
+      }
       await updateWebsiteReviews(data, review.id);
+      setImage(null);
+      setImageRemoved(false);
       enqueueSnackbar("Отзыв успешно обновлён.", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },
@@ -163,7 +265,13 @@ function ReviewCard({
         handleSubmit={handleUpdate}
       >
         <Stack spacing={2}>
-          <ReviewFormFields />
+          <ReviewFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={handleRemoveImage}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
           <Box sx={{ display: "flex", gap: "0.5rem" }}>
             <GreenButton
               type="submit"
