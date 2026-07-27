@@ -2,12 +2,24 @@
 import { apiFetch } from "./http";
 
 export interface WebSiteHomeInterface {
+  contacts_phone_1: string;
+  contacts_phone_2: string;
   contacts_text_1: {
     ru: string;
     ky: string;
     en: string;
   };
   contacts_text_2: {
+    ru: string;
+    ky: string;
+    en: string;
+  };
+  contacts_title_1: {
+    ru: string;
+    ky: string;
+    en: string;
+  };
+  contacts_title_2: {
     ru: string;
     ky: string;
     en: string;

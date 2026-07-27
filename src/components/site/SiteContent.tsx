@@ -37,6 +37,12 @@ interface MainFormValues {
     telegram: string;
   };
   statistics: StatItem[];
+  contacts_phone_1: string;
+  contacts_phone_2: string;
+  contacts_title_1: string;
+  contacts_title_2: string;
+  contacts_text_1: string;
+  contacts_text_2: string;
 }
 
 const schema = yup.object().shape({
@@ -57,7 +63,13 @@ const schema = yup.object().shape({
         text: yup.string()
       })
     )
-    .max(5, "Максимум пять элементов статистики")
+    .max(5, "Максимум пять элементов статистики"),
+  contacts_phone_1: yup.string(),
+  contacts_phone_2: yup.string(),
+  contacts_title_1: yup.string(),
+  contacts_title_2: yup.string(),
+  contacts_text_1: yup.string(),
+  contacts_text_2: yup.string()
 });
 
 function PhoneNumbers({ name }: { name: string }) {
@@ -225,7 +237,13 @@ export default function SiteContent() {
         instagram: siteData?.socials?.instagram || "",
         telegram: siteData?.socials?.telegram || ""
       },
-      statistics: siteData?.statistics?.length ? siteData.statistics : [{ number: "", text: "" }]
+      statistics: siteData?.statistics?.length ? siteData.statistics : [{ number: "", text: "" }],
+      contacts_phone_1: siteData?.contacts_phone_1 || "",
+      contacts_phone_2: siteData?.contacts_phone_2 || "",
+      contacts_title_1: siteData?.contacts_title_1?.[language.value] || "",
+      contacts_title_2: siteData?.contacts_title_2?.[language.value] || "",
+      contacts_text_1: siteData?.contacts_text_1?.[language.value] || "",
+      contacts_text_2: siteData?.contacts_text_2?.[language.value] || ""
     }),
     [siteData, language.value]
   );
@@ -260,7 +278,13 @@ export default function SiteContent() {
           instagram: values.socials.instagram,
           telegram: values.socials.telegram
         },
-        statistics: values.statistics.filter((i) => i.number || i.label)
+        statistics: values.statistics.filter((i) => i.number || i.label),
+        contacts_phone_1: values.contacts_phone_1,
+        contacts_phone_2: values.contacts_phone_2,
+        contacts_title_1: { ...siteData?.contacts_title_1, [language.value]: values.contacts_title_1 },
+        contacts_title_2: { ...siteData?.contacts_title_2, [language.value]: values.contacts_title_2 },
+        contacts_text_1: { ...siteData?.contacts_text_1, [language.value]: values.contacts_text_1 },
+        contacts_text_2: { ...siteData?.contacts_text_2, [language.value]: values.contacts_text_2 }
       };
       if (image) {
         const uploadedDocument = await uploadFile(image);
@@ -375,6 +399,21 @@ export default function SiteContent() {
                     onChange={handleImageChange}
                   />
                 </Box>
+              </Stack>
+            </Box>
+
+            <ContainerTitle title="Контакты" base />
+            <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
+              <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
+                <InputForm label="Заголовок 1" fullWidth name="contacts_title_1" />
+                <InputForm label="Телефон 1" fullWidth name="contacts_phone_1" />
+                <TextAreaForm label="Текст 1" fullWidth name="contacts_text_1" />
+              </Stack>
+
+              <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
+                <InputForm label="Заголовок 2" fullWidth name="contacts_title_2" />
+                <InputForm label="Телефон 2" fullWidth name="contacts_phone_2" />
+                <TextAreaForm label="Текст 2" fullWidth name="contacts_text_2" />
               </Stack>
             </Box>
 
