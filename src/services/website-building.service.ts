@@ -13,7 +13,7 @@ export interface WebsiteBuildingCardItem {
 }
 
 export interface WebsiteBuildingInterface {
-  advantages: string[];
+  advantages: { icon: string }[];
   apartments_left: number;
   building: string;
   city: {

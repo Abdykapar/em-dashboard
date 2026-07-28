@@ -40,7 +40,11 @@ const emptyBuildingValues = {
   apartmentsLeft: "",
   advantages: [] as string[],
   mediaLinks: [""],
-  description_info: [] as string[]
+  description_info: [] as string[],
+  description_title: "",
+  description_text: "",
+  hero_text: "",
+  hero_description: ""
 };
 
 const ADVANTAGE_OPTIONS = [
@@ -214,7 +218,12 @@ function BuildingFormFields({
   onGalleryPhotosChange,
   onGalleryPendingPhotoDelete,
   onGalleryPhotoDelete,
-  onGalleryUploadPhotos
+  onGalleryUploadPhotos,
+  masterPlanImageUrl,
+  onPickMasterPlanImage,
+  onRemoveMasterPlanImage,
+  masterPlanFileInputRef,
+  onMasterPlanImageFileChange
 }: {
   imageUrl: string | null;
   onPickImage: () => void;
@@ -235,9 +244,15 @@ function BuildingFormFields({
   onGalleryPendingPhotoDelete: (index: number) => void;
   onGalleryPhotoDelete?: (photo: GalleryPhoto) => void;
   onGalleryUploadPhotos?: () => void;
+  masterPlanImageUrl: string | null;
+  onPickMasterPlanImage: () => void;
+  onRemoveMasterPlanImage: () => void;
+  masterPlanFileInputRef: React.RefObject<HTMLInputElement | null>;
+  onMasterPlanImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
     <Stack spacing={2}>
+      {/* <ContainerTitle title="О ЖИЛОМ КОМПЛЕКСЕ" base /> */}
       <Box sx={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
         <Stack spacing={1} sx={{ width: "240px" }}>
           <Box
@@ -273,27 +288,31 @@ function BuildingFormFields({
             </IconButton>
           </Box>
         </Stack>
+        <Stack spacing={2} sx={{ flex: 1 }}>
+          <InputForm label="Заголовок" fullWidth placeholder="Напишите" name="hero_text" />
+          <TextAreaForm label="Текст" fullWidth placeholder="Напишите" name="hero_description" />
+        </Stack>
+      </Box>
 
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            gap: "2rem",
-            flexWrap: "wrap",
-            minWidth: "260px"
-          }}
-        >
-          <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-            <InputForm label="Наименование объекта" fullWidth placeholder="Напишите" name="name" />
-            <InputForm label="Здача" fullWidth placeholder="Напишите" name="handover" />
-            <InputForm label="Город" fullWidth placeholder="Напишите" name="city" />
-          </Stack>
-          <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
-            <InputForm label="Статус" fullWidth placeholder="Напишите" name="status" />
-            <InputForm label="Осталось квартир" fullWidth name="apartmentsLeft" />
-            <TagsInput name="description_info" />
-          </Stack>
-        </Box>
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          gap: "2rem",
+          flexWrap: "wrap",
+          minWidth: "260px"
+        }}
+      >
+        <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
+          {/* <InputForm label="Наименование объекта" fullWidth placeholder="Напишите" name="name" /> */}
+          <InputForm label="Здача" fullWidth placeholder="Напишите" name="handover" />
+          <InputForm label="Город" fullWidth placeholder="Напишите" name="city" />
+          <TagsInput name="description_info" />
+        </Stack>
+        <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
+          <InputForm label="Статус" fullWidth placeholder="Напишите" name="status" />
+          <InputForm label="Осталось квартир" fullWidth name="apartmentsLeft" />
+        </Stack>
       </Box>
       <Stack spacing={2}>
         <ContainerTitle title="ЛОКАЦИЯ" base />
@@ -318,6 +337,51 @@ function BuildingFormFields({
         options={ADVANTAGE_OPTIONS}
       />
       <MediaLinks name="mediaLinks" />
+      <Stack spacing={2}>
+        <ContainerTitle title="ГЕНЕРАЛЬНЫЙ ПЛАН (БЛОКИ)" base />
+        <Box
+          onClick={onPickMasterPlanImage}
+          sx={{
+            position: "relative",
+            width: "100%",
+            height: "240px",
+            borderRadius: "8px",
+            background: masterPlanImageUrl ? `url(${masterPlanImageUrl})` : "#AEADAD",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            cursor: "pointer"
+          }}
+        >
+          <input
+            ref={masterPlanFileInputRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={onMasterPlanImageFileChange}
+          />
+        </Box>
+        <Box sx={{ display: "flex", gap: "0.5rem" }}>
+          <IconButton
+            size="small"
+            onClick={onPickMasterPlanImage}
+            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+          >
+            <GalleryEdit width={18} height={18} />
+          </IconButton>
+          <IconButton
+            size="small"
+            onClick={onRemoveMasterPlanImage}
+            sx={{ backgroundColor: "var(--mui-palette-background-paper)" }}
+          >
+            <TrashIcon width={18} height={18} />
+          </IconButton>
+        </Box>
+      </Stack>
+      <Stack spacing={2}>
+        <ContainerTitle title="О ЖИЛОМ КОМПЛЕКСЕ" base />
+        {/* <InputForm label="Заголовок" fullWidth placeholder="Напишите" name="description_title" /> */}
+        <TextAreaForm label="Текст" fullWidth placeholder="Напишите" name="description_text" />
+      </Stack>
       <GallerySelect
         title="Галерея(О ЖИЛОМ КОМПЛЕКСЕ)"
         onPhotosChange={onDescriptionPhotosChange}
@@ -351,10 +415,15 @@ function buildPayload(values: Record<string, any>, language: string, building?: 
     status: { ...building?.status, [language]: values.status },
     city: { ...building?.city, [language]: values.city },
     location_link: values.locationLink,
+    location_text: { ...building?.location_text, [language]: values.location_text },
     apartments_left: Number(values.apartmentsLeft) || 0,
-    advantages: values.advantages || [],
+    advantages: (values.advantages || []).map((icon: string) => ({ icon })),
     media_links: (values.mediaLinks || []).filter((link: string) => link.trim()),
-    description_info: values.description_info || []
+    description_info: values.description_info || [],
+    description_title: { ...building?.description_title, [language]: values.description_title },
+    description_text: { ...building?.description_text, [language]: values.description_text },
+    hero_text: { ...building?.hero_text, [language]: values.hero_text },
+    hero_description: { ...building?.hero_description, [language]: values.hero_description }
   } as Record<string, unknown>;
 }
 
@@ -377,9 +446,18 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
 
   const [galleryPendingPhotos, setGalleryPendingPhotos] = useState<File[]>([]);
 
+  const [masterPlanImage, setMasterPlanImage] = useState<File | null>(null);
+  const masterPlanFileInputRef = useRef<HTMLInputElement>(null);
+  const masterPlanImageUrl = masterPlanImage ? URL.createObjectURL(masterPlanImage) : null;
+
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) setImage(file);
+  };
+
+  const handleMasterPlanImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setMasterPlanImage(file);
   };
 
   const handlePhotosChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -440,6 +518,10 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
         const uploaded = await Promise.all(galleryPendingPhotos.map((file) => uploadFile(file)));
         data.gallery = uploaded.map((document) => document.id);
       }
+      if (masterPlanImage) {
+        const uploadedDocument = await uploadFile(masterPlanImage);
+        data.master_plan = uploadedDocument.id;
+      }
       await createWebsiteBuilding(data);
       enqueueSnackbar("Объект успешно создан.", {
         variant: "success",
@@ -449,6 +531,7 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
       setImage(null);
       setPendingPhotos([]);
       setGalleryPendingPhotos([]);
+      setMasterPlanImage(null);
       onCreated();
     } catch (err) {
       console.log(err);
@@ -485,6 +568,11 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
             galleryPhotos={[]}
             onGalleryPhotosChange={handleGalleryPhotosChange}
             onGalleryPendingPhotoDelete={handleGalleryPendingPhotoDelete}
+            masterPlanImageUrl={masterPlanImageUrl}
+            onPickMasterPlanImage={() => masterPlanFileInputRef.current?.click()}
+            onRemoveMasterPlanImage={() => setMasterPlanImage(null)}
+            masterPlanFileInputRef={masterPlanFileInputRef}
+            onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
           />
           <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
             <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
@@ -519,8 +607,19 @@ function BuildingCard({
   const [uploadingGalleryPhotos, setUploadingGalleryPhotos] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [masterPlanImage, setMasterPlanImage] = useState<File | null>(null);
+  const [masterPlanImageRemoved, setMasterPlanImageRemoved] = useState(false);
+  const masterPlanFileInputRef = useRef<HTMLInputElement>(null);
+
   const existingImage = getImageSrc(building.hero_image);
   const imageUrl = image ? URL.createObjectURL(image) : imageRemoved ? null : existingImage;
+
+  const existingMasterPlanImage = getImageSrc(building.master_plan);
+  const masterPlanImageUrl = masterPlanImage
+    ? URL.createObjectURL(masterPlanImage)
+    : masterPlanImageRemoved
+      ? null
+      : existingMasterPlanImage;
 
   const initialValues = useMemo(
     () => ({
@@ -530,9 +629,15 @@ function BuildingCard({
       city: building.city?.[language.value] || "",
       locationLink: building.location_link || "",
       apartmentsLeft: building.apartments_left != null ? String(building.apartments_left) : "",
-      advantages: building.advantages || [],
+      advantages: (building.advantages || [])
+        .map((a: any) => (typeof a === "string" ? a : a?.icon))
+        .filter(Boolean),
       mediaLinks: building.media_links?.length ? building.media_links : [""],
-      description_info: building.description_info || []
+      description_info: building.description_info || [],
+      description_title: building.description_title?.[language.value] || "",
+      description_text: building.description_text?.[language.value] || "",
+      hero_text: building.hero_text?.[language.value] || "",
+      hero_description: building.hero_description?.[language.value] || ""
     }),
     [building, language.value]
   );
@@ -562,6 +667,19 @@ function BuildingCard({
   const handleRemoveImage = () => {
     setImage(null);
     setImageRemoved(true);
+  };
+
+  const handleMasterPlanImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setMasterPlanImage(file);
+      setMasterPlanImageRemoved(false);
+    }
+  };
+
+  const handleRemoveMasterPlanImage = () => {
+    setMasterPlanImage(null);
+    setMasterPlanImageRemoved(true);
   };
 
   const saveDescriptionPhotos = async (photos: GalleryPhoto[]) => {
@@ -698,9 +816,17 @@ function BuildingCard({
       } else if (imageRemoved) {
         data.hero_image = "";
       }
+      if (masterPlanImage) {
+        const uploadedDocument = await uploadFile(masterPlanImage);
+        data.master_plan = uploadedDocument.id;
+      } else if (masterPlanImageRemoved) {
+        data.master_plan = "";
+      }
       await updateWebsiteBuilding(data, building.id);
       setImage(null);
       setImageRemoved(false);
+      setMasterPlanImage(null);
+      setMasterPlanImageRemoved(false);
       enqueueSnackbar("Объект успешно обновлён.", {
         variant: "success",
         anchorOrigin: { vertical: "top", horizontal: "right" },
@@ -761,6 +887,11 @@ function BuildingCard({
             onGalleryPendingPhotoDelete={handleGalleryPendingPhotoDelete}
             onGalleryPhotoDelete={handleGalleryPhotoDelete}
             onGalleryUploadPhotos={handleUploadGalleryPhotos}
+            masterPlanImageUrl={masterPlanImageUrl}
+            onPickMasterPlanImage={() => masterPlanFileInputRef.current?.click()}
+            onRemoveMasterPlanImage={handleRemoveMasterPlanImage}
+            masterPlanFileInputRef={masterPlanFileInputRef}
+            onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
           />
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
             <RedButton
