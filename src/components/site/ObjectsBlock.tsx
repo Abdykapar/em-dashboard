@@ -28,8 +28,10 @@ import handleApiError from "@/utils/handleApiError";
 import * as yup from "yup";
 import TextAreaForm from "../elements/forms/TextAreaForm";
 import MultiSelectForm from "../elements/forms/MultiSelectForm";
+import SelectForm from "../elements/forms/SelectForm";
 import { useFormikContext } from "formik";
 import AdditionalInfo from "./AdditionalInfo";
+import { useSourceList } from "@/hooks/service/useSourceList";
 
 const emptyBuildingValues = {
   name: "",
@@ -44,7 +46,8 @@ const emptyBuildingValues = {
   description_title: "",
   description_text: "",
   hero_text: "",
-  hero_description: ""
+  hero_description: "",
+  data_source: ""
 };
 
 const ADVANTAGE_OPTIONS = [
@@ -223,7 +226,8 @@ function BuildingFormFields({
   onPickMasterPlanImage,
   onRemoveMasterPlanImage,
   masterPlanFileInputRef,
-  onMasterPlanImageFileChange
+  onMasterPlanImageFileChange,
+  buildingOptions
 }: {
   imageUrl: string | null;
   onPickImage: () => void;
@@ -249,6 +253,7 @@ function BuildingFormFields({
   onRemoveMasterPlanImage: () => void;
   masterPlanFileInputRef: React.RefObject<HTMLInputElement | null>;
   onMasterPlanImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  buildingOptions: { value: string; label: string }[];
 }) {
   return (
     <Stack spacing={2}>
@@ -305,6 +310,13 @@ function BuildingFormFields({
       >
         <Stack spacing={2} sx={{ flex: 1, minWidth: "220px" }}>
           {/* <InputForm label="Наименование объекта" fullWidth placeholder="Напишите" name="name" /> */}
+          <SelectForm
+            label="Объект"
+            fullWidth
+            placeholder="Выберите"
+            name="data_source"
+            options={buildingOptions}
+          />
           <InputForm label="Здача" fullWidth placeholder="Напишите" name="handover" />
           <InputForm label="Город" fullWidth placeholder="Напишите" name="city" />
           <TagsInput name="description_info" />
@@ -419,11 +431,12 @@ function buildPayload(values: Record<string, any>, language: string, building?: 
     apartments_left: Number(values.apartmentsLeft) || 0,
     advantages: (values.advantages || []).map((icon: string) => ({ icon })),
     media_links: (values.mediaLinks || []).filter((link: string) => link.trim()),
-    description_info: values.description_info || [],
+    description_info: { ...building?.description_info, [language]: values.description_info || [] },
     description_title: { ...building?.description_title, [language]: values.description_title },
     description_text: { ...building?.description_text, [language]: values.description_text },
     hero_text: { ...building?.hero_text, [language]: values.hero_text },
-    hero_description: { ...building?.hero_description, [language]: values.hero_description }
+    hero_description: { ...building?.hero_description, [language]: values.hero_description },
+    data_source: values.data_source || ""
   } as Record<string, unknown>;
 }
 
@@ -435,7 +448,13 @@ const schema = yup.object().shape({
   status: yup.string()
 });
 
-function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
+function CreateBuildingCard({
+  onCreated,
+  buildingOptions
+}: {
+  onCreated: () => void;
+  buildingOptions: { value: string; label: string }[];
+}) {
   const { language } = useSiteAdminContext();
   const { uploadFile } = useHandleFiles();
   const [image, setImage] = useState<File | null>(null);
@@ -525,7 +544,7 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
       await createWebsiteBuilding(data);
       enqueueSnackbar("Объект успешно создан.", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
       resetForm();
       setImage(null);
@@ -537,7 +556,7 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
       console.log(err);
       enqueueSnackbar("Ошибка при создании объекта.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } finally {
       setCreating(false);
@@ -573,6 +592,7 @@ function CreateBuildingCard({ onCreated }: { onCreated: () => void }) {
             onRemoveMasterPlanImage={() => setMasterPlanImage(null)}
             masterPlanFileInputRef={masterPlanFileInputRef}
             onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
+            buildingOptions={buildingOptions}
           />
           <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
             <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
@@ -587,10 +607,12 @@ function BuildingCard({
   building,
   onUpdated,
   onDeleted,
+  buildingOptions
 }: {
   building: any;
   onUpdated: () => void;
   onDeleted: () => void;
+  buildingOptions: { value: string; label: string }[];
 }) {
   const { language } = useSiteAdminContext();
   const { uploadFile, deleteFile } = useHandleFiles();
@@ -633,11 +655,12 @@ function BuildingCard({
         .map((a: any) => (typeof a === "string" ? a : a?.icon))
         .filter(Boolean),
       mediaLinks: building.media_links?.length ? building.media_links : [""],
-      description_info: building.description_info || [],
+      description_info: building.description_info?.[language.value] || [],
       description_title: building.description_title?.[language.value] || "",
       description_text: building.description_text?.[language.value] || "",
       hero_text: building.hero_text?.[language.value] || "",
-      hero_description: building.hero_description?.[language.value] || ""
+      hero_description: building.hero_description?.[language.value] || "",
+      data_source: building.data_source || ""
     }),
     [building, language.value]
   );
@@ -829,14 +852,14 @@ function BuildingCard({
       setMasterPlanImageRemoved(false);
       enqueueSnackbar("Объект успешно обновлён.", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
       onUpdated();
     } catch (err) {
       console.log(err);
       enqueueSnackbar("Ошибка при обновлении объекта.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
     } finally {
       setUpdating(false);
@@ -849,7 +872,7 @@ function BuildingCard({
       await deleteWebsiteBuilding(building.id);
       enqueueSnackbar("Объект успешно удалён.", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
       setConfirmOpen(false);
       onDeleted();
@@ -857,7 +880,7 @@ function BuildingCard({
       console.log(err);
       enqueueSnackbar("Ошибка при удалении объекта.", {
         variant: "error",
-        anchorOrigin: { vertical: "top", horizontal: "right" },
+        anchorOrigin: { vertical: "top", horizontal: "right" }
       });
       setDeleting(false);
     }
@@ -892,6 +915,7 @@ function BuildingCard({
             onRemoveMasterPlanImage={handleRemoveMasterPlanImage}
             masterPlanFileInputRef={masterPlanFileInputRef}
             onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
+            buildingOptions={buildingOptions}
           />
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
             <RedButton
@@ -952,6 +976,10 @@ export default function ObjectsBlock() {
   const [buildingsData, setBuildingsData] = useState<any[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  const { data } = useSourceList();
+
+  const buildingOptions = useMemo(() => data?.map((d) => ({ label: d.name, value: d.id })), [data]);
+
   const fetchBuildings = async () => {
     try {
       const response = await websiteBuildingsList();
@@ -972,7 +1000,7 @@ export default function ObjectsBlock() {
       <Stack spacing={2}>
         <ContainerTitle title="Объекты блок" base />
 
-        <CreateBuildingCard onCreated={fetchBuildings} />
+        <CreateBuildingCard onCreated={fetchBuildings} buildingOptions={buildingOptions} />
 
         <Stack spacing={2}>
           {isLoaded &&
@@ -982,6 +1010,7 @@ export default function ObjectsBlock() {
                 building={building}
                 onUpdated={fetchBuildings}
                 onDeleted={fetchBuildings}
+                buildingOptions={buildingOptions}
               />
             ))}
         </Stack>

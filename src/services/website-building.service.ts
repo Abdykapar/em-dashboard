@@ -15,14 +15,18 @@ export interface WebsiteBuildingCardItem {
 export interface WebsiteBuildingInterface {
   advantages: { icon: string }[];
   apartments_left: number;
-  building: string;
+  data_source: string;
   city: {
     ru: string;
     ky: string;
     en: string;
   };
   construction_reports: WebsiteBuildingCardItem[];
-  description_info: string[];
+  description_info: {
+    ru: string[];
+    ky: string[];
+    en: string[];
+  };
   description_photos: string[];
   description_text: {
     ru: string;

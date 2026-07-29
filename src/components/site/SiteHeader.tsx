@@ -19,7 +19,7 @@ export default function SiteHeader({ siteUrl = "nurkeldikurulish.kg" }: { siteUr
           alignItems: "center"
         }}
       >
-        <IconButton onClick={() => router.back()}>
+        <IconButton onClick={() => router.push("/main")}>
           <ArrowLeft />
         </IconButton>
       </Box>
