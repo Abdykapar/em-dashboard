@@ -24,7 +24,7 @@ import AboutGalleryField from "./AboutGalleryField";
 
 const MAX_PHOTOS = 10;
 const MAX_INTRO_PHOTOS = 5;
-const MAX_TEAM_PHOTOS = 10;
+const MAX_TEAM_PHOTOS = 4;
 const MAX_AWARDS_PHOTOS = 10;
 const MAX_CERTIFICATES_PHOTOS = 10;
 const MAX_LICENSES_PHOTOS = 10;
