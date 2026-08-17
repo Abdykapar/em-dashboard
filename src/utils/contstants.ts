@@ -175,36 +175,52 @@ export const PERMISSIONS = {
   EMPLOYEE: "users",
   SETTINGS: "settings",
   JOURNAL: "logs",
-  WEBSITE: "website"
+  WEBSITE: "website",
 };
 
 export const PERMISSION_MAINS = {
   [PERMISSIONS.MAIN]: ["full_main_access"],
   [PERMISSIONS.ACCOUNTING]: ["full_accounting_access"],
   [PERMISSIONS.ANALYTICS]: ["full_analytics_access"],
-  [PERMISSIONS.STAFF_REQUESTS]: ["full_staff_requests_access", "manage_staff_requests"],
+  [PERMISSIONS.STAFF_REQUESTS]: [
+    "full_staff_requests_access",
+    "manage_staff_requests",
+  ],
   [PERMISSIONS.USERS]: ["full_users_access"],
   [PERMISSIONS.ISSUES]: ["full_issues_access"],
   [PERMISSIONS.DOCUMENTS]: ["full_documents_access", "view_documents"],
   // [PERMISSIONS.OBJECTS]: ["objects"],
   [PERMISSIONS.NOTEPADS]: ["full_notepads_access"],
   [PERMISSIONS.CHAT]: ["full_chat_access", "manage_chat"],
-  [PERMISSIONS.SALES_FUNNELS]: ["full_sales_funnels_access", "manage_sales_funnels"],
+  [PERMISSIONS.SALES_FUNNELS]: [
+    "full_sales_funnels_access",
+    "manage_sales_funnels",
+  ],
   [PERMISSIONS.SIGNATURES]: ["full_signatures_access"],
   [PERMISSIONS.ROLES]: ["full_roles_access"],
   [PERMISSIONS.CLIENTS]: ["full_clients_access"],
   [PERMISSIONS.BUILDINGS]: ["full_buildings_access", "manage_buildings"],
-  [PERMISSIONS.WEBSITE]: ["full_website_access"]
+  [PERMISSIONS.WEBSITE]: ["full_website_access"],
 };
 
 export function filterModulesByMainPermissions<
-  T extends { code_name: string; permissions: { full: { codename: string; value: boolean }; some: { codename: string; value: boolean }[] } },
+  T extends {
+    code_name: string;
+    permissions: {
+      full: { codename: string; value: boolean };
+      some: { codename: string; value: boolean }[];
+    };
+  },
 >(modules: T[]): T[] {
   return modules.filter((module) => {
-    const allPermissions = [module.permissions.full, ...module.permissions.some];
+    const allPermissions = [
+      module.permissions.full,
+      ...module.permissions.some,
+    ];
     const mainPermissions = PERMISSION_MAINS[module.code_name] ?? [];
     return allPermissions.some(
-      (permission) => permission.value && mainPermissions.includes(permission.codename),
+      (permission) =>
+        permission.value && mainPermissions.includes(permission.codename),
     );
   });
 }
@@ -228,7 +244,7 @@ export const permissionLabels: Record<string, string> = {
   buildings: "Объекты",
   admin_clients: "Админ Клиенты",
   logs: "Журнал действий",
-  website: "Website"
+  website: "Website",
 };
 
 export const extraFunctionPermissions = {
@@ -321,7 +337,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.SETTINGS]: "/settings",
   [PERMISSIONS.JOURNAL]: "/journal",
   [PERMISSIONS.ISSUES]: "/tasks",
-  [PERMISSIONS.WEBSITE]: "/site-admin"
+  [PERMISSIONS.WEBSITE]: "/site-admin",
 };
 
 export const menuItems = [
@@ -329,49 +345,49 @@ export const menuItems = [
     key: PERMISSIONS.MAIN,
     name: "Главная",
     Icon: MainRoleIcon,
-    href: "main"
+    href: "main",
   },
   {
     key: PERMISSIONS.ACCOUNTING,
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
-    href: "accounting"
+    href: "accounting",
   },
   {
     key: PERMISSIONS.ANALYTICS,
     name: "Аналитика",
     Icon: PresentationIcon,
-    href: "analytics"
+    href: "analytics",
   },
   {
     key: PERMISSIONS.STAFF_REQUESTS,
     name: "Заявки",
     Icon: NoteIcon,
-    href: "applications"
+    href: "applications",
   },
   {
     key: PERMISSIONS.EMPLOYEE,
     name: "Сотрудники",
     Icon: Profile2UserIcon,
-    href: "employee"
+    href: "employee",
   },
   {
     key: PERMISSIONS.ISSUES,
     name: "Задачи",
     Icon: TaskSquareIcon,
-    href: "tasks"
+    href: "tasks",
   },
   {
     key: "general",
     name: "Общие",
     Icon: MainIcon,
-    href: "/"
+    href: "/",
   },
   {
     key: PERMISSIONS.JOURNAL,
     name: "Журнал действии",
     Icon: JournalIcon,
-    href: "journal"
+    href: "journal",
   },
   {
     key: "roles",
@@ -383,21 +399,27 @@ export const menuItems = [
         key: "admin/general",
         code: "full_users_access",
         name: "Общие",
-        href: "admin/general"
+        href: "admin/general",
       },
       {
         key: "admin/role",
         code: "full_roles_access",
         href: "admin/role",
-        name: "Роли"
+        name: "Роли",
       },
       {
         href: "admin/employee",
         code: "full_users_access",
         key: "admin/employee",
-        name: "Новый Сотрудник"
-      }
-    ]
+        name: "Новый Сотрудник",
+      },
+      {
+        href: "admin/call-center",
+        code: "manage_chat",
+        key: "admin/call-center",
+        name: "Колл Центр",
+      },
+    ],
   },
   //   {
   //     key: "dashboard",
@@ -430,62 +452,62 @@ export const menuItems = [
     href: "users",
     name: "Клиенты",
     Icon: ClientIcon,
-    key: "owner_clients"
+    key: "owner_clients",
   },
   {
     key: PERMISSIONS.DOCUMENTS,
     href: "documents",
     name: "Документы",
-    Icon: FolderOpenIcon
+    Icon: FolderOpenIcon,
   },
   {
     key: PERMISSIONS.OBJECTS,
     href: "objects",
     name: "Объекты",
-    Icon: ObjectsIcon
+    Icon: ObjectsIcon,
   },
   {
     key: PERMISSIONS.BUILDINGS,
     href: "buildings",
     name: "Объекты",
-    Icon: ObjectsIcon
+    Icon: ObjectsIcon,
   },
   {
     key: PERMISSIONS.WEBSITE,
     name: "Website",
     Icon: WebhookIcon,
-    href: "site-admin"
+    href: "site-admin",
   },
   {
     key: PERMISSIONS.NOTEPADS,
     href: "notebook",
     name: "Блокнот",
-    Icon: ArchiveBookIcon
+    Icon: ArchiveBookIcon,
   },
   {
     href: "chat",
     key: PERMISSIONS.CHAT,
     name: "Чат",
-    Icon: MessagesIcon
+    Icon: MessagesIcon,
   },
   {
     href: "funnel",
     key: PERMISSIONS.SALES_FUNNELS,
     name: "Воронка",
-    Icon: FilterIcon
+    Icon: FilterIcon,
   },
   {
     key: PERMISSIONS.SIGNATURES,
     href: "signature",
     name: "На подпись",
-    Icon: EditIcon
+    Icon: EditIcon,
   },
   {
     href: "rating",
     key: PERMISSIONS.RATING,
     name: "Рейтинг",
-    Icon: MedalIcon
-  }
+    Icon: MedalIcon,
+  },
 ];
 
 export const OWNER_LINKS = [
@@ -512,7 +534,7 @@ export const ADMIN_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.ROLES],
   PERMISSIONS_LINKS[PERMISSIONS.DOCUMENTS],
   PERMISSIONS_LINKS[PERMISSIONS.BUILDINGS],
-  PERMISSIONS_LINKS[PERMISSIONS.WEBSITE]
+  PERMISSIONS_LINKS[PERMISSIONS.WEBSITE],
 ];
 
 export const NOT_NEEDED_TOKEN_LINKS = [
@@ -569,13 +591,13 @@ export const EXTRA_PERMISSIONS_NEEDED = {
     "manage_documents",
     "manage_apartments",
     "mark_apartments_as_sold",
-    "view_apartments"
+    "view_apartments",
   ],
   [PERMISSIONS.STAFF_REQUESTS]: ["manage_documents", "delete_staff_requests"],
   [PERMISSIONS.CLIENTS]: ["view_clients", "edit_users"],
   [PERMISSIONS.SIGNATURES]: ["manage_documents"],
   [PERMISSIONS.ISSUES]: ["full_planner_access", "view_users"],
-  [PERMISSIONS.DOCUMENTS]: ["full_papers_access"]
+  [PERMISSIONS.DOCUMENTS]: ["full_papers_access"],
 };
 
 export const FUNNEL_STATUSES = {

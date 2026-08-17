@@ -67,7 +67,6 @@ function ChatPage() {
             .filter((i) => i.user !== currentUser?.id)
             .map((i) => ({
               ...i,
-              id: i.user,
               subtitle: "Клиент",
               title: i.full_name
             })),

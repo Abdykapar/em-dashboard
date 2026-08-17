@@ -4,9 +4,10 @@
 import BasePagination from "@/components/elements/BasePagination";
 import SearchForm from "@/components/elements/forms/SearchForm";
 import Tabs from "@/components/elements/Tabs";
-import BaseText from "@/components/elements/Texts";
+import BaseText, { BaseText2 } from "@/components/elements/Texts";
 import CardLayout from "@/components/layouts/CardLayout";
-import { createConversation } from "@/services/conversation.service";
+import { ApiError } from "@/services/errors";
+import { createConversation, openSupportConversation } from "@/services/conversation.service";
 import { useAppSelector } from "@/store/hooks";
 import { JoinStrings } from "@/utils/helpers";
 import { Avatar, Box, Stack } from "@mui/material";
@@ -106,6 +107,7 @@ export default function ChatList({
   const currentUserId = useAppSelector((state) => state.user.currentUser?.id);
   const [filteredConversations, setFilteredConversations] =
     useState<any[]>(conversations);
+  const [createError, setCreateError] = useState<string | null>(null);
   const conversationsRef = useRef(conversations);
   const searchRef = useRef("");
   const tabRef = useRef(tab.value);
@@ -161,12 +163,30 @@ export default function ChatList({
   );
 
   const handleSelect = async (data: any) => {
-    const conv = await createConversation({
-      conversation_type: "private",
-      participant_ids: [data.id],
-    });
-    selectConversation(conv);
-    fetchConversations();
+    setCreateError(null);
+    try {
+      const conv =
+        tab.value === "client"
+          ? await openSupportConversation(data.id)
+          : await createConversation({
+              kind: "direct",
+              participant_ids: [data.id],
+              subject: "",
+            });
+      selectConversation(conv);
+      fetchConversations();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        console.error("[chat-flow] Failed to create conversation.", {
+          status: error.status,
+          statusText: error.statusText,
+          detail: error.detail,
+        });
+      } else {
+        console.error("[chat-flow] Failed to create conversation.", error);
+      }
+      setCreateError("Не удалось создать чат. Попробуйте ещё раз.");
+    }
   };
   return (
     <CardLayout>
@@ -190,6 +210,8 @@ export default function ChatList({
             <DataIcon />
           </IconButton> */}
         </Box>
+
+        {createError && <BaseText2 sxStyle={{ color: "var(--mui-palette-error-main)" }}>{createError}</BaseText2>}
 
         <Stack spacing={1}>
           {filteredConversations.map((user: any) => (

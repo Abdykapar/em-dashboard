@@ -1,5 +1,3 @@
-export type ChatMessageType = "text" | string;
-
 export interface ChatFilePayload {
   id?: string;
   file?: string;
@@ -8,44 +6,62 @@ export interface ChatFilePayload {
   [key: string]: unknown;
 }
 
+export interface SubscribeEvent {
+  type: "conversation.subscribe";
+  conversation_id: string;
+}
+
+export interface UnsubscribeEvent {
+  type: "conversation.unsubscribe";
+  conversation_id: string;
+}
+
 export interface MessageSendEvent {
   type: "message.send";
-  content: string;
-  message_type: ChatMessageType;
+  conversation_id: string;
+  body: string;
   files: ChatFilePayload[];
+  reply_to: string | null;
 }
 
-export interface MessageReadEvent {
-  type: "message.read";
+export interface ConversationReadEvent {
+  type: "conversation.read";
+  conversation_id: string;
 }
 
-export interface TypingStartEvent {
-  type: "typing.start";
+export interface TypingEvent {
+  type: "typing";
+  conversation_id: string;
 }
 
 export type ClientChatEvent =
+  | SubscribeEvent
+  | UnsubscribeEvent
   | MessageSendEvent
-  | MessageReadEvent
-  | TypingStartEvent;
+  | ConversationReadEvent
+  | TypingEvent;
 
 export interface NewMessageEvent {
   type: "message.new";
   id: string;
-  content: string;
+  conversation_id: string;
+  body: string;
   sender_id: string;
-  message_type?: ChatMessageType;
   files?: ChatFilePayload[];
+  reply_to?: string | null;
   [key: string]: unknown;
 }
 
 export interface ReadUpdateEvent {
   type: "message.read_update";
+  conversation_id: string;
   user_id: string;
   [key: string]: unknown;
 }
 
 export interface TypingIndicatorEvent {
   type: "typing.indicator";
+  conversation_id: string;
   user_id: string;
   user_name?: string;
   [key: string]: unknown;
@@ -74,10 +90,9 @@ export interface ConnectChatOptions extends ChatEventHandlers {
 class ChatService {
   private socket: WebSocket | null = null;
   private handlers: ChatEventHandlers = {};
+  private pendingEvents: ClientChatEvent[] = [];
 
-  connect(conversationId: string, options: ConnectChatOptions = {}): WebSocket {
-    this.close();
-
+  connect(options: ConnectChatOptions = {}): WebSocket {
     this.handlers = {
       onOpen: options.onOpen,
       onClose: options.onClose,
@@ -88,12 +103,20 @@ class ChatService {
       onTypingIndicator: options.onTypingIndicator,
     };
 
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return this.socket;
+    }
+
     const token = options.token ?? this.getStoredToken();
-    const wsUrl = this.buildSocketUrl(conversationId, token);
+    const wsUrl = this.buildSocketUrl(token);
     console.log("Connecting to chat socket at", wsUrl);
     this.socket = new WebSocket(wsUrl);
 
     this.socket.onopen = () => {
+      this.flushPending();
       this.handlers.onOpen?.();
     };
 
@@ -132,6 +155,7 @@ class ChatService {
 
     const socket = this.socket;
     this.socket = null;
+    this.pendingEvents = [];
     if (
       socket.readyState === WebSocket.OPEN ||
       socket.readyState === WebSocket.CONNECTING
@@ -144,29 +168,54 @@ class ChatService {
     return this.socket?.readyState === WebSocket.OPEN;
   }
 
+  subscribe(conversationId: string): boolean {
+    return this.send({ type: "conversation.subscribe", conversation_id: conversationId });
+  }
+
+  unsubscribe(conversationId: string): boolean {
+    return this.send({ type: "conversation.unsubscribe", conversation_id: conversationId });
+  }
+
   sendMessage(
-    content: string,
-    messageType: ChatMessageType = "text",
+    conversationId: string,
+    body: string,
     files: ChatFilePayload[] = [],
+    replyTo: string | null = null,
   ): boolean {
     return this.send({
       type: "message.send",
-      content,
-      message_type: messageType,
+      conversation_id: conversationId,
+      body,
       files,
+      reply_to: replyTo,
     });
   }
 
-  markAsRead(): boolean {
-    return this.send({ type: "message.read" });
+  markAsRead(conversationId: string): boolean {
+    return this.send({ type: "conversation.read", conversation_id: conversationId });
   }
 
-  startTyping(): boolean {
-    return this.send({ type: "typing.start" });
+  startTyping(conversationId: string): boolean {
+    return this.send({ type: "typing", conversation_id: conversationId });
+  }
+
+  private flushPending(): void {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+    const queued = this.pendingEvents;
+    this.pendingEvents = [];
+    queued.forEach((event) => this.socket?.send(JSON.stringify(event)));
   }
 
   private send(event: ClientChatEvent): boolean {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    if (!this.socket) return false;
+
+    if (this.socket.readyState === WebSocket.CONNECTING) {
+      this.pendingEvents.push(event);
+      return true;
+    }
+
+    if (this.socket.readyState !== WebSocket.OPEN) return false;
+
     this.socket.send(JSON.stringify(event));
     return true;
   }
@@ -194,7 +243,7 @@ class ChatService {
     }
   }
 
-  private buildSocketUrl(conversationId: string, token: string): string {
+  private buildSocketUrl(token: string): string {
     const base =
       process.env.NEXT_PUBLIC_API_URL ||
       (typeof window !== "undefined" ? window.location.origin : "");
@@ -204,7 +253,7 @@ class ChatService {
 
     const url = new URL(base);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    url.pathname = `/ws/chat/${conversationId}/`;
+    url.pathname = `/ws/chat/`;
 
     if (token) {
       url.searchParams.set("token", token);
