@@ -41,36 +41,70 @@ export type ClientChatEvent =
   | ConversationReadEvent
   | TypingEvent;
 
-export interface NewMessageEvent {
-  type: "message.new";
+export interface ChatUser {
+  id: string | null;
+  name: string;
+  profile_picture: ChatFilePayload | null;
+}
+
+// Shared body of `message.created` and `conversation.updated` — the Message
+// schema minus `is_read` (that depends on the viewer, so it's HTTP-only),
+// plus conversation_id/conversation_kind/conversation_client_id.
+export interface ChatMessagePayload {
   id: string;
-  conversation_id: string;
   body: string;
-  sender_id: string;
-  files?: ChatFilePayload[];
-  reply_to?: string | null;
+  created: string;
+  edited_at: string | null;
+  files: ChatFilePayload[];
+  is_edited: boolean;
+  kind: "file" | "system" | "text";
+  reply_to_id: string | null;
+  sender: ChatUser;
+  conversation_id: string;
+  conversation_kind: "direct" | "group" | "support";
+  conversation_client_id: string | null;
   [key: string]: unknown;
 }
 
-export interface ReadUpdateEvent {
-  type: "message.read_update";
+export interface SubscribedEvent {
+  type: "conversation.subscribed";
   conversation_id: string;
-  user_id: string;
-  [key: string]: unknown;
+}
+
+export interface MessageCreatedEvent extends ChatMessagePayload {
+  type: "message.created";
+}
+
+export interface ConversationUpdatedEvent extends ChatMessagePayload {
+  type: "conversation.updated";
+}
+
+export interface ConversationReadReceiptEvent {
+  type: "conversation.read";
+  conversation_id: string;
+  reader_id: string;
+  read_at: string;
 }
 
 export interface TypingIndicatorEvent {
-  type: "typing.indicator";
+  type: "typing";
   conversation_id: string;
   user_id: string;
   user_name?: string;
-  [key: string]: unknown;
+}
+
+export interface ChatErrorEvent {
+  type: "error";
+  detail: string;
 }
 
 export type ServerChatEvent =
-  | NewMessageEvent
-  | ReadUpdateEvent
+  | SubscribedEvent
+  | MessageCreatedEvent
+  | ConversationUpdatedEvent
+  | ConversationReadReceiptEvent
   | TypingIndicatorEvent
+  | ChatErrorEvent
   | Record<string, unknown>;
 
 export interface ChatEventHandlers {
@@ -78,9 +112,12 @@ export interface ChatEventHandlers {
   onClose?: (event: CloseEvent) => void;
   onError?: (event: Event) => void;
   onEvent?: (event: ServerChatEvent) => void;
-  onMessageNew?: (event: NewMessageEvent) => void;
-  onReadUpdate?: (event: ReadUpdateEvent) => void;
+  onSubscribed?: (event: SubscribedEvent) => void;
+  onMessageCreated?: (event: MessageCreatedEvent) => void;
+  onConversationUpdated?: (event: ConversationUpdatedEvent) => void;
+  onConversationRead?: (event: ConversationReadReceiptEvent) => void;
   onTypingIndicator?: (event: TypingIndicatorEvent) => void;
+  onChatError?: (event: ChatErrorEvent) => void;
 }
 
 export interface ConnectChatOptions extends ChatEventHandlers {
@@ -91,6 +128,17 @@ class ChatService {
   private socket: WebSocket | null = null;
   private handlers: ChatEventHandlers = {};
   private pendingEvents: ClientChatEvent[] = [];
+  private eventListeners: Array<(event: ServerChatEvent) => void> = [];
+
+  // Independent of `connect()`'s single handler set — lets components like a
+  // conversation list react to events (e.g. `conversation.updated`) without
+  // overwriting whatever handlers the active chat window registered.
+  onServerEvent(listener: (event: ServerChatEvent) => void): () => void {
+    this.eventListeners.push(listener);
+    return () => {
+      this.eventListeners = this.eventListeners.filter((l) => l !== listener);
+    };
+  }
 
   connect(options: ConnectChatOptions = {}): WebSocket {
     this.handlers = {
@@ -98,9 +146,12 @@ class ChatService {
       onClose: options.onClose,
       onError: options.onError,
       onEvent: options.onEvent,
-      onMessageNew: options.onMessageNew,
-      onReadUpdate: options.onReadUpdate,
+      onSubscribed: options.onSubscribed,
+      onMessageCreated: options.onMessageCreated,
+      onConversationUpdated: options.onConversationUpdated,
+      onConversationRead: options.onConversationRead,
       onTypingIndicator: options.onTypingIndicator,
+      onChatError: options.onChatError,
     };
 
     if (
@@ -133,16 +184,26 @@ class ChatService {
       if (!payload) return;
 
       this.handlers.onEvent?.(payload);
+      this.eventListeners.forEach((listener) => listener(payload));
 
       switch (payload.type) {
-        case "message.new":
-          this.handlers.onMessageNew?.(payload as NewMessageEvent);
+        case "conversation.subscribed":
+          this.handlers.onSubscribed?.(payload as SubscribedEvent);
           break;
-        case "message.read_update":
-          this.handlers.onReadUpdate?.(payload as ReadUpdateEvent);
+        case "message.created":
+          this.handlers.onMessageCreated?.(payload as MessageCreatedEvent);
           break;
-        case "typing.indicator":
+        case "conversation.updated":
+          this.handlers.onConversationUpdated?.(payload as ConversationUpdatedEvent);
+          break;
+        case "conversation.read":
+          this.handlers.onConversationRead?.(payload as ConversationReadReceiptEvent);
+          break;
+        case "typing":
           this.handlers.onTypingIndicator?.(payload as TypingIndicatorEvent);
+          break;
+        case "error":
+          this.handlers.onChatError?.(payload as ChatErrorEvent);
           break;
       }
     };

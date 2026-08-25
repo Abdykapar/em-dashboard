@@ -2,6 +2,7 @@
 "use client";
 
 import BaseText, { BaseText2, BaseTitle } from "@/components/elements/Texts";
+import { ChatErrorEvent } from "@/services/chat.service";
 import ChatDoubleCheck from "@/components/icons/ChatDoubleCheck";
 import ChatSinlgeCheck from "@/components/icons/ChatSinlgeCheck";
 import EmojiHappy from "@/components/icons/EmojiHappy";
@@ -300,12 +301,15 @@ export default function ChatForm({
       onEvent: (event: Record<string, unknown>) => {
         console.debug("[chat-flow] WS event received.", event);
       },
-      onMessageNew: () => {
+      onChatError: (event: ChatErrorEvent) => {
+        console.error("[chat-flow] Server rejected a command.", event.detail);
+      },
+      onMessageCreated: () => {
         getMessagesRef.current();
         if (conversationIdRef.current)
           chatService.markAsRead(conversationIdRef.current);
       },
-      onReadUpdate: () => getMessagesRef.current(),
+      onConversationRead: () => getMessagesRef.current(),
     });
 
     return () => {

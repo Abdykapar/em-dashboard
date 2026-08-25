@@ -7,6 +7,7 @@ import Tabs from "@/components/elements/Tabs";
 import BaseText, { BaseText2 } from "@/components/elements/Texts";
 import CardLayout from "@/components/layouts/CardLayout";
 import { ApiError } from "@/services/errors";
+import { chatService } from "@/services/chat.service";
 import { createConversation, openSupportConversation } from "@/services/conversation.service";
 import { useAppSelector } from "@/store/hooks";
 import { JoinStrings } from "@/utils/helpers";
@@ -73,9 +74,26 @@ function ChatListItem({
           {/* <BaseText2>Печатает...</BaseText2> */}
         </Stack>
       </Box>
-      <Stack spacing={0.5}>
+      <Stack spacing={0.5} sx={{ alignItems: "flex-end" }}>
         {/* <BaseText2>12:53.</BaseText2>
         <ChatSinlgeCheck /> */}
+        {item?.unread_count > 0 && (
+          <Box
+            sx={{
+              minWidth: "20px",
+              height: "20px",
+              padding: "0 6px",
+              borderRadius: "10px",
+              backgroundColor: "var(--mui-palette-info-main)",
+              color: "#fff",
+              fontSize: "12px",
+              lineHeight: "20px",
+              textAlign: "center",
+            }}
+          >
+            {item.unread_count > 99 ? "99+" : item.unread_count}
+          </Box>
+        )}
       </Stack>
     </Box>
   );
@@ -113,6 +131,7 @@ export default function ChatList({
   const tabRef = useRef(tab.value);
   const fetchUsersRef = useRef(fetchUsers);
   const fetchClientsRef = useRef(fetchClients);
+  const fetchConversationsRef = useRef(fetchConversations);
 
   const debouncedSearch = useMemo(
     () =>
@@ -140,7 +159,16 @@ export default function ChatList({
     tabRef.current = tab.value;
     fetchUsersRef.current = fetchUsers;
     fetchClientsRef.current = fetchClients;
-  }, [fetchClients, fetchUsers, tab.value]);
+    fetchConversationsRef.current = fetchConversations;
+  }, [fetchClients, fetchConversations, fetchUsers, tab.value]);
+
+  useEffect(() => {
+    return chatService.onServerEvent((event) => {
+      if (event.type === "conversation.updated" || event.type === "conversation.read") {
+        fetchConversationsRef.current();
+      }
+    });
+  }, []);
 
   useEffect(() => {
     return () => {
