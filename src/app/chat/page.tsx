@@ -89,6 +89,11 @@ function ChatPage() {
     console.log("user", user);
   };
 
+  const closeConversation = useCallback(() => {
+    setConversationId(null);
+    setUser(null);
+  }, []);
+
   const handlePagination = useCallback(
     (e: any, page: number) => {
       getConversations({
@@ -128,7 +133,12 @@ function ChatPage() {
         paginationProps={paginationProps}
       />
 
-      <ChatForm chatService={chatService} item={user} conversationId={conversationId} />
+      <ChatForm
+        chatService={chatService}
+        item={user}
+        conversationId={conversationId}
+        onDisconnected={closeConversation}
+      />
     </Box>
   );
 }

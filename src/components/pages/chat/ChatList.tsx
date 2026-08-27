@@ -46,9 +46,18 @@ function ChatListItem({
   const participant = useMemo(() => getOtherParticipant(item, currentUserId), [currentUserId, item]);
   const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
   const name =
-    user?.full_name || JoinStrings([user?.first_name, user?.last_name]) || user?.username || item.name;
+    JoinStrings([item?.peer?.first_name, item?.peer?.last_name]) ||
+    item?.peer?.full_name ||
+    user?.full_name ||
+    JoinStrings([user?.first_name, user?.last_name]) ||
+    user?.username ||
+    item.name;
   const picture = useMemo(
-    () => user?.profile_picture?.file ?? item.profile_picture?.file ?? "/images/user.png",
+    () =>
+      item?.peer?.profile_picture?.file ??
+      user?.profile_picture?.file ??
+      item.profile_picture?.file ??
+      "/images/user.png",
     [item, user],
   );
 

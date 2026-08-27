@@ -236,10 +236,12 @@ export default function ChatForm({
   item,
   conversationId,
   chatService,
+  onDisconnected,
 }: {
   item: any;
   conversationId: string | null;
   chatService: any;
+  onDisconnected?: () => void;
 }) {
   const currentUser = useAppSelector((state) => state.user.currentUser);
   const {
@@ -257,12 +259,15 @@ export default function ChatForm({
       ? participant.user
       : participant;
   const name =
+    JoinStrings([item?.peer?.first_name, item?.peer?.last_name]) ||
+    item?.peer?.full_name ||
     user?.full_name ||
     JoinStrings([user?.first_name, user?.last_name]) ||
     user?.username ||
     item?.name;
   const picture = useMemo(
     () =>
+      item?.peer?.profile_picture?.file ??
       user?.profile_picture?.file ??
       item?.profile_picture?.file ??
       "/images/user.png",
@@ -270,6 +275,7 @@ export default function ChatForm({
   );
   const getMessagesRef = useRef(getMessages);
   const conversationIdRef = useRef(conversationId);
+  const onDisconnectedRef = useRef(onDisconnected);
 
   useEffect(() => {
     getMessagesRef.current = getMessages;
@@ -280,6 +286,22 @@ export default function ChatForm({
   });
 
   useEffect(() => {
+    onDisconnectedRef.current = onDisconnected;
+  });
+
+  // Close the socket for good when the chat page unmounts.
+  useEffect(() => {
+    return () => {
+      chatService.close();
+    };
+  }, [chatService]);
+
+  // Only connect once a conversation is selected — no socket while nothing
+  // is selected. A disconnect clears the current selection so the user has
+  // to pick a conversation again to reconnect.
+  useEffect(() => {
+    if (!conversationId) return;
+
     chatService.connect({
       onOpen: () => {
         console.debug("[chat-flow] Socket opened.");
@@ -294,6 +316,7 @@ export default function ChatForm({
           reason: event.reason,
           wasClean: event.wasClean,
         });
+        onDisconnectedRef.current?.();
       },
       onError: (event: Event) => {
         console.error("[chat-flow] Socket error.", { event });
@@ -311,14 +334,6 @@ export default function ChatForm({
       },
       onConversationRead: () => getMessagesRef.current(),
     });
-
-    return () => {
-      chatService.close();
-    };
-  }, [chatService]);
-
-  useEffect(() => {
-    if (!conversationId) return;
 
     chatService.subscribe(conversationId);
     chatService.markAsRead(conversationId);
