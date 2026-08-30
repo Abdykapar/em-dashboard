@@ -67,7 +67,9 @@ export default function EmailResetPassword() {
               />
 
               {errors.email && <Alert severity="error">{errors.email}</Alert>}
-              <PrimaryButton type="submit" label="Reset password" />
+              <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                <PrimaryButton type="submit" label="Reset password" />
+              </Box>
             </Stack>
           </form>
         )}
