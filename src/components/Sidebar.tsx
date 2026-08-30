@@ -26,17 +26,20 @@ import {
   setUserRole,
 } from "@/store/slices/userSlice";
 import useThemeMode from "@/hooks/useThemeMode";
+import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 
 function SidebarItem({
   name,
   Icon,
   href,
   childItems,
+  badgeCount,
 }: {
   name: string;
   Icon: ElementType;
   href: string;
   childItems: Array<{ href: string; name: string }>;
+  badgeCount?: number;
 }) {
   const pathname = usePathname();
   const { isActive } = usePathHook();
@@ -62,7 +65,7 @@ function SidebarItem({
               width: "100%",
             }}
           >
-            <Box sx={{ display: "flex", gap: "1rem" }}>
+            <Box sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
               <Icon
                 color={
                   active
@@ -71,6 +74,23 @@ function SidebarItem({
                 }
               />
               {name}
+              {!!badgeCount && (
+                <Box
+                  sx={{
+                    minWidth: "20px",
+                    height: "20px",
+                    padding: "0 6px",
+                    borderRadius: "10px",
+                    backgroundColor: "var(--mui-palette-info-main)",
+                    color: "#fff",
+                    fontSize: "12px",
+                    lineHeight: "20px",
+                    textAlign: "center",
+                  }}
+                >
+                  {badgeCount > 99 ? "99+" : badgeCount}
+                </Box>
+              )}
             </Box>
 
             {!!childItems?.length && (
@@ -119,6 +139,7 @@ export default function Sidebar() {
     (state) => state.user.sidebarSettings?.isAdminMode,
   );
   const { isDarkMode } = useThemeMode();
+  const unreadChatCount = useUnreadChatCount();
 
   const [, , removeAuth] = useLocalStorage("auth", null);
   const [, , removeUser] = useLocalStorage("user", null);
@@ -233,6 +254,7 @@ export default function Sidebar() {
             href={`${href ?? key}`}
             Icon={Icon}
             childItems={children ?? []}
+            badgeCount={key === PERMISSIONS.CHAT ? unreadChatCount : undefined}
           />
         ))}
       </div>
