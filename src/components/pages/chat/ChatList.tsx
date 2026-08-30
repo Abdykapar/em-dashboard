@@ -4,9 +4,11 @@
 import BasePagination from "@/components/elements/BasePagination";
 import SearchForm from "@/components/elements/forms/SearchForm";
 import Tabs from "@/components/elements/Tabs";
-import BaseText from "@/components/elements/Texts";
+import BaseText, { BaseText2 } from "@/components/elements/Texts";
 import CardLayout from "@/components/layouts/CardLayout";
-import { createConversation } from "@/services/conversation.service";
+import { ApiError } from "@/services/errors";
+import { chatService } from "@/services/chat.service";
+import { createConversation, openSupportConversation } from "@/services/conversation.service";
 import { useAppSelector } from "@/store/hooks";
 import { JoinStrings } from "@/utils/helpers";
 import { Avatar, Box, Stack } from "@mui/material";
@@ -44,9 +46,18 @@ function ChatListItem({
   const participant = useMemo(() => getOtherParticipant(item, currentUserId), [currentUserId, item]);
   const user = participant?.user && typeof participant.user === "object" ? participant.user : participant;
   const name =
-    user?.full_name || JoinStrings([user?.first_name, user?.last_name]) || user?.username || item.name;
+    JoinStrings([item?.peer?.first_name, item?.peer?.last_name]) ||
+    item?.peer?.full_name ||
+    user?.full_name ||
+    JoinStrings([user?.first_name, user?.last_name]) ||
+    user?.username ||
+    item.name;
   const picture = useMemo(
-    () => user?.profile_picture?.file ?? item.profile_picture?.file ?? "/images/user.png",
+    () =>
+      item?.peer?.profile_picture?.file ??
+      user?.profile_picture?.file ??
+      item.profile_picture?.file ??
+      "/images/user.png",
     [item, user],
   );
 
@@ -72,9 +83,26 @@ function ChatListItem({
           {/* <BaseText2>Печатает...</BaseText2> */}
         </Stack>
       </Box>
-      <Stack spacing={0.5}>
+      <Stack spacing={0.5} sx={{ alignItems: "flex-end" }}>
         {/* <BaseText2>12:53.</BaseText2>
         <ChatSinlgeCheck /> */}
+        {item?.unread_count > 0 && (
+          <Box
+            sx={{
+              minWidth: "20px",
+              height: "20px",
+              padding: "0 6px",
+              borderRadius: "10px",
+              backgroundColor: "var(--mui-palette-info-main)",
+              color: "#fff",
+              fontSize: "12px",
+              lineHeight: "20px",
+              textAlign: "center",
+            }}
+          >
+            {item.unread_count > 99 ? "99+" : item.unread_count}
+          </Box>
+        )}
       </Stack>
     </Box>
   );
@@ -106,11 +134,13 @@ export default function ChatList({
   const currentUserId = useAppSelector((state) => state.user.currentUser?.id);
   const [filteredConversations, setFilteredConversations] =
     useState<any[]>(conversations);
+  const [createError, setCreateError] = useState<string | null>(null);
   const conversationsRef = useRef(conversations);
   const searchRef = useRef("");
   const tabRef = useRef(tab.value);
   const fetchUsersRef = useRef(fetchUsers);
   const fetchClientsRef = useRef(fetchClients);
+  const fetchConversationsRef = useRef(fetchConversations);
 
   const debouncedSearch = useMemo(
     () =>
@@ -138,7 +168,16 @@ export default function ChatList({
     tabRef.current = tab.value;
     fetchUsersRef.current = fetchUsers;
     fetchClientsRef.current = fetchClients;
-  }, [fetchClients, fetchUsers, tab.value]);
+    fetchConversationsRef.current = fetchConversations;
+  }, [fetchClients, fetchConversations, fetchUsers, tab.value]);
+
+  useEffect(() => {
+    return chatService.onServerEvent((event) => {
+      if (event.type === "conversation.updated" || event.type === "conversation.read") {
+        fetchConversationsRef.current();
+      }
+    });
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -161,12 +200,30 @@ export default function ChatList({
   );
 
   const handleSelect = async (data: any) => {
-    const conv = await createConversation({
-      conversation_type: "private",
-      participant_ids: [data.id],
-    });
-    selectConversation(conv);
-    fetchConversations();
+    setCreateError(null);
+    try {
+      const conv =
+        tab.value === "client"
+          ? await openSupportConversation(data.id)
+          : await createConversation({
+              kind: "direct",
+              participant_ids: [data.id],
+              subject: "",
+            });
+      selectConversation(conv);
+      fetchConversations();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        console.error("[chat-flow] Failed to create conversation.", {
+          status: error.status,
+          statusText: error.statusText,
+          detail: error.detail,
+        });
+      } else {
+        console.error("[chat-flow] Failed to create conversation.", error);
+      }
+      setCreateError("Не удалось создать чат. Попробуйте ещё раз.");
+    }
   };
   return (
     <CardLayout>
@@ -190,6 +247,8 @@ export default function ChatList({
             <DataIcon />
           </IconButton> */}
         </Box>
+
+        {createError && <BaseText2 sxStyle={{ color: "var(--mui-palette-error-main)" }}>{createError}</BaseText2>}
 
         <Stack spacing={1}>
           {filteredConversations.map((user: any) => (

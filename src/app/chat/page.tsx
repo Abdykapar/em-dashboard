@@ -67,7 +67,6 @@ function ChatPage() {
             .filter((i) => i.user !== currentUser?.id)
             .map((i) => ({
               ...i,
-              id: i.user,
               subtitle: "Клиент",
               title: i.full_name
             })),
@@ -89,6 +88,11 @@ function ChatPage() {
     setUser(user);
     console.log("user", user);
   };
+
+  const closeConversation = useCallback(() => {
+    setConversationId(null);
+    setUser(null);
+  }, []);
 
   const handlePagination = useCallback(
     (e: any, page: number) => {
@@ -129,7 +133,12 @@ function ChatPage() {
         paginationProps={paginationProps}
       />
 
-      <ChatForm chatService={chatService} item={user} conversationId={conversationId} />
+      <ChatForm
+        chatService={chatService}
+        item={user}
+        conversationId={conversationId}
+        onDisconnected={closeConversation}
+      />
     </Box>
   );
 }

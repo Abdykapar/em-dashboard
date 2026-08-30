@@ -1,5 +1,3 @@
-export type ChatMessageType = "text" | string;
-
 export interface ChatFilePayload {
   id?: string;
   file?: string;
@@ -8,53 +6,105 @@ export interface ChatFilePayload {
   [key: string]: unknown;
 }
 
+export interface SubscribeEvent {
+  type: "conversation.subscribe";
+  conversation_id: string;
+}
+
+export interface UnsubscribeEvent {
+  type: "conversation.unsubscribe";
+  conversation_id: string;
+}
+
 export interface MessageSendEvent {
   type: "message.send";
-  content: string;
-  message_type: ChatMessageType;
+  conversation_id: string;
+  body: string;
   files: ChatFilePayload[];
+  reply_to: string | null;
 }
 
-export interface MessageReadEvent {
-  type: "message.read";
+export interface ConversationReadEvent {
+  type: "conversation.read";
+  conversation_id: string;
 }
 
-export interface TypingStartEvent {
-  type: "typing.start";
+export interface TypingEvent {
+  type: "typing";
+  conversation_id: string;
 }
 
 export type ClientChatEvent =
+  | SubscribeEvent
+  | UnsubscribeEvent
   | MessageSendEvent
-  | MessageReadEvent
-  | TypingStartEvent;
+  | ConversationReadEvent
+  | TypingEvent;
 
-export interface NewMessageEvent {
-  type: "message.new";
+export interface ChatUser {
+  id: string | null;
+  name: string;
+  profile_picture: ChatFilePayload | null;
+}
+
+// Shared body of `message.created` and `conversation.updated` — the Message
+// schema minus `is_read` (that depends on the viewer, so it's HTTP-only),
+// plus conversation_id/conversation_kind/conversation_client_id.
+export interface ChatMessagePayload {
   id: string;
-  content: string;
-  sender_id: string;
-  message_type?: ChatMessageType;
-  files?: ChatFilePayload[];
+  body: string;
+  created: string;
+  edited_at: string | null;
+  files: ChatFilePayload[];
+  is_edited: boolean;
+  kind: "file" | "system" | "text";
+  reply_to_id: string | null;
+  sender: ChatUser;
+  conversation_id: string;
+  conversation_kind: "direct" | "group" | "support";
+  conversation_client_id: string | null;
   [key: string]: unknown;
 }
 
-export interface ReadUpdateEvent {
-  type: "message.read_update";
-  user_id: string;
-  [key: string]: unknown;
+export interface SubscribedEvent {
+  type: "conversation.subscribed";
+  conversation_id: string;
+}
+
+export interface MessageCreatedEvent extends ChatMessagePayload {
+  type: "message.created";
+}
+
+export interface ConversationUpdatedEvent extends ChatMessagePayload {
+  type: "conversation.updated";
+}
+
+export interface ConversationReadReceiptEvent {
+  type: "conversation.read";
+  conversation_id: string;
+  reader_id: string;
+  read_at: string;
 }
 
 export interface TypingIndicatorEvent {
-  type: "typing.indicator";
+  type: "typing";
+  conversation_id: string;
   user_id: string;
   user_name?: string;
-  [key: string]: unknown;
+}
+
+export interface ChatErrorEvent {
+  type: "error";
+  detail: string;
 }
 
 export type ServerChatEvent =
-  | NewMessageEvent
-  | ReadUpdateEvent
+  | SubscribedEvent
+  | MessageCreatedEvent
+  | ConversationUpdatedEvent
+  | ConversationReadReceiptEvent
   | TypingIndicatorEvent
+  | ChatErrorEvent
   | Record<string, unknown>;
 
 export interface ChatEventHandlers {
@@ -62,9 +112,12 @@ export interface ChatEventHandlers {
   onClose?: (event: CloseEvent) => void;
   onError?: (event: Event) => void;
   onEvent?: (event: ServerChatEvent) => void;
-  onMessageNew?: (event: NewMessageEvent) => void;
-  onReadUpdate?: (event: ReadUpdateEvent) => void;
+  onSubscribed?: (event: SubscribedEvent) => void;
+  onMessageCreated?: (event: MessageCreatedEvent) => void;
+  onConversationUpdated?: (event: ConversationUpdatedEvent) => void;
+  onConversationRead?: (event: ConversationReadReceiptEvent) => void;
   onTypingIndicator?: (event: TypingIndicatorEvent) => void;
+  onChatError?: (event: ChatErrorEvent) => void;
 }
 
 export interface ConnectChatOptions extends ChatEventHandlers {
@@ -74,26 +127,47 @@ export interface ConnectChatOptions extends ChatEventHandlers {
 class ChatService {
   private socket: WebSocket | null = null;
   private handlers: ChatEventHandlers = {};
+  private pendingEvents: ClientChatEvent[] = [];
+  private eventListeners: Array<(event: ServerChatEvent) => void> = [];
 
-  connect(conversationId: string, options: ConnectChatOptions = {}): WebSocket {
-    this.close();
+  // Independent of `connect()`'s single handler set — lets components like a
+  // conversation list react to events (e.g. `conversation.updated`) without
+  // overwriting whatever handlers the active chat window registered.
+  onServerEvent(listener: (event: ServerChatEvent) => void): () => void {
+    this.eventListeners.push(listener);
+    return () => {
+      this.eventListeners = this.eventListeners.filter((l) => l !== listener);
+    };
+  }
 
+  connect(options: ConnectChatOptions = {}): WebSocket {
     this.handlers = {
       onOpen: options.onOpen,
       onClose: options.onClose,
       onError: options.onError,
       onEvent: options.onEvent,
-      onMessageNew: options.onMessageNew,
-      onReadUpdate: options.onReadUpdate,
+      onSubscribed: options.onSubscribed,
+      onMessageCreated: options.onMessageCreated,
+      onConversationUpdated: options.onConversationUpdated,
+      onConversationRead: options.onConversationRead,
       onTypingIndicator: options.onTypingIndicator,
+      onChatError: options.onChatError,
     };
 
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return this.socket;
+    }
+
     const token = options.token ?? this.getStoredToken();
-    const wsUrl = this.buildSocketUrl(conversationId, token);
+    const wsUrl = this.buildSocketUrl(token);
     console.log("Connecting to chat socket at", wsUrl);
     this.socket = new WebSocket(wsUrl);
 
     this.socket.onopen = () => {
+      this.flushPending();
       this.handlers.onOpen?.();
     };
 
@@ -110,16 +184,26 @@ class ChatService {
       if (!payload) return;
 
       this.handlers.onEvent?.(payload);
+      this.eventListeners.forEach((listener) => listener(payload));
 
       switch (payload.type) {
-        case "message.new":
-          this.handlers.onMessageNew?.(payload as NewMessageEvent);
+        case "conversation.subscribed":
+          this.handlers.onSubscribed?.(payload as SubscribedEvent);
           break;
-        case "message.read_update":
-          this.handlers.onReadUpdate?.(payload as ReadUpdateEvent);
+        case "message.created":
+          this.handlers.onMessageCreated?.(payload as MessageCreatedEvent);
           break;
-        case "typing.indicator":
+        case "conversation.updated":
+          this.handlers.onConversationUpdated?.(payload as ConversationUpdatedEvent);
+          break;
+        case "conversation.read":
+          this.handlers.onConversationRead?.(payload as ConversationReadReceiptEvent);
+          break;
+        case "typing":
           this.handlers.onTypingIndicator?.(payload as TypingIndicatorEvent);
+          break;
+        case "error":
+          this.handlers.onChatError?.(payload as ChatErrorEvent);
           break;
       }
     };
@@ -132,6 +216,7 @@ class ChatService {
 
     const socket = this.socket;
     this.socket = null;
+    this.pendingEvents = [];
     if (
       socket.readyState === WebSocket.OPEN ||
       socket.readyState === WebSocket.CONNECTING
@@ -144,29 +229,54 @@ class ChatService {
     return this.socket?.readyState === WebSocket.OPEN;
   }
 
+  subscribe(conversationId: string): boolean {
+    return this.send({ type: "conversation.subscribe", conversation_id: conversationId });
+  }
+
+  unsubscribe(conversationId: string): boolean {
+    return this.send({ type: "conversation.unsubscribe", conversation_id: conversationId });
+  }
+
   sendMessage(
-    content: string,
-    messageType: ChatMessageType = "text",
+    conversationId: string,
+    body: string,
     files: ChatFilePayload[] = [],
+    replyTo: string | null = null,
   ): boolean {
     return this.send({
       type: "message.send",
-      content,
-      message_type: messageType,
+      conversation_id: conversationId,
+      body,
       files,
+      reply_to: replyTo,
     });
   }
 
-  markAsRead(): boolean {
-    return this.send({ type: "message.read" });
+  markAsRead(conversationId: string): boolean {
+    return this.send({ type: "conversation.read", conversation_id: conversationId });
   }
 
-  startTyping(): boolean {
-    return this.send({ type: "typing.start" });
+  startTyping(conversationId: string): boolean {
+    return this.send({ type: "typing", conversation_id: conversationId });
+  }
+
+  private flushPending(): void {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+    const queued = this.pendingEvents;
+    this.pendingEvents = [];
+    queued.forEach((event) => this.socket?.send(JSON.stringify(event)));
   }
 
   private send(event: ClientChatEvent): boolean {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    if (!this.socket) return false;
+
+    if (this.socket.readyState === WebSocket.CONNECTING) {
+      this.pendingEvents.push(event);
+      return true;
+    }
+
+    if (this.socket.readyState !== WebSocket.OPEN) return false;
+
     this.socket.send(JSON.stringify(event));
     return true;
   }
@@ -194,7 +304,7 @@ class ChatService {
     }
   }
 
-  private buildSocketUrl(conversationId: string, token: string): string {
+  private buildSocketUrl(token: string): string {
     const base =
       process.env.NEXT_PUBLIC_API_URL ||
       (typeof window !== "undefined" ? window.location.origin : "");
@@ -204,7 +314,7 @@ class ChatService {
 
     const url = new URL(base);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    url.pathname = `/ws/chat/${conversationId}/`;
+    url.pathname = `/ws/chat/`;
 
     if (token) {
       url.searchParams.set("token", token);

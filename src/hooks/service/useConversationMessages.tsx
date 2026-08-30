@@ -23,5 +23,10 @@ export function useConversationMessages(pk: string | null, params?: any, initial
     if (initialize && pk) getData(params);
   }, []);
 
-  return { data, fetch: getData, isLoading, count };
+  const addMessage = (message: any) => {
+    setData((prev) => [message, ...prev]);
+    setCount((prev) => prev + 1);
+  };
+
+  return { data, fetch: getData, isLoading, count, addMessage };
 }

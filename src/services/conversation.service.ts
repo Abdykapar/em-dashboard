@@ -20,6 +20,14 @@ export async function createConversation(data: object): Promise<ConversationInte
   });
 }
 
+export async function openSupportConversation(clientId: string): Promise<ConversationInterface> {
+  return apiFetch(`chat/support/conversation/`, {
+    method: "post",
+    body: JSON.stringify({ client_id: clientId }),
+    auth: { token: undefined }
+  });
+}
+
 export async function updateConversation(
   data: object,
   id: string,

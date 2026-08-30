@@ -5,11 +5,12 @@ import { getRoleModules } from "@/services/role.service";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   selectSelectedModules,
+  setCurrentUser,
   setUserModules,
   setUserRole,
 } from "@/store/slices/userSlice";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import {
   ADMIN_LINKS,
@@ -27,6 +28,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = useAppSelector((state) => state.user.currentUser);
   const selectedModules = useAppSelector(selectSelectedModules);
+  const modulesFetchedRef = useRef(false);
 
   useEffect(() => {
     setMounted(true);
@@ -36,6 +38,7 @@ export default function Auth({ children }: { children: React.ReactNode }) {
     let currentUser = user;
     if (!user) {
       currentUser = await getCurrentUser();
+      dispatch(setCurrentUser(currentUser));
     }
 
     if (currentUser?.is_owner) {
@@ -52,7 +55,8 @@ export default function Auth({ children }: { children: React.ReactNode }) {
     let modulesForCheck = selectedModules;
     let firstModule = modulesForCheck[0];
 
-    if (modulesForCheck.length === 0) {
+    if (modulesForCheck.length === 0 && !modulesFetchedRef.current) {
+      modulesFetchedRef.current = true;
       const role = await getRoleModules(currentUser?.role?.id ?? "");
 
       dispatch(setUserRole(role));

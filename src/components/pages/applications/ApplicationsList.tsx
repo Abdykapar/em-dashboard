@@ -28,7 +28,7 @@ export default function ApplicationsList({
   style?: any;
 }) {
   const loadMore = useCallback(() => {
-    fetch({ append: true, page: currentPage + 1 });
+    fetch({ append: true, page: currentPage });
   }, [currentPage, fetch]);
 
   useEffect(() => {
