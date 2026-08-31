@@ -12,8 +12,6 @@ import FormikForm from "@/components/elements/forms/FormikForm";
 import BaseText from "@/components/elements/Texts";
 import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
-import NewsBlock from "@/components/site/NewsBlock";
-import ReviewsBlock from "@/components/site/ReviewsBlock";
 import PlusIcon from "../icons/PlusIcon";
 import { GreenButton } from "../elements/buttons/Buttons";
 import { getWebsiteHome, updateWebsiteHome } from "@/services/website.service";
@@ -441,10 +439,6 @@ export default function SiteContent() {
           </Stack>
         </FormikForm>
       </CardLayout>
-
-      <NewsBlock />
-
-      <ReviewsBlock />
     </Box>
   );
 }

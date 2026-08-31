@@ -19,7 +19,7 @@ import { getWebsiteAbout, updateWebsiteAbout } from "@/services/website-about.se
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
 import Statistics, { StatItem } from "./StatisticsField";
 import { GalleryPhoto, GallerySelect, normalizeGalleryPhoto } from "./GalleryShared";
-import { MediaLinks } from "./ObjectsBlock";
+import { MediaLinks } from "./BuildingForm";
 import AboutGalleryField from "./AboutGalleryField";
 
 const MAX_PHOTOS = 10;
