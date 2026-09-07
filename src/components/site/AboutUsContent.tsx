@@ -15,10 +15,17 @@ import GalleryEdit from "@/components/icons/GalleryEdit";
 import TrashIcon from "@/components/icons/TrashIcon";
 import useHandleFiles from "@/hooks/useHandleFiles";
 import handleApiError from "@/utils/handleApiError";
-import { getWebsiteAbout, updateWebsiteAbout } from "@/services/website-about.service";
+import {
+  getWebsiteAbout,
+  updateWebsiteAbout,
+} from "@/services/website-about.service";
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
 import Statistics, { StatItem } from "./StatisticsField";
-import { GalleryPhoto, GallerySelect, normalizeGalleryPhoto } from "./GalleryShared";
+import {
+  GalleryPhoto,
+  GallerySelect,
+  normalizeGalleryPhoto,
+} from "./GalleryShared";
 import { MediaLinks } from "./ObjectsBlock";
 import AboutGalleryField from "./AboutGalleryField";
 
@@ -34,13 +41,28 @@ function getImageSrc(image: any): string | null {
   return typeof image === "string" ? image : image?.file || null;
 }
 
+function getMediaLink(link: any): string {
+  if (typeof link === "string") return link;
+  if (!link || typeof link !== "object") return "";
+
+  const value =
+    link.link ||
+    link.url ||
+    link.media_link ||
+    link.src ||
+    link.file ||
+    link.value;
+
+  return typeof value === "string" ? value : "";
+}
+
 function SingleImagePicker({
   label,
   imageUrl,
   onPickImage,
   onRemoveImage,
   fileInputRef,
-  onImageFileChange
+  onImageFileChange,
 }: {
   label: string;
   imageUrl: string | null;
@@ -60,10 +82,14 @@ function SingleImagePicker({
           borderRadius: "8px",
           background: imageUrl ? `url(${imageUrl})` : "#AEADAD",
           backgroundSize: "cover",
-          backgroundPosition: "center"
+          backgroundPosition: "center",
         }}
       >
-        <Stack direction="row" spacing={0.5} sx={{ position: "absolute", bottom: "8px", right: "8px" }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{ position: "absolute", bottom: "8px", right: "8px" }}
+        >
           <IconButton
             onClick={onPickImage}
             size="small"
@@ -79,29 +105,49 @@ function SingleImagePicker({
             <TrashIcon width={18} height={18} />
           </IconButton>
         </Stack>
-        <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={onImageFileChange} />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={onImageFileChange}
+        />
       </Box>
     </Stack>
   );
 }
 
-function buildPayload(values: Record<string, any>, language: string, aboutData?: Record<string, any> | null) {
+function buildPayload(
+  values: Record<string, any>,
+  language: string,
+  aboutData?: Record<string, any> | null,
+) {
   return {
     main_text: { ...aboutData?.main_text, [language]: values.main_text },
     description: { ...aboutData?.description, [language]: values.description },
-    statistics: (values.statistics || []).filter((s: StatItem) => s.number || s.label),
-    management_title_1: { ...aboutData?.management_title_1, [language]: values.management_title_1 },
-    management_title_2: { ...aboutData?.management_title_2, [language]: values.management_title_2 },
+    statistics: (values.statistics || []).filter(
+      (s: StatItem) => s.number || s.label,
+    ),
+    management_title_1: {
+      ...aboutData?.management_title_1,
+      [language]: values.management_title_1,
+    },
+    management_title_2: {
+      ...aboutData?.management_title_2,
+      [language]: values.management_title_2,
+    },
     management_description_1: {
       ...aboutData?.management_description_1,
-      [language]: values.management_description_1
+      [language]: values.management_description_1,
     },
     management_description_2: {
       ...aboutData?.management_description_2,
-      [language]: values.management_description_2
+      [language]: values.management_description_2,
     },
     team_text: { ...aboutData?.team_text, [language]: values.team_text },
-    media: (values.mediaLinks || []).filter((link: string) => link.trim())
+    media: (values.mediaLinks || [])
+      .map(getMediaLink)
+      .filter((link: string) => link.trim()),
   } as Record<string, unknown>;
 }
 
@@ -126,7 +172,9 @@ export default function AboutUsContent() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [managementImage1, setManagementImage1] = useState<File | null>(null);
-  const [managementExistingImage1, setManagementExistingImage1] = useState<string | null>(null);
+  const [managementExistingImage1, setManagementExistingImage1] = useState<
+    string | null
+  >(null);
   const [managementImageRemoved1, setManagementImageRemoved1] = useState(false);
   const managementFileInputRef1 = useRef<HTMLInputElement>(null);
   const managementImageUrl1 = useMemo(() => {
@@ -135,7 +183,9 @@ export default function AboutUsContent() {
   }, [managementImage1, managementExistingImage1, managementImageRemoved1]);
 
   const [managementImage2, setManagementImage2] = useState<File | null>(null);
-  const [managementExistingImage2, setManagementExistingImage2] = useState<string | null>(null);
+  const [managementExistingImage2, setManagementExistingImage2] = useState<
+    string | null
+  >(null);
   const [managementImageRemoved2, setManagementImageRemoved2] = useState(false);
   const managementFileInputRef2 = useRef<HTMLInputElement>(null);
   const managementImageUrl2 = useMemo(() => {
@@ -143,7 +193,9 @@ export default function AboutUsContent() {
     return managementImageRemoved2 ? null : managementExistingImage2;
   }, [managementImage2, managementExistingImage2, managementImageRemoved2]);
 
-  const handleManagementImageChange1 = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleManagementImageChange1 = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (file) {
       setManagementImage1(file);
@@ -156,7 +208,9 @@ export default function AboutUsContent() {
     setManagementImageRemoved1(true);
   };
 
-  const handleManagementImageChange2 = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleManagementImageChange2 = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (file) {
       setManagementImage2(file);
@@ -175,18 +229,28 @@ export default function AboutUsContent() {
       setAboutData(data as unknown as Record<string, any>);
       const photos = ((data as any)?.gallery || [])
         .map(normalizeGalleryPhoto)
-        .filter((photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null);
+        .filter(
+          (photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null,
+        );
       setGalleryPhotos(photos);
       const intro = ((data as any)?.intro_photos || [])
         .map(normalizeGalleryPhoto)
-        .filter((photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null);
+        .filter(
+          (photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null,
+        );
       setIntroPhotos(intro);
       const team = ((data as any)?.team_photos || [])
         .map(normalizeGalleryPhoto)
-        .filter((photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null);
+        .filter(
+          (photo: GalleryPhoto | null): photo is GalleryPhoto => photo !== null,
+        );
       setTeamPhotos(team);
-      setManagementExistingImage1(getImageSrc((data as any)?.management_photo_1));
-      setManagementExistingImage2(getImageSrc((data as any)?.management_photo_2));
+      setManagementExistingImage1(
+        getImageSrc((data as any)?.management_photo_1),
+      );
+      setManagementExistingImage2(
+        getImageSrc((data as any)?.management_photo_2),
+      );
     } catch (err) {
       console.log(err);
     } finally {
@@ -202,15 +266,21 @@ export default function AboutUsContent() {
     () => ({
       main_text: aboutData?.main_text?.[language.value] || "",
       description: aboutData?.description?.[language.value] || "",
-      statistics: aboutData?.statistics?.length ? aboutData.statistics : [{ number: "", label: "" }],
+      statistics: aboutData?.statistics?.length
+        ? aboutData.statistics
+        : [{ number: "", label: "" }],
       management_title_1: aboutData?.management_title_1?.[language.value] || "",
       management_title_2: aboutData?.management_title_2?.[language.value] || "",
-      management_description_1: aboutData?.management_description_1?.[language.value] || "",
-      management_description_2: aboutData?.management_description_2?.[language.value] || "",
+      management_description_1:
+        aboutData?.management_description_1?.[language.value] || "",
+      management_description_2:
+        aboutData?.management_description_2?.[language.value] || "",
       team_text: aboutData?.team_text?.[language.value] || "",
-      mediaLinks: aboutData?.media?.length ? aboutData.media : [""]
+      mediaLinks: aboutData?.media?.length
+        ? aboutData.media.map(getMediaLink).filter(Boolean)
+        : [""],
     }),
-    [aboutData, language.value]
+    [aboutData, language.value],
   );
 
   const handleSave = async (values: Record<string, any>) => {
@@ -237,7 +307,7 @@ export default function AboutUsContent() {
       await fetchAbout();
       enqueueSnackbar("Данные успешно сохранены.", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } catch (err) {
       handleApiError(err);
@@ -259,7 +329,7 @@ export default function AboutUsContent() {
     if (totalPhotos + files.length > MAX_PHOTOS) {
       enqueueSnackbar(`Вы можете загрузить не более ${MAX_PHOTOS} фото`, {
         variant: "warning",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
       event.target.value = "";
       return;
@@ -291,17 +361,22 @@ export default function AboutUsContent() {
 
     setUploading(true);
     try {
-      const uploaded = await Promise.all(pendingPhotos.map((file) => uploadFile(file)));
+      const uploaded = await Promise.all(
+        pendingPhotos.map((file) => uploadFile(file)),
+      );
       const nextPhotos = [
         ...galleryPhotos,
-        ...uploaded.map((document) => ({ id: document.id, file: document.file }))
+        ...uploaded.map((document) => ({
+          id: document.id,
+          file: document.file,
+        })),
       ];
       await saveGallery(nextPhotos);
       setGalleryPhotos(nextPhotos);
       setPendingPhotos([]);
       enqueueSnackbar("Фото успешно загружены", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } catch (err) {
       handleApiError(err);
@@ -316,14 +391,16 @@ export default function AboutUsContent() {
     await updateWebsiteAbout({ intro_photos: photos.map((photo) => photo.id) });
   };
 
-  const handleIntroPhotosChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIntroPhotosChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
     if (totalIntroPhotos + files.length > MAX_INTRO_PHOTOS) {
       enqueueSnackbar(`Вы можете загрузить не более ${MAX_INTRO_PHOTOS} фото`, {
         variant: "warning",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
       event.target.value = "";
       return;
@@ -355,17 +432,22 @@ export default function AboutUsContent() {
 
     setIntroUploading(true);
     try {
-      const uploaded = await Promise.all(introPendingPhotos.map((file) => uploadFile(file)));
+      const uploaded = await Promise.all(
+        introPendingPhotos.map((file) => uploadFile(file)),
+      );
       const nextPhotos = [
         ...introPhotos,
-        ...uploaded.map((document) => ({ id: document.id, file: document.file }))
+        ...uploaded.map((document) => ({
+          id: document.id,
+          file: document.file,
+        })),
       ];
       await saveIntroGallery(nextPhotos);
       setIntroPhotos(nextPhotos);
       setIntroPendingPhotos([]);
       enqueueSnackbar("Фото успешно загружены", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } catch (err) {
       handleApiError(err);
@@ -380,14 +462,16 @@ export default function AboutUsContent() {
     await updateWebsiteAbout({ team_photos: photos.map((photo) => photo.id) });
   };
 
-  const handleTeamPhotosChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTeamPhotosChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
     if (totalTeamPhotos + files.length > MAX_TEAM_PHOTOS) {
       enqueueSnackbar(`Вы можете загрузить не более ${MAX_TEAM_PHOTOS} фото`, {
         variant: "warning",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
       event.target.value = "";
       return;
@@ -419,17 +503,22 @@ export default function AboutUsContent() {
 
     setTeamUploading(true);
     try {
-      const uploaded = await Promise.all(teamPendingPhotos.map((file) => uploadFile(file)));
+      const uploaded = await Promise.all(
+        teamPendingPhotos.map((file) => uploadFile(file)),
+      );
       const nextPhotos = [
         ...teamPhotos,
-        ...uploaded.map((document) => ({ id: document.id, file: document.file }))
+        ...uploaded.map((document) => ({
+          id: document.id,
+          file: document.file,
+        })),
       ];
       await saveTeamGallery(nextPhotos);
       setTeamPhotos(nextPhotos);
       setTeamPendingPhotos([]);
       enqueueSnackbar("Фото успешно загружены", {
         variant: "success",
-        anchorOrigin: { vertical: "top", horizontal: "right" }
+        anchorOrigin: { vertical: "top", horizontal: "right" },
       });
     } catch (err) {
       handleApiError(err);
@@ -494,8 +583,16 @@ export default function AboutUsContent() {
                     fileInputRef={managementFileInputRef1}
                     onImageFileChange={handleManagementImageChange1}
                   />
-                  <InputForm label="Имя/Должность 1" fullWidth name="management_title_1" />
-                  <TextAreaForm label="Описание 1" fullWidth name="management_description_1" />
+                  <InputForm
+                    label="Имя/Должность 1"
+                    fullWidth
+                    name="management_title_1"
+                  />
+                  <TextAreaForm
+                    label="Описание 1"
+                    fullWidth
+                    name="management_description_1"
+                  />
                 </Stack>
 
                 <Stack spacing={2} sx={{ flex: 1, minWidth: "280px" }}>
@@ -507,8 +604,16 @@ export default function AboutUsContent() {
                     fileInputRef={managementFileInputRef2}
                     onImageFileChange={handleManagementImageChange2}
                   />
-                  <InputForm label="Имя/Должность 2" fullWidth name="management_title_2" />
-                  <TextAreaForm label="Описание 2" fullWidth name="management_description_2" />
+                  <InputForm
+                    label="Имя/Должность 2"
+                    fullWidth
+                    name="management_title_2"
+                  />
+                  <TextAreaForm
+                    label="Описание 2"
+                    fullWidth
+                    name="management_description_2"
+                  />
                 </Stack>
               </Box>
             </Stack>
@@ -557,7 +662,12 @@ export default function AboutUsContent() {
             <Statistics name="statistics" />
 
             <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-              <GreenButton type="submit" label="Сохранить" loading={isSaving} disabled={isSaving} />
+              <GreenButton
+                type="submit"
+                label="Сохранить"
+                loading={isSaving}
+                disabled={isSaving}
+              />
             </Box>
           </Stack>
         </FormikForm>
