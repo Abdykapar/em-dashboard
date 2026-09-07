@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import Notification from "./Notification";
 import { Avatar } from "@mui/material";
 import { useAppSelector } from "@/store/hooks";
@@ -10,6 +11,7 @@ import { useSyncAll } from "@/hooks/service/useSyncAll";
 
 export default function Header() {
   const { isLoading, fetch } = useSyncAll();
+  const pathname = usePathname();
 
   const user = useAppSelector((state) => state.user.currentUser);
 
@@ -21,7 +23,7 @@ export default function Header() {
           <Search />
         </li> */}
         {/* <li className='em-header__menu-item'>14:45</li> */}
-        {user?.is_owner && (
+        {(user?.is_owner || pathname === "/users") && (
           <li className="em-header__menu-item">
             <PrimaryButton
               label="Обновить"

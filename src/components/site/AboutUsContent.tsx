@@ -26,7 +26,7 @@ import {
   GallerySelect,
   normalizeGalleryPhoto,
 } from "./GalleryShared";
-import { MediaLinks } from "./ObjectsBlock";
+import { MediaLinks } from "./BuildingForm";
 import AboutGalleryField from "./AboutGalleryField";
 
 const MAX_PHOTOS = 10;

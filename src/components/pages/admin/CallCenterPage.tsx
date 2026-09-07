@@ -39,7 +39,7 @@ const columns: DefaultTableColumnType[] = [
 function GrantAgentForm({ onGranted }: { onGranted: () => void }) {
   const currentUser = useAppSelector((state) => state.user.currentUser);
   const { data: users, fetch: fetchUsers } = useUsersQuery(true, {
-    pageSize: 10,
+    pageSize: 100
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -58,7 +58,7 @@ function GrantAgentForm({ onGranted }: { onGranted: () => void }) {
 
   const handleSearch = useCallback(
     (value: string) => {
-      fetchUsers({ search: value });
+      fetchUsers({ search: value, pageSize: 100 });
     },
     [fetchUsers],
   );

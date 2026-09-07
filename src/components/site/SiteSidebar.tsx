@@ -15,6 +15,8 @@ export const SECTIONS = [
   { key: "main", label: "Главная", href: "/site-admin" },
   { key: "about", label: "О нас", href: "/site-admin/about" },
   { key: "objects", label: "Объекты", href: "/site-admin/objects" },
+  { key: "news", label: "Новости", href: "/site-admin/news" },
+  { key: "reviews", label: "Отзывы", href: "/site-admin/reviews" },
   { key: "vacancies", label: "Вакансии", href: "/site-admin/vacancies" },
   { key: "resumes", label: "Резюме", href: "/site-admin/resumes" }
 ];
@@ -55,7 +57,10 @@ export default function SiteSidebar() {
 
       <Stack className="site-sidebar__menu">
         {SECTIONS.map((section) => {
-          const active = section.href ? pathname === section.href : false;
+          const active = section.href
+            ? pathname === section.href ||
+              (section.href !== "/site-admin" && pathname.startsWith(`${section.href}/`))
+            : false;
           const item = (
             <Box
               className={`site-sidebar__menu-item ${active ? "active" : ""}`}

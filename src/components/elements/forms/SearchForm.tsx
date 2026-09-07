@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import BaseInputForm from "./BaseInputForm";
 import SearchIcon from "@/components/icons/SearchIcon";
 import { Avatar, Box, Stack } from "@mui/material";
@@ -31,13 +31,18 @@ export default function SearchForm({
   const [search, setSearch] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
-  const visibleResults = useMemo(() => results.slice(0, 6), [results]);
-  const showResults = isFocused && search.trim().length > 0;
+  const visibleResults = results;
+  const showResults = isFocused;
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setSearch(value);
     onSearch?.(value);
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    onSearch?.(search);
   };
 
   return (
@@ -49,7 +54,7 @@ export default function SearchForm({
         value={search}
         handleChange={handleSearch}
         inputProps={{
-          onFocus: () => setIsFocused(true),
+          onFocus: handleFocus,
           onBlur: () => setTimeout(() => setIsFocused(false), 150)
         }}
       />
@@ -64,7 +69,8 @@ export default function SearchForm({
             backgroundColor: "background.paper",
             borderRadius: "8px",
             boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
-            overflow: "hidden"
+            maxHeight: "320px",
+            overflowY: "auto"
           }}
         >
           {isLoading ? (
