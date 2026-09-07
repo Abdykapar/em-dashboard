@@ -56,6 +56,23 @@ function getMediaLink(link: any): string {
   return typeof value === "string" ? value : "";
 }
 
+function getStatisticsForLanguage(
+  statistics: any,
+  language: string,
+): StatItem[] {
+  const items = Array.isArray(statistics) ? statistics : statistics?.[language];
+
+  if (!Array.isArray(items)) return [];
+
+  return items.map((stat: any) => ({
+    number: stat?.number || "",
+    label:
+      typeof stat?.label === "string"
+        ? stat.label
+        : stat?.label?.[language] || "",
+  }));
+}
+
 function SingleImagePicker({
   label,
   imageUrl,
@@ -122,12 +139,31 @@ function buildPayload(
   language: string,
   aboutData?: Record<string, any> | null,
 ) {
+  const existingStatistics = Array.isArray(aboutData?.statistics)
+    ? aboutData.statistics
+    : [];
+  const statistics = (values.statistics || [])
+    .map((stat: StatItem, index: number) => {
+      if (!stat.number && !stat.label) return null;
+
+      const existingLabel = existingStatistics[index]?.label;
+      const label =
+        existingLabel && typeof existingLabel === "object"
+          ? existingLabel
+          : {};
+
+      return {
+        ...existingStatistics[index],
+        number: stat.number,
+        label: { ...label, [language]: stat.label },
+      };
+    })
+    .filter(Boolean);
+
   return {
     main_text: { ...aboutData?.main_text, [language]: values.main_text },
     description: { ...aboutData?.description, [language]: values.description },
-    statistics: (values.statistics || []).filter(
-      (s: StatItem) => s.number || s.label,
-    ),
+    statistics,
     management_title_1: {
       ...aboutData?.management_title_1,
       [language]: values.management_title_1,
@@ -266,8 +302,9 @@ export default function AboutUsContent() {
     () => ({
       main_text: aboutData?.main_text?.[language.value] || "",
       description: aboutData?.description?.[language.value] || "",
-      statistics: aboutData?.statistics?.length
-        ? aboutData.statistics
+      statistics: getStatisticsForLanguage(aboutData?.statistics, language.value)
+        .length
+        ? getStatisticsForLanguage(aboutData?.statistics, language.value)
         : [{ number: "", label: "" }],
       management_title_1: aboutData?.management_title_1?.[language.value] || "",
       management_title_2: aboutData?.management_title_2?.[language.value] || "",
