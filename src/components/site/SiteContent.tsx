@@ -329,6 +329,10 @@ export default function SiteContent() {
           handleSubmit={handleSave}
         >
           <Stack spacing={3}>
+            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+              <GreenButton type="submit" label="Сохранить" loading={isSaving} disabled={isSaving} />
+            </Box>
+
             <ContainerTitle title="Главный блок" base />
             <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
               <Stack spacing={2} sx={{ flex: 1, minWidth: "260px" }}>
@@ -426,16 +430,6 @@ export default function SiteContent() {
               onPendingPhotoDelete={handlePendingPhotoDelete}
               maxPhotos={MAX_SITE_PHOTOS}
             />
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "flex-end",
-                marginTop: "1rem"
-              }}
-            >
-              <GreenButton type="submit" label="Сохранить" loading={isSaving} disabled={isSaving} />
-            </Box>
           </Stack>
         </FormikForm>
       </CardLayout>

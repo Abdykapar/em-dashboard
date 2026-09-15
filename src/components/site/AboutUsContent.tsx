@@ -573,6 +573,15 @@ export default function AboutUsContent() {
           handleSubmit={handleSave}
         >
           <Stack spacing={3}>
+            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+              <GreenButton
+                type="submit"
+                label="Сохранить"
+                loading={isSaving}
+                disabled={isSaving}
+              />
+            </Box>
+
             <Stack spacing={2}>
               <Box sx={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
                 <Box sx={{ flex: 1, minWidth: "220px" }}>
@@ -697,15 +706,6 @@ export default function AboutUsContent() {
             />
 
             <Statistics name="statistics" />
-
-            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-              <GreenButton
-                type="submit"
-                label="Сохранить"
-                loading={isSaving}
-                disabled={isSaving}
-              />
-            </Box>
           </Stack>
         </FormikForm>
       </CardLayout>

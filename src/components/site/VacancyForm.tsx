@@ -66,10 +66,10 @@ export function VacancyCreateForm({ onCreated }: { onCreated: () => void }) {
   return (
     <FormikForm init={emptyVacancyValues} handleSubmit={handleCreate}>
       <Stack spacing={2}>
-        <VacancyFormFields />
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
           <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
         </Box>
+        <VacancyFormFields />
       </Stack>
     </FormikForm>
   );
@@ -142,7 +142,6 @@ export function VacancyEditForm({
     <Box>
       <FormikForm key={`${vacancy.id}-${language.value}`} init={initialValues} handleSubmit={handleUpdate}>
         <Stack spacing={2}>
-          <VacancyFormFields />
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
             <RedButton
               label="Удалить"
@@ -157,6 +156,7 @@ export function VacancyEditForm({
               disabled={updating || deleting}
             />
           </Box>
+          <VacancyFormFields />
         </Stack>
       </FormikForm>
 

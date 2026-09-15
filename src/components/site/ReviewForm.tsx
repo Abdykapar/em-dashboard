@@ -134,6 +134,9 @@ export function ReviewCreateForm({ onCreated }: { onCreated: () => void }) {
   return (
     <FormikForm init={emptyReviewValues} handleSubmit={handleCreate}>
       <Stack spacing={2}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
+        </Box>
         <ReviewFormFields
           imageUrl={imageUrl}
           onPickImage={() => fileInputRef.current?.click()}
@@ -141,9 +144,6 @@ export function ReviewCreateForm({ onCreated }: { onCreated: () => void }) {
           fileInputRef={fileInputRef}
           onImageFileChange={handleImageFileChange}
         />
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
-        </Box>
       </Stack>
     </FormikForm>
   );
@@ -244,13 +244,6 @@ export function ReviewEditForm({
     <Box>
       <FormikForm key={`${review.id}-${language.value}`} init={initialValues} handleSubmit={handleUpdate}>
         <Stack spacing={2}>
-          <ReviewFormFields
-            imageUrl={imageUrl}
-            onPickImage={() => fileInputRef.current?.click()}
-            onRemoveImage={handleRemoveImage}
-            fileInputRef={fileInputRef}
-            onImageFileChange={handleImageFileChange}
-          />
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
             <RedButton
               label="Удалить"
@@ -265,6 +258,13 @@ export function ReviewEditForm({
               disabled={updating || deleting}
             />
           </Box>
+          <ReviewFormFields
+            imageUrl={imageUrl}
+            onPickImage={() => fileInputRef.current?.click()}
+            onRemoveImage={handleRemoveImage}
+            fileInputRef={fileInputRef}
+            onImageFileChange={handleImageFileChange}
+          />
         </Stack>
       </FormikForm>
 

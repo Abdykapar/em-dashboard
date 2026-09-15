@@ -560,6 +560,9 @@ export function BuildingCreateForm({
   return (
     <FormikForm init={emptyBuildingValues} schema={schema} handleSubmit={handleCreate}>
       <Stack spacing={2}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
+        </Box>
         <BuildingFormFields
           imageUrl={imageUrl}
           onPickImage={() => fileInputRef.current?.click()}
@@ -581,9 +584,6 @@ export function BuildingCreateForm({
           onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
           buildingOptions={buildingOptions}
         />
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <GreenButton type="submit" label="Создать" loading={creating} disabled={creating} />
-        </Box>
       </Stack>
     </FormikForm>
   );
@@ -876,6 +876,15 @@ export function BuildingEditForm({
     <Box>
       <FormikForm key={`${building.id}-${language.value}`} init={initialValues} handleSubmit={handleUpdate}>
         <Stack spacing={2}>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
+            <RedButton
+              label="Удалить"
+              onClick={() => setConfirmOpen(true)}
+              loading={deleting}
+              disabled={deleting || updating}
+            />
+            <GreenButton type="submit" label="Сохранить" loading={updating} disabled={updating || deleting} />
+          </Box>
           <BuildingFormFields
             imageUrl={imageUrl}
             onPickImage={() => fileInputRef.current?.click()}
@@ -903,15 +912,6 @@ export function BuildingEditForm({
             onMasterPlanImageFileChange={handleMasterPlanImageFileChange}
             buildingOptions={buildingOptions}
           />
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
-            <RedButton
-              label="Удалить"
-              onClick={() => setConfirmOpen(true)}
-              loading={deleting}
-              disabled={deleting || updating}
-            />
-            <GreenButton type="submit" label="Сохранить" loading={updating} disabled={updating || deleting} />
-          </Box>
         </Stack>
       </FormikForm>
 
