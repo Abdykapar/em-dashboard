@@ -12,20 +12,35 @@ import BasePagination from "@/components/elements/BasePagination";
 import EditIcon from "@/components/icons/EditIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
+import ArrowLeft from "@/components/icons/ArrowLeft";
+import ArrowRight from "@/components/icons/ArrowRight";
 import { GreenButton } from "@/components/elements/buttons/Buttons";
-import { deleteWebsiteBuilding, websiteBuildingsList } from "@/services/website-building.service";
+import {
+  deleteWebsiteBuilding,
+  updateWebsiteBuilding,
+  websiteBuildingsList
+} from "@/services/website-building.service";
 import { useSiteAdminContext } from "@/utils/context/SiteAdminContext";
 import BaseText from "../elements/Texts";
 import { getImageSrc } from "./BuildingForm";
 
 const PAGE_SIZE = 8;
 
+const sortByOrder = (items: any[]) =>
+  [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
 function BuildingCardPreview({
   building,
-  onDeleted
+  onDeleted,
+  canMoveLeft,
+  canMoveRight,
+  onMove
 }: {
   building: any;
   onDeleted: () => void;
+  canMoveLeft: boolean;
+  canMoveRight: boolean;
+  onMove: (direction: -1 | 1) => void;
 }) {
   const router = useRouter();
   const { language } = useSiteAdminContext();
@@ -96,7 +111,33 @@ function BuildingCardPreview({
             </IconButton>
           </Box>
         </Box>
-        <BaseText sxStyle={{ fontWeight: 600 }}>{name}</BaseText>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+          <BaseText sxStyle={{ fontWeight: 600 }}>{name}</BaseText>
+          <Box sx={{ display: "flex", flexShrink: 0 }}>
+            <IconButton
+              size="small"
+              disabled={!canMoveLeft}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMove(-1);
+              }}
+              sx={{ opacity: canMoveLeft ? 1 : 0.3 }}
+            >
+              <ArrowLeft />
+            </IconButton>
+            <IconButton
+              size="small"
+              disabled={!canMoveRight}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMove(1);
+              }}
+              sx={{ opacity: canMoveRight ? 1 : 0.3 }}
+            >
+              <ArrowRight />
+            </IconButton>
+          </Box>
+        </Box>
       </Stack>
 
       <Box onClick={(e) => e.stopPropagation()}>
@@ -118,11 +159,12 @@ export default function ObjectsBlock() {
   const [buildingsData, setBuildingsData] = useState<any[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [page, setPage] = useState(1);
+  const [reordering, setReordering] = useState(false);
 
   const fetchBuildings = async () => {
     try {
       const response = await websiteBuildingsList();
-      setBuildingsData(response.results || []);
+      setBuildingsData(sortByOrder(response.results || []));
     } catch (err) {
       console.log(err);
     } finally {
@@ -145,6 +187,33 @@ export default function ObjectsBlock() {
     if (page > pageCount) setPage(pageCount);
   }, [page, pageCount]);
 
+  const handleMove = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (reordering || target < 0 || target >= buildingsData.length) return;
+
+    const previous = buildingsData;
+    const swapped = [...buildingsData];
+    [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
+    // Renumber the whole list so duplicate/missing order values get fixed too
+    const reordered = swapped.map((b, i) => ({ ...b, order: i + 1 }));
+    const changed = reordered.filter((b, i) => b.order !== swapped[i].order);
+
+    setBuildingsData(reordered);
+    try {
+      setReordering(true);
+      await Promise.all(changed.map((b) => updateWebsiteBuilding({ order: b.order }, b.id)));
+    } catch (err) {
+      console.log(err);
+      setBuildingsData(previous);
+      enqueueSnackbar("Ошибка при изменении порядка.", {
+        variant: "error",
+        anchorOrigin: { vertical: "top", horizontal: "right" }
+      });
+    } finally {
+      setReordering(false);
+    }
+  };
+
   return (
     <CardLayout>
       <Stack spacing={2}>
@@ -165,9 +234,19 @@ export default function ObjectsBlock() {
           }}
         >
           {isLoaded &&
-            visibleBuildings.map((building) => (
-              <BuildingCardPreview key={building.id} building={building} onDeleted={fetchBuildings} />
-            ))}
+            visibleBuildings.map((building, i) => {
+              const index = (page - 1) * PAGE_SIZE + i;
+              return (
+                <BuildingCardPreview
+                  key={building.id}
+                  building={building}
+                  onDeleted={fetchBuildings}
+                  canMoveLeft={!reordering && index > 0}
+                  canMoveRight={!reordering && index < buildingsData.length - 1}
+                  onMove={(direction) => handleMove(index, direction)}
+                />
+              );
+            })}
         </Box>
 
         {isLoaded && buildingsData.length === 0 && <BaseText>Объекты не найдены</BaseText>}
