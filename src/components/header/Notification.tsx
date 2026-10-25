@@ -14,13 +14,11 @@ import {
   DialogTitle,
   Fade,
   IconButton,
-  MenuItem,
   Modal,
   Stack,
-  TextField,
   Tooltip,
 } from "@mui/material";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import NotificationIcon, {
   NotificationIconV2,
 } from "../icons/NotificationIcon";
@@ -49,7 +47,7 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
 export default function Notification() {
   const [show, setShow] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [filters, setFilters] = useState<NotificationFilters>({});
+  const [filters] = useState<NotificationFilters>({});
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [selected, setSelected] = useState<NotificationInterface | null>(null);
