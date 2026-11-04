@@ -21,6 +21,19 @@ import React, {
   useState,
 } from "react";
 
+function apiErrorMessage(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  const values = Array.isArray(detail)
+    ? detail
+    : detail && typeof detail === "object"
+      ? Object.values(detail)
+      : [];
+  return values
+    .flat()
+    .filter((value): value is string => typeof value === "string")
+    .join(" ");
+}
+
 function getOtherParticipant(item: any, currentUserId?: string) {
   const participants = Array.isArray(item?.participants) ? item.participants : [];
 
@@ -214,6 +227,14 @@ export default function ChatList({
       fetchConversations();
     } catch (error) {
       if (error instanceof ApiError) {
+        // 400/403 carry a user-facing reason, e.g. ["Клиент не найден или неактивен."]
+        if (error.status === 400 || error.status === 403) {
+          const reason = apiErrorMessage(error.detail);
+          if (reason) {
+            setCreateError(reason);
+            return;
+          }
+        }
         console.error("[chat-flow] Failed to create conversation.", {
           status: error.status,
           statusText: error.statusText,
