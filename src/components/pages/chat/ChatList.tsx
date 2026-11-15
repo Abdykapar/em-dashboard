@@ -217,11 +217,11 @@ export default function ChatList({
     try {
       const conv =
         tab.value === "client"
-          ? await openSupportConversation(data.id)
+          ? await openSupportConversation(data.user)
           : await createConversation({
               kind: "direct",
-              participant_ids: [data.id],
-              subject: "",
+              participant_ids: [data.user],
+              subject: ""
             });
       selectConversation(conv);
       fetchConversations();
