@@ -11,7 +11,7 @@ import { useParams } from 'next/navigation';
 export default function AdminProfile() {
   const params = useParams<{ id: string }>();
 
-  const { data } = useSingleUser(params.id, true);
+  const { data, fetch } = useSingleUser(params.id, true);
 
   if (!data) return;
 
@@ -19,9 +19,9 @@ export default function AdminProfile() {
     <Stack gap='1rem'>
       <BackButton />
 
-      <ProfileCard data={data} />
+      <ProfileCard data={data} onUpdate={() => fetch(params.id)} />
 
-      <ProfileTable />
+      <ProfileTable userId={data.id} />
     </Stack>
   );
 }

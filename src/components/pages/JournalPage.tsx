@@ -5,7 +5,12 @@ import React, { useCallback, useMemo } from "react";
 import CardLayout from "../layouts/CardLayout";
 import { useActivityLogsList } from "@/hooks/service/useActivityLogsList";
 import DefaultTable from "../elements/table/DefaultTable";
-import { ActivityInterface } from "@/services/activity.service";
+import {
+  ActivityInterface,
+  activityActionColor as actionColor,
+  activityActionNames as actionNames,
+  activitySectionNames as sectionNames,
+} from "@/services/activity.service";
 import { formatDate } from "@/utils/helpers";
 import { Chip } from "@mui/material";
 
@@ -16,34 +21,6 @@ const columns = [
   { key: "section", title: "Раздел", width: "200px" },
   { key: "time", title: "Время", width: "200px" }
 ];
-
-const actionColor: { [key: string]: any } = {
-  CREATE: "success",
-  UPDATE: "info",
-  DELETE: "error"
-};
-
-const actionNames: { [key: string]: string } = {
-  CREATE: "Создано",
-  UPDATE: "Обновлено",
-  DELETE: "Удалено"
-};
-
-const sectionNames: { [key: string]: string } = {
-  apartment: "Квартиры",
-  apartmentlayout: "Планировки",
-  building: "Объекты",
-  comment: "Комментарии",
-  datasource: "Объекты",
-  file: "Файл(фото)",
-  notepad: "Блокнот",
-  plannerboard: "Доска задач",
-  plannertask: "Задачи",
-  role: "Роли",
-  salesfunnel: "Воронка продаж",
-  staffrequest: "Заявки",
-  useraccount: "Сотрудники"
-};
 
 export default function JournalPage() {
   const { data, count, fetch } = useActivityLogsList();

@@ -2,31 +2,21 @@
 "use client";
 
 import { Box, IconButton, Stack } from "@mui/material";
-import React from "react";
+import React, { useCallback, useState } from "react";
 import BaseText, { BaseText2 } from "../Texts";
 import PrimaryButton, { SecondaryButton } from "../buttons/Buttons";
 import FilterIcon from "@/components/icons/FilterIcon";
-import PeopleIcon from "@/components/icons/PeopleIcon";
 import CloseSquare from "@/components/icons/CloseSquare";
-import UserRating from "../UserRating";
 import { useRouter } from "next/navigation";
 import { UserInterface } from "@/services/user.service";
+import useUpdateUser from "@/hooks/service/useUpdateUser";
+import ConfirmModal from "../ConfirmModal";
 
-function UserInfo({
-  data,
-  showRating,
-}: {
-  data?: UserInterface;
-  showRating?: boolean;
-}) {
+function UserInfo({ data }: { data?: UserInterface; showRating?: boolean }) {
   const { first_name, last_name, role, phone } = data ?? {};
   return (
     <Box sx={{ display: "flex", gap: "40px" }}>
-      <img
-        alt=""
-        className="profile-card__avatar"
-        src={data?.profile_picture?.file}
-      />
+      <img alt="" className="profile-card__avatar" src={data?.profile_picture?.file} />
       <Stack spacing={2}>
         <Stack spacing={1}>
           <BaseText2>ФИО:</BaseText2>
@@ -45,7 +35,7 @@ function UserInfo({
           <BaseText>{phone}</BaseText>
         </Stack>
       </Stack>
-      <Stack spacing={2}>
+      {/* <Stack spacing={2}>
         {showRating && (
           <Stack spacing={1}>
             <BaseText2>Бал:</BaseText2>
@@ -68,13 +58,25 @@ function UserInfo({
           <BaseText2>В рейтинге за весь период:</BaseText2>
           <BaseText>6</BaseText>
         </Stack>
-      </Stack>
+      </Stack> */}
     </Box>
   );
 }
 
-export default function ProfileCard({ data }: { data: UserInterface }) {
+export default function ProfileCard({ data, onUpdate }: { data: UserInterface; onUpdate?: () => void }) {
   const router = useRouter();
+  const { updateStatus, isLoading } = useUpdateUser();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const handleStatusChange = useCallback(
+    (status: string) =>
+      updateStatus({ status }, data.id).then(() => {
+        setConfirmDelete(false);
+        onUpdate?.();
+      }),
+    [updateStatus, data.id, onUpdate]
+  );
+
   return (
     <div className="profile-card">
       <UserInfo data={data} />
@@ -84,15 +86,32 @@ export default function ProfileCard({ data }: { data: UserInterface }) {
           <IconButton onClick={() => router.push(`/funnel/${data.id}`)}>
             <FilterIcon color="var(--mui-palette-info-main)" />
           </IconButton>
-          <IconButton>
+          {/* <IconButton>
             <PeopleIcon />
-          </IconButton>
+          </IconButton> */}
         </Box>
         <Stack spacing={1}>
-          <PrimaryButton label="Активировать" />
-          <SecondaryButton label="Удалить" />
+          <PrimaryButton
+            label="Активировать"
+            disabled={isLoading || data.status === "active"}
+            onClick={() => handleStatusChange("active")}
+          />
+          <SecondaryButton
+            label="Удалить"
+            disabled={isLoading || data.status === "archived"}
+            onClick={() => setConfirmDelete(true)}
+          />
         </Stack>
       </Box>
+
+      <ConfirmModal
+        open={confirmDelete}
+        question="Удалить сотрудника?"
+        description={`${data.first_name} ${data.last_name} будет перемещен в удаленные.`}
+        handleClose={() => setConfirmDelete(false)}
+        handleConfirm={() => handleStatusChange("archived")}
+        isDeleting={isLoading}
+      />
     </div>
   );
 }
@@ -104,29 +123,31 @@ export function ProfileModalCard({
   data: any;
   close: () => void;
 }) {
+
+  const router = useRouter();
   return (
     <div className="profile-card">
       <Box
         sx={{
           display: "flex",
           alignItems: "flex-start",
-          justifyContent: "space-between",
+          justifyContent: "space-between"
         }}
       >
-        <UserInfo data={data} showRating />
-        <IconButton onClick={close} sx={{ mt: "-10px" }}>
+        <UserInfo data={data} />
+        <IconButton onClick={close}>
           <CloseSquare color="var(--mui-palette-grey-300)" />
         </IconButton>
       </Box>
 
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "flex-end" }}>
-          <IconButton>
+          <IconButton onClick={() => router.push(`/funnel/${data.id}`)}>
             <FilterIcon color="var(--mui-palette-info-main)" />
           </IconButton>
-          <IconButton>
+          {/* <IconButton>
             <PeopleIcon />
-          </IconButton>
+          </IconButton> */}
         </Box>
       </Box>
     </div>
