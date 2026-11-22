@@ -143,9 +143,48 @@ export function MediaLinks({ name }: { name: string }) {
   );
 }
 
+const DESCRIPTION_INFO_LANGUAGES = ["ru", "ky", "en"];
+
+/**
+ * Normalizes description_info into { ru: string[], ky: string[], en: string[] }.
+ * Handles legacy/corrupted shapes such as an array of { lang: value } objects, or
+ * objects with numeric keys produced by spreading an array
+ * (e.g. { 0: { ky: "gg" }, ky: ["rrr"] } -> { ky: ["gg", "rrr"], ru: [], en: [] }).
+ */
+function normalizeDescriptionInfo(raw: unknown): Record<string, string[]> {
+  const result: Record<string, string[]> = Object.fromEntries(
+    DESCRIPTION_INFO_LANGUAGES.map((lang) => [lang, [] as string[]])
+  );
+
+  const add = (lang: string, value: unknown) => {
+    const items = Array.isArray(value) ? value : [value];
+    items.forEach((item) => {
+      if (typeof item !== "string") return;
+      const trimmed = item.trim();
+      if (trimmed && !result[lang].includes(trimmed)) result[lang].push(trimmed);
+    });
+  };
+
+  const visit = (node: unknown) => {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+    } else if (node && typeof node === "object") {
+      Object.entries(node as Record<string, unknown>).forEach(([key, value]) => {
+        if (DESCRIPTION_INFO_LANGUAGES.includes(key)) add(key, value);
+        else visit(value);
+      });
+    }
+  };
+
+  visit(raw);
+  return result;
+}
+
 function TagsInput({ name }: { name: string }) {
   const { values, setFieldValue } = useFormikContext<Record<string, any>>();
-  const tags: string[] = values[name] || [];
+  const tags: string[] = Array.isArray(values[name])
+    ? values[name].filter((t: unknown): t is string => typeof t === "string")
+    : [];
   const [input, setInput] = useState("");
 
   const addTag = () => {
@@ -425,7 +464,10 @@ function buildPayload(values: Record<string, any>, language: string, building?: 
     apartments_left: Number(values.apartmentsLeft) || 0,
     advantages: (values.advantages || []).map((icon: string) => ({ icon })),
     media_links: (values.mediaLinks || []).filter((link: string) => link.trim()),
-    description_info: { ...building?.description_info, [language]: values.description_info || [] },
+    description_info: {
+      ...normalizeDescriptionInfo(building?.description_info),
+      [language]: Array.isArray(values.description_info) ? values.description_info : []
+    },
     description_title: { ...building?.description_title, [language]: values.description_title },
     description_text: { ...building?.description_text, [language]: values.description_text },
     hero_text: { ...building?.hero_text, [language]: values.hero_text },
@@ -641,7 +683,7 @@ export function BuildingEditForm({
         .map((a: any) => (typeof a === "string" ? a : a?.icon))
         .filter(Boolean),
       mediaLinks: building.media_links?.length ? building.media_links : [""],
-      description_info: building.description_info?.[language.value] || [],
+      description_info: normalizeDescriptionInfo(building.description_info)[language.value] || [],
       description_title: building.description_title?.[language.value] || "",
       description_text: building.description_text?.[language.value] || "",
       hero_text: building.hero_text?.[language.value] || "",
