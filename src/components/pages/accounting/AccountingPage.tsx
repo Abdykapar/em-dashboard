@@ -18,7 +18,13 @@ import moment from "moment";
 
 export default function AccountingPage() {
   const [selectedTab, setSelectedTab] = useState<Tab>(statusTabs[0]);
-  const { data, fetch, isLoading, count, currentPage } = useClientsList(false);
+  const { data, fetch: fetchClients, isLoading, count, currentPage } = useClientsList(false);
+  const [sort, setSort] = useState("");
+  // keep the selected sort on every refetch (tabs, search, filters, pagination)
+  const fetch = useCallback(
+    (params?: Parameters<typeof fetchClients>[0]) => fetchClients({ sort, ...params }),
+    [fetchClients, sort]
+  );
   const { data: apartmentSales, fetch: fetchApartmentSales } = useApartmentSales(false);
   const { data: expectedPaid, fetch: fetchExpectedPaid } = useExpectedPaid(false);
   const [search, setSearch] = useState("");
@@ -75,6 +81,14 @@ export default function AccountingPage() {
     [dataSource, fetch, search, selectedTab.value]
   );
 
+  const handleSort = useCallback(
+    (nextSort: string) => {
+      setSort(nextSort);
+      fetch({ page: 0, search, status: selectedTab.value, data_source: dataSource, sort: nextSort });
+    },
+    [dataSource, fetch, search, selectedTab.value]
+  );
+
   const paginationProps = useMemo(
     () => ({
       count: Math.ceil((count ?? 0) / 50),
@@ -109,6 +123,8 @@ export default function AccountingPage() {
             paginationProps={paginationProps}
             count={count}
             data={data}
+            sort={sort}
+            onSort={handleSort}
           />
         </Stack>
       </MainLayout>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import InputForm from "@/components/elements/forms/InputForm";
+import BaseInputForm from "@/components/elements/forms/BaseInputForm";
 import DefaultTable, {
   DefaultTableColumnType,
   DefaultTableRowType,
@@ -9,30 +9,44 @@ import DefaultTable, {
 import { UserAvatarMedium } from "@/components/elements/UserAvatar";
 import UserRating from "@/components/elements/UserRating";
 import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
-import ReceivedArrowIcon from "@/components/icons/ReceivedArrowIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
-import SendArrowIcon from "@/components/icons/SendArrowIcon";
 import WalletIcon from "@/components/icons/WalletIcon";
 import CardLayout from "@/components/layouts/CardLayout";
-import { Box, IconButton, Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import React, { useCallback, useMemo, useState } from "react";
 import EmployeeInfoModal from "./EmployeeInfoModal";
 import GeneralInfoCard from "@/components/elements/cards/GeneralInfoCard";
 import { useUsersQuery } from "@/hooks/service/useUsersQuery";
 import { UserInterface } from "@/services/user.service";
+import { useEmployeeStats } from "@/hooks/service/useEmployeeStats";
+import { paymentAmount } from "@/utils/helpers";
+import useSearchHook from "@/hooks/useSearchHook";
 
 const columns: DefaultTableColumnType[] = [
   { key: "full_name", title: "ФИО" },
   { key: "role", title: "Должность" },
-  { key: "payment", title: "Заработная плата" },
-  { key: "id", title: "ID" },
-  { key: "rating", title: "Оценка" },
+  { key: "payment", title: "Заработная плата" }
+  // { key: "id", title: "ID" },
+  // { key: "rating", title: "Оценка" },
 ];
 
 export default function EmployeeCard() {
   const { data, count, fetch } = useUsersQuery();
+  const { data: employeeStats } = useEmployeeStats(true);
   const [show, setShow] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserInterface | null>(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const { debouncedRef } = useSearchHook(fetch);
+
+  const handleSearch = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSearch(e.target.value);
+      setPage(1);
+      debouncedRef.current({ search: e.target.value, page: 0 });
+    },
+    [debouncedRef],
+  );
 
   const rows: any[] = useMemo(() => {
     return (data || []).map((user) => ({
@@ -54,9 +68,13 @@ export default function EmployeeCard() {
     setShow(true);
   }, []);
 
-  const handlePagination = useCallback((e: any, page: number) => {
-    fetch({ page: page - 1 });
-  }, []);
+  const handlePagination = useCallback(
+    (e: any, page: number) => {
+      setPage(page);
+      fetch({ page: page - 1, search });
+    },
+    [fetch, search],
+  );
 
   return (
     <>
@@ -66,35 +84,37 @@ export default function EmployeeCard() {
             sx={{
               flexDirection: "row",
               gap: "2rem",
-              justifyContent: "space-between",
+              justifyContent: "space-between"
             }}
           >
             <GeneralInfoCard
               Icon={<WalletIcon />}
               title="Зарплата"
-              mainText="4 000 000 сом"
-              extra="32%"
-              date="Обновлен: 14:45 10.02.2025"
+              mainText={paymentAmount(employeeStats?.sum_of_salaries)}
+              date=""
             />
             <GeneralInfoCard
-              Icon={
-                <Profile2UserIcon color="var(--mui-palette-text-secondary)" />
-              }
+              Icon={<Profile2UserIcon color="var(--mui-palette-text-secondary)" />}
               title="Сотрудники"
-              mainText="65 Сотрудников"
-              date="Обновлен: 14:45 10.02.2025"
+              mainText={employeeStats?.total_employees ?? count}
+              date=""
             />
 
-            <InputForm Icon={SearchIcon} placeholder="Кого ищите?" />
+            <BaseInputForm
+              Icon={SearchIcon}
+              placeholder="Кого ищите?"
+              value={search}
+              handleChange={handleSearch}
+            />
 
-            <Box sx={{ display: "flex", alignItems: "flex-start" }}>
+            {/* <Box sx={{ display: "flex", alignItems: "flex-start" }}>
               <IconButton>
                 <SendArrowIcon />
               </IconButton>
               <IconButton>
                 <ReceivedArrowIcon />
               </IconButton>
-            </Box>
+            </Box> */}
           </Stack>
 
           <DefaultTable
@@ -103,17 +123,14 @@ export default function EmployeeCard() {
             handleClick={handleSelect}
             paginationProps={{
               count: Math.ceil(count / 10),
-              onChange: handlePagination,
+              page,
+              onChange: handlePagination
             }}
           />
         </Stack>
       </CardLayout>
 
-      <EmployeeInfoModal
-        data={selectedUser}
-        openModal={show}
-        setOpenModal={setShow}
-      />
+      <EmployeeInfoModal data={selectedUser} openModal={show} setOpenModal={setShow} />
     </>
   );
 }

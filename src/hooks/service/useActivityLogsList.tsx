@@ -16,6 +16,7 @@ export function useActivityLogsList(initialize: boolean = true) {
     limit?: number;
     offset?: number;
     search?: string;
+    user?: string;
   }) => {
     setIsLoading(true);
     activityLogsList(params)
