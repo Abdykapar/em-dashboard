@@ -22,11 +22,7 @@ export interface WebsiteBuildingInterface {
     en: string;
   };
   construction_reports: WebsiteBuildingCardItem[];
-  description_info: {
-    ru: string[];
-    ky: string[];
-    en: string[];
-  };
+  description_info: { ru: string; ky: string; en: string }[] | "";
   description_photos: string[];
   description_text: {
     ru: string;

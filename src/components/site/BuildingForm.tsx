@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Chip, IconButton, Stack } from "@mui/material";
+import { Box, IconButton, Stack } from "@mui/material";
 import ContainerTitle from "@/components/elements/ContainerTitle";
 import InputForm from "@/components/elements/forms/InputForm";
 import BaseInputForm from "@/components/elements/forms/BaseInputForm";
@@ -39,7 +39,7 @@ export const emptyBuildingValues = {
   apartmentsLeft: "",
   advantages: [] as string[],
   mediaLinks: [""],
-  description_info: [] as string[],
+  description_info: [] as DescriptionInfoItem[],
   description_title: "",
   description_text: "",
   hero_text: "",
@@ -145,64 +145,91 @@ export function MediaLinks({ name }: { name: string }) {
 
 const DESCRIPTION_INFO_LANGUAGES = ["ru", "ky", "en"];
 
+export type DescriptionInfoItem = Record<string, string>;
+
 /**
- * Normalizes description_info into { ru: string[], ky: string[], en: string[] }.
- * Handles legacy/corrupted shapes such as an array of { lang: value } objects, or
- * objects with numeric keys produced by spreading an array
- * (e.g. { 0: { ky: "gg" }, ky: ["rrr"] } -> { ky: ["gg", "rrr"], ru: [], en: [] }).
+ * Normalizes description_info into an array of translated tags:
+ *   [{ ky: "test", ru: "тест" }, { ky: "экинчи", ru: "второй" }]
+ * Also accepts legacy shapes: { ru: string[], ky: string[] } (zipped by index),
+ * and corrupted ones like { 0: { ky: "gg" }, ky: ["rrr"] }.
  */
-function normalizeDescriptionInfo(raw: unknown): Record<string, string[]> {
-  const result: Record<string, string[]> = Object.fromEntries(
-    DESCRIPTION_INFO_LANGUAGES.map((lang) => [lang, [] as string[]])
-  );
+function normalizeDescriptionInfo(raw: unknown): DescriptionInfoItem[] {
+  if (!raw || typeof raw !== "object") return [];
 
-  const add = (lang: string, value: unknown) => {
-    const items = Array.isArray(value) ? value : [value];
-    items.forEach((item) => {
-      if (typeof item !== "string") return;
-      const trimmed = item.trim();
-      if (trimmed && !result[lang].includes(trimmed)) result[lang].push(trimmed);
+  const items: DescriptionInfoItem[] = [];
+  const zipped: DescriptionInfoItem[] = [];
+
+  const toItem = (obj: Record<string, unknown>) => {
+    const item: DescriptionInfoItem = {};
+    DESCRIPTION_INFO_LANGUAGES.forEach((lang) => {
+      const value = obj[lang];
+      if (typeof value === "string" && value.trim()) item[lang] = value.trim();
     });
+    if (Object.keys(item).length) items.push(item);
   };
 
-  const visit = (node: unknown) => {
-    if (Array.isArray(node)) {
-      node.forEach(visit);
-    } else if (node && typeof node === "object") {
-      Object.entries(node as Record<string, unknown>).forEach(([key, value]) => {
-        if (DESCRIPTION_INFO_LANGUAGES.includes(key)) add(key, value);
-        else visit(value);
+  const entries: [string, unknown][] = Array.isArray(raw)
+    ? raw.map((value, index) => [String(index), value])
+    : Object.entries(raw as Record<string, unknown>);
+
+  entries.forEach(([key, value]) => {
+    if (DESCRIPTION_INFO_LANGUAGES.includes(key) && Array.isArray(value)) {
+      value.forEach((text, index) => {
+        if (typeof text !== "string" || !text.trim()) return;
+        zipped[index] = { ...zipped[index], [key]: text.trim() };
       });
+    } else if (value && typeof value === "object" && !Array.isArray(value)) {
+      toItem(value as Record<string, unknown>);
     }
-  };
+  });
 
-  visit(raw);
-  return result;
+  return [...items, ...zipped.filter(Boolean)];
+}
+
+/** Payload format: every item has all languages ("" when missing); no items -> "". */
+function serializeDescriptionInfo(items: unknown): DescriptionInfoItem[] | "" {
+  const cleaned = (Array.isArray(items) ? items : [])
+    .map((item: DescriptionInfoItem) =>
+      Object.fromEntries(
+        DESCRIPTION_INFO_LANGUAGES.map((lang) => [lang, (item?.[lang] || "").trim()])
+      )
+    )
+    .filter((item) => Object.values(item).some(Boolean));
+  return cleaned.length ? cleaned : "";
 }
 
 function TagsInput({ name }: { name: string }) {
   const { values, setFieldValue } = useFormikContext<Record<string, any>>();
-  const tags: string[] = Array.isArray(values[name])
-    ? values[name].filter((t: unknown): t is string => typeof t === "string")
-    : [];
+  const { language } = useSiteAdminContext();
+  const lang = language.value;
+  const items: DescriptionInfoItem[] = Array.isArray(values[name]) ? values[name] : [];
   const [input, setInput] = useState("");
 
   const addTag = () => {
     const trimmed = input.trim();
-    if (!trimmed || tags.includes(trimmed)) {
-      setInput("");
-      return;
-    }
-    setFieldValue(name, [...tags, trimmed]);
+    if (trimmed) setFieldValue(name, [...items, { [lang]: trimmed }]);
     setInput("");
   };
 
-  const removeTag = (tag: string) => {
+  const updateTag = (index: number, text: string) => {
     setFieldValue(
       name,
-      tags.filter((t) => t !== tag)
+      items.map((item, i) => (i === index ? { ...item, [lang]: text } : item))
     );
   };
+
+  const removeTag = (index: number) => {
+    setFieldValue(
+      name,
+      items.filter((_, i) => i !== index)
+    );
+  };
+
+  // Show another language's text as a hint when this one isn't translated yet.
+  const hintFor = (item: DescriptionInfoItem) =>
+    DESCRIPTION_INFO_LANGUAGES.filter((l) => l !== lang)
+      .map((l) => item[l])
+      .find(Boolean) || "Напишите";
 
   return (
     <Stack spacing={2}>
@@ -226,13 +253,19 @@ function TagsInput({ name }: { name: string }) {
           <PlusIcon />
         </IconButton>
       </Box>
-      {tags.length > 0 && (
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-          {tags.map((tag) => (
-            <Chip key={tag} label={tag} onDelete={() => removeTag(tag)} />
-          ))}
+      {items.map((item, index) => (
+        <Box key={index} sx={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+          <BaseInputForm
+            fullWidth
+            placeholder={hintFor(item)}
+            value={item[lang] || ""}
+            handleChange={(e) => updateTag(index, e.target.value)}
+          />
+          <IconButton onClick={() => removeTag(index)} size="small">
+            <TrashIcon />
+          </IconButton>
         </Box>
-      )}
+      ))}
     </Stack>
   );
 }
@@ -464,10 +497,7 @@ function buildPayload(values: Record<string, any>, language: string, building?: 
     apartments_left: Number(values.apartmentsLeft) || 0,
     advantages: (values.advantages || []).map((icon: string) => ({ icon })),
     media_links: (values.mediaLinks || []).filter((link: string) => link.trim()),
-    description_info: {
-      ...normalizeDescriptionInfo(building?.description_info),
-      [language]: Array.isArray(values.description_info) ? values.description_info : []
-    },
+    description_info: serializeDescriptionInfo(values.description_info),
     description_title: { ...building?.description_title, [language]: values.description_title },
     description_text: { ...building?.description_text, [language]: values.description_text },
     hero_text: { ...building?.hero_text, [language]: values.hero_text },
@@ -683,7 +713,7 @@ export function BuildingEditForm({
         .map((a: any) => (typeof a === "string" ? a : a?.icon))
         .filter(Boolean),
       mediaLinks: building.media_links?.length ? building.media_links : [""],
-      description_info: normalizeDescriptionInfo(building.description_info)[language.value] || [],
+      description_info: normalizeDescriptionInfo(building.description_info),
       description_title: building.description_title?.[language.value] || "",
       description_text: building.description_text?.[language.value] || "",
       hero_text: building.hero_text?.[language.value] || "",
