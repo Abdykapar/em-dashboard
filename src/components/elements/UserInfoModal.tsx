@@ -18,6 +18,7 @@ import { Sparkles } from "lucide-react";
 import { generateUsername, updateUser } from "@/services/auth.service";
 import { enqueueSnackbar } from "notistack";
 import randomize from "randomatic";
+import moment from "moment";
 
 function ClientForm({ client, user_name }: { client: any; user_name: string }) {
   const [loading, setLoading] = useState(false);
@@ -148,12 +149,19 @@ export default function UserInfoModal({
     const percentagePaid = data?.total_amount
       ? Math.min((totalPaid / data.total_amount) * 100, 100).toFixed(2) + "%"
       : "0%";
+    // Payment scheduled for today; otherwise the one in the current month.
+    const today = moment().format("YYYY-MM-DD");
+    const schedules: any[] = data?.payment_schedules ?? [];
+    const currentSchedule =
+      schedules.find((s) => s.payment_date === today) ??
+      schedules.find((s) => moment(s.payment_date, "YYYY-MM-DD").isSame(today, "month"));
+
     return [
       { value1: "ФИО", value2: client?.full_name },
       { value1: "кв2:", value2: `${client?.square_meters} кв2м` },
       {
         value1: "мес. оплата:",
-        value2: paymentAmount(client?.monthly_payment),
+        value2: paymentAmount(currentSchedule?.amount_income ?? client?.monthly_payment),
       },
       { value1: "Номер:", value2: client?.phone_numbers?.join(", ") },
       { value1: "Общая сумма:", value2: paymentAmount(client?.total_amount) },
