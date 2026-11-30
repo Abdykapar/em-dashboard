@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import moment from "moment";
+
 export function ObjectToQueryString(obj: Record<string, any>): string {
   const str = Object.keys(obj)
     .map((key) => {
@@ -78,6 +80,22 @@ export function FormatNumberWithSpaces(amount?: number | string): string {
 
 export function paymentAmount(amount?: number) {
   return amount ? `${FormatNumberWithSpaces(amount)} сом` : "0 сом";
+}
+
+/**
+ * Amount due for the current period: the schedule dated today, otherwise the one
+ * in the current month. Falls back to client.monthly_payment.
+ */
+export function currentMonthlyPayment(client?: {
+  monthly_payment?: number;
+  payment_schedules?: any[];
+} | null): number | undefined {
+  const today = moment().format("YYYY-MM-DD");
+  const schedules = client?.payment_schedules ?? [];
+  const current =
+    schedules.find((s) => s.payment_date === today) ??
+    schedules.find((s) => moment(s.payment_date, "YYYY-MM-DD").isSame(today, "month"));
+  return current?.amount_income != null ? Number(current.amount_income) : client?.monthly_payment;
 }
 
 export function JoinStrings(
