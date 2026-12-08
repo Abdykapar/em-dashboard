@@ -1,0 +1,107 @@
+// Gantt chart (grafik/gantt/*). Positions, widths and data colours stay inline.
+@use "mixins" as *;
+
+$label-w: 230px; // LABEL_W in grafik/gantt/scale.ts
+
+.fi-page {
+  .gantt-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; .fi-legend { margin-left: auto; } }
+  .gantt-today-btn {
+    padding: 5px 12px; font-size: 11.5px; font-weight: 600; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--red-soft); color: var(--red); background: var(--white);
+  }
+
+  .gantt-scroll { width: 100%; max-height: 640px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+
+  // ── header ──
+  .gantt-header { display: grid; position: sticky; top: 0; z-index: 5; background: var(--white); }
+  .gantt-header-label {
+    position: sticky; left: 0; z-index: 6; display: flex; align-items: flex-end; padding: 0 10px 4px;
+    background: var(--white); border-bottom: 2px solid var(--line);
+    font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .gantt-header-scale { position: relative; border-bottom: 2px solid var(--line); }
+  .gantt-months { position: relative; height: 22px; background: var(--surface2); }
+  .gantt-month { position: absolute; padding: 3px 6px; box-sizing: border-box; border-left: 1px solid var(--line); &.clip { overflow: hidden; } }
+  .gantt-month-label {
+    font-size: 11px; font-weight: 600; color: var(--muted2); white-space: nowrap;
+    &.now { font-weight: 800; color: var(--blue); }
+    &.sticky { position: sticky; left: $label-w + 8px; }
+  }
+  .gantt-subscale { position: relative; }
+  .gantt-week {
+    position: absolute; top: 0; height: 100%; border-left: 1px solid var(--line); text-align: center;
+    font-size: 10px; line-height: 20px; font-weight: 500; color: var(--muted2); white-space: nowrap; overflow: hidden;
+    &.current { color: var(--red); font-weight: 700; background: var(--red-light); }
+  }
+  .gantt-day {
+    position: absolute; top: 0; height: 100%; border-left: 1px solid var(--line); text-align: center;
+    &.weekend { background: var(--surface2); }
+    &.current { background: var(--red-light); }
+  }
+  .gantt-day-num { font-size: 11px; font-weight: 600; line-height: 16px; margin-top: 2px; color: var(--text); }
+  .gantt-day-wd { font-size: 9px; line-height: 11px; color: var(--muted); }
+  .gantt-day.weekend .gantt-day-num { color: var(--muted); }
+  .gantt-day.current {
+    .gantt-day-num { color: var(--red); font-weight: 800; }
+    .gantt-day-wd { color: var(--red); }
+  }
+  .gantt-today-marker { position: absolute; top: 0; width: 2px; height: 100%; background: var(--red); }
+  .gantt-today-tag {
+    position: absolute; z-index: 3; transform: translateX(-50%); padding: 1px 6px; border-radius: 8px; white-space: nowrap;
+    background: var(--red); color: #fff; font-size: 9px; font-weight: 700;
+  }
+
+  // ── rows ──
+  .gantt-row {
+    display: grid; min-height: 38px; border-top: 1px solid var(--line);
+    &.phase { margin-top: 8px; cursor: pointer; }
+    &.floor { min-height: 30px; cursor: pointer; }
+  }
+  .gantt-label {
+    position: sticky; left: 0; z-index: 4; display: flex; align-items: center; gap: 7px; padding: 0 10px; overflow: hidden;
+    background: var(--white); border-right: 1px solid var(--line);
+    &.alt { background: var(--surface2); }
+  }
+  .gantt-indent { width: 10px; flex-shrink: 0; &.wide { width: 20px; } }
+  .gantt-caret { width: 10px; flex-shrink: 0; font-size: 10px; &.small { font-size: 9px; color: var(--muted); } }
+  .gantt-phase-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .gantt-phase-name { font-size: 12px; font-weight: 800; @include ellipsis; }
+  .gantt-phase-pct { margin-left: auto; font-size: 10.5px; font-weight: 700; }
+  .gantt-floor-icon { font-size: 13px; }
+  .gantt-floor-name { font-size: 11.5px; font-weight: 700; color: var(--text); @include ellipsis; }
+  .gantt-task-name { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 600; color: var(--text); @include ellipsis; }
+
+  // ── timeline cell ──
+  .gantt-track { position: relative; }
+  .gantt-gridline { position: absolute; top: 0; width: 1px; background: var(--line); }
+  .gantt-today-line { position: absolute; top: 0; width: 2px; z-index: 1; pointer-events: none; }
+  .gantt-no-tasks { position: absolute; left: 12px; top: 11px; font-size: 11px; color: var(--muted); }
+
+  // ── bars ──
+  .gantt-bar {
+    position: absolute; box-sizing: border-box; overflow: hidden;
+    &.phase { top: 9px; height: 20px; border: 2px solid; border-radius: 4px; }
+    &.floor { top: 8px; height: 14px; border-radius: 5px; }
+    &.task { top: 8px; height: 22px; border: 1.5px solid; border-radius: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+  }
+  .gantt-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; }
+  .gantt-bar-label {
+    position: absolute; left: 8px; top: 0; line-height: 16px; font-size: 10px; font-weight: 800;
+    &.inverse { text-shadow: 0 0 2px rgba(0, 0, 0, 0.3); }
+  }
+  .gantt-bar.floor > .gantt-bar-label { left: 6px; line-height: 14px; font-size: 9.5px; }
+  .gantt-bar.task > .gantt-bar-label { left: 6px; line-height: 19px; font-weight: 700; }
+
+  // ── 💰 / 🚚 milestones ──
+  .gantt-stage-link { position: absolute; top: 18px; height: 0; border-top: 2px dashed; z-index: 1; }
+  .gantt-stage {
+    @include center; position: absolute; top: 9px; z-index: 2; width: 20px; height: 20px; margin-left: -10px;
+    border-radius: 50%; border: 2px solid; background: #fff; font-size: 10px; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+    &.done { background: var(--green-light); }
+  }
+  .gantt-stage-check {
+    position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green); color: #fff; font-size: 7px; line-height: 10px; text-align: center; font-weight: 800;
+  }
+}

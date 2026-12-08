@@ -23,6 +23,7 @@ import Profile2UserIcon from "@/components/icons/Profile2UserIcon";
 import MedalIcon from "@/components/icons/MedalIcon";
 import JournalIcon from "@/components/icons/JournalIcon";
 import { WebhookIcon } from "lucide-react";
+import WalletIcon from "@/components/icons/WalletIcon";
 
 export const roles = [
   {
@@ -176,6 +177,7 @@ export const PERMISSIONS = {
   SETTINGS: "settings",
   JOURNAL: "logs",
   WEBSITE: "website",
+  FINANCE_INFO: "finance_info",
 };
 
 export const PERMISSION_MAINS = {
@@ -338,6 +340,7 @@ export const PERMISSIONS_LINKS = {
   [PERMISSIONS.JOURNAL]: "/journal",
   [PERMISSIONS.ISSUES]: "/tasks",
   [PERMISSIONS.WEBSITE]: "/site-admin",
+  [PERMISSIONS.FINANCE_INFO]: "/finance-info",
 };
 
 export const menuItems = [
@@ -352,6 +355,12 @@ export const menuItems = [
     name: "Бухгалтерия",
     Icon: DollarSquareIcon,
     href: "accounting",
+  },
+  {
+    key: PERMISSIONS.FINANCE_INFO,
+    name: "Finance info",
+    Icon: WalletIcon,
+    href: "finance-info",
   },
   {
     key: PERMISSIONS.ANALYTICS,
@@ -513,6 +522,7 @@ export const menuItems = [
 export const OWNER_LINKS = [
   PERMISSIONS_LINKS[PERMISSIONS.MAIN],
   PERMISSIONS_LINKS[PERMISSIONS.ACCOUNTING],
+  PERMISSIONS_LINKS[PERMISSIONS.FINANCE_INFO],
   PERMISSIONS_LINKS[PERMISSIONS.ANALYTICS],
   PERMISSIONS_LINKS[PERMISSIONS.STAFF_REQUESTS],
   PERMISSIONS_LINKS[PERMISSIONS.EMPLOYEE],

@@ -1,0 +1,9 @@
+// Finance info page (src/components/pages/finance-info) — scoped under `.fi-page`.
+// All colours resolve to MUI palette CSS vars (src/theme.ts) so light/dark mode follow the app theme.
+@use "base";
+@use "finance";
+@use "grafik";
+@use "gantt";
+@use "sklad";
+@use "team";
+@use "forms";

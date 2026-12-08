@@ -1,0 +1,73 @@
+// "Склад" tab (sklad/*).
+.fi-page {
+  .search-box {
+    display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: var(--surface2); color: var(--muted);
+    input { width: 110px; border: none; outline: none; background: transparent; font-size: 12px; font-family: inherit; color: var(--text); }
+  }
+
+  .sk-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--border2); }
+  .sk-cat-tab {
+    padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 500; cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--white); color: var(--muted2); transition: all 0.15s;
+    &:hover { border-color: var(--blue); color: var(--blue); }
+    &.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  }
+
+  // materials
+  .sk-mat-table, .sk-needs-table { width: 100%; border-collapse: collapse; }
+  .sk-mat-table {
+    th { padding: 8px 14px; text-align: left; font-size: 10px; color: var(--muted2); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; border-bottom: 1px solid var(--border2); background: var(--surface2); }
+    th:nth-child(1) { width: 34%; }
+    th:nth-child(2) { width: 13%; }
+    th:nth-child(3) { width: 22%; }
+    th:nth-child(4) { width: 13%; }
+    th:nth-child(5) { width: 10%; }
+    th:nth-child(6) { width: 8%; }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border2); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+  }
+  .sk-qty { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .sk-level-caption { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .sk-price { font-size: 11px; color: var(--muted2); white-space: nowrap; }
+  .row-actions { display: flex; gap: 3px; }
+  .icon-btn {
+    font-size: 10px; padding: 3px 7px;
+    &.in { color: var(--green); }
+    &.out { color: var(--red); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+
+  // operations feed (filter colour comes from --op)
+  .op-filter {
+    font-size: 11px; padding: 4px 9px; color: var(--op);
+    &.neutral { color: var(--text); }
+    &.active { background: var(--op); color: #fff; }
+  }
+  .sk-op-item {
+    display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid var(--border2);
+    &:last-child { border-bottom: none; }
+    &:hover { background: var(--surface2); }
+  }
+  .sk-op-amount { text-align: right; .qty { font-size: 12px; font-weight: 700; white-space: nowrap; } .cell-sub { margin-top: 0; } }
+
+  // needs
+  .sk-needs-table {
+    th { padding: 7px 10px; font-size: 10px; color: var(--muted2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border2); background: var(--surface2); text-align: right; }
+    th:first-child { text-align: left; padding-left: 14px; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border2); font-size: 11px; text-align: right; }
+    td:first-child { text-align: left; padding-left: 14px; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+  }
+  .sk-plan { color: var(--muted2); }
+  .sk-transit { font-weight: 600; }
+  .sk-ok { color: var(--green); font-weight: 600; }
+  .sk-deficit { color: var(--red); font-weight: 700; }
+  .sk-pending { color: var(--blue); font-weight: 600; }
+  .sk-order-btn {
+    margin-left: 6px; padding: 1px 6px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--red); background: transparent; color: var(--red); font-size: 10px; font-weight: 600;
+  }
+}

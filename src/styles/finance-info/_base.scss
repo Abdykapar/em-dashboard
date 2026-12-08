@@ -1,0 +1,163 @@
+// Theme tokens, layout grids and shared UI pieces (shared/ui.tsx, StatCard).
+@use "mixins" as *;
+
+.fi-page {
+  // surfaces & neutrals (theme-driven)
+  --bg: var(--mui-palette-background-default);
+  --white: var(--mui-palette-background-paper);
+  --surface2: var(--mui-palette-background-default);
+  --border: var(--mui-palette-grey-200);
+  --border2: var(--mui-palette-grey-200);
+  --line: var(--mui-palette-grey-200);
+  --track: var(--mui-palette-grey-200);
+  --track-strong: color-mix(in srgb, var(--mui-palette-grey-100) 45%, transparent);
+  --text: var(--mui-palette-text6-main);
+  --muted: var(--mui-palette-grey-100);
+  --muted2: var(--mui-palette-grey-100);
+  --gray-light: var(--mui-palette-background-default);
+  --hover: rgba(var(--mui-palette-info-mainChannel) / 0.06);
+
+  // accent (theme-driven)
+  --blue: var(--mui-palette-info-main);
+  --blue-light: rgba(var(--mui-palette-info-mainChannel) / 0.12);
+  --blue-soft: rgba(var(--mui-palette-info-mainChannel) / 0.3);
+
+  // semantic status colours (same in both modes, tints are translucent)
+  --green: #16a34a;
+  --green-light: rgb(22 163 74 / 0.14);
+  --green-soft: rgb(22 163 74 / 0.32);
+  --orange: #d97706;
+  --orange-light: rgb(217 119 6 / 0.14);
+  --red: #dc2626;
+  --red-2: #ef4444;
+  --red-light: rgb(220 38 38 / 0.12);
+  --red-soft: rgb(220 38 38 / 0.32);
+  --purple: #7c3aed;
+  --purple-light: rgb(124 58 237 / 0.12);
+
+  color: var(--text);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+
+  button { font-family: inherit; }
+
+  // ── tabs ──
+  .tabs-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; background: var(--line); color: var(--muted2);
+    transition: all 0.15s; border: none;
+    &:hover { color: var(--text); }
+    &.active { background: var(--blue); color: #fff; }
+  }
+
+  // ── layout ──
+  .content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
+  .table-scroll { overflow-x: auto; }
+
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .grid-2.align-start { align-items: start; }
+  .middle-row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
+  .split-finance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
+  .split-tree { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 14px; align-items: start; }
+  .split-side { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: start; }
+
+  // ── KPI tiles ──
+  .stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .stats-row.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .stat-icon { @include center; width: 34px; height: 34px; border-radius: 9px; font-size: 15px; }
+  .stat-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .stat-value { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .stat-label { font-size: 11px; color: var(--muted); }
+  .stat-trend { font-size: 11px; margin-top: 6px; }
+
+  // ── colour tones (badges, status pills) ──
+  .tone-green  { background: var(--green-light); color: var(--green); }
+  .tone-blue   { background: var(--blue-light); color: var(--blue); }
+  .tone-orange { background: var(--orange-light); color: var(--orange); }
+  .tone-red    { background: var(--red-light); color: var(--red); }
+  .tone-purple { background: var(--purple-light); color: var(--purple); }
+  .tone-muted  { background: var(--surface2); color: var(--muted); }
+
+  // ── buttons ──
+  .btn-sm {
+    padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border); background: var(--white); color: var(--text);
+    transition: all 0.15s;
+    &:hover { background: var(--border2); }
+  }
+  .btn-xs { font-size: 11px; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); &:hover { background: var(--blue); } }
+
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    padding: 5px 12px; font-size: 11.5px; font-weight: 600; border: none; cursor: pointer;
+    background: var(--white); color: var(--muted2);
+    & + button { border-left: 1px solid var(--border); }
+    &.active { background: var(--blue); color: #fff; }
+  }
+  .seg.stretch button { flex: 1; padding: 8px 12px; font-size: 12px; }
+
+  // ── card header ──
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 14px 18px; border-bottom: 1px solid var(--border2);
+    &.compact { padding: 12px 14px; .btn-sm { font-size: 11px; padding: 4px 10px; } }
+  }
+  .ch-title { font-size: 13px; font-weight: 600; }
+  .ch-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  // generic two-line table cell
+  .cell-title { font-size: 12px; font-weight: 600; &.regular { font-weight: 500; } }
+  .cell-sub { font-size: 10px; color: var(--muted); margin-top: 2px; &.flush { margin-top: 0; } }
+
+  // ── progress bar ──
+  .fi-bar {
+    position: relative; height: 8px; margin-top: 7px; border-radius: 6px; overflow: hidden; background: var(--line);
+    i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; transition: width 0.3s; }
+    &.thin { height: 4px; margin-top: 3px; min-width: 70px; border-radius: 2px; background: var(--border2); }
+    &.flush { margin: 0; }
+  }
+
+  // ── avatar, dot, badge ──
+  .fi-ava {
+    @include center; border-radius: 50%; color: #fff; font-weight: 700; flex-shrink: 0;
+    &.sm { width: 22px; height: 22px; font-size: 9px; }
+    &.md { width: 30px; height: 30px; font-size: 11px; }
+    &.lg { width: 42px; height: 42px; font-size: 14px; }
+  }
+  .fi-dot { display: inline-block; border-radius: 50%; flex-shrink: 0; }
+  .fi-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+    &.sm { font-size: 10px; font-weight: 600; border-radius: 20px; }
+  }
+
+  // ── empty state ──
+  .fi-empty {
+    padding: 24px; text-align: center; color: var(--muted); font-size: 12px;
+    &.lg { padding: 32px 20px; font-size: 13px; font-weight: 500; color: var(--muted2); }
+    &.bordered { border: 1px solid var(--border); border-radius: 10px; }
+  }
+  .fi-empty-icon { font-size: 26px; margin-bottom: 8px; }
+
+  // ── legend ──
+  .fi-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted2); }
+  .fi-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .fi-swatch {
+    display: inline-block; border: 1px solid transparent;
+    &.square { width: 10px; height: 10px; border-radius: 3px; }
+    &.line { width: 10px; height: 4px; border-radius: 2px; }
+  }
+
+  @media (max-width: 1100px) {
+    .stats-row, .stats-row.cols4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .middle-row, .split-finance, .split-tree, .split-side { grid-template-columns: minmax(0, 1fr); }
+  }
+}
