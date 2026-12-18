@@ -16,7 +16,11 @@ function UserInfo({ data }: { data?: UserInterface; showRating?: boolean }) {
   const { first_name, last_name, role, phone } = data ?? {};
   return (
     <Box sx={{ display: "flex", gap: "40px" }}>
-      <img alt="" className="profile-card__avatar" src={data?.profile_picture?.file} />
+      <img
+        alt=""
+        className="profile-card__avatar"
+        src={data?.profile_picture?.file}
+      />
       <Stack spacing={2}>
         <Stack spacing={1}>
           <BaseText2>ФИО:</BaseText2>
@@ -28,7 +32,7 @@ function UserInfo({ data }: { data?: UserInterface; showRating?: boolean }) {
         </Stack>
         <Stack spacing={1}>
           <BaseText2>Зарплата:</BaseText2>
-          <BaseText>68 000 сом</BaseText>
+          <BaseText>{data?.salary} сом</BaseText>
         </Stack>
         <Stack spacing={1}>
           <BaseText2>Номер Тел:</BaseText2>
@@ -63,7 +67,13 @@ function UserInfo({ data }: { data?: UserInterface; showRating?: boolean }) {
   );
 }
 
-export default function ProfileCard({ data, onUpdate }: { data: UserInterface; onUpdate?: () => void }) {
+export default function ProfileCard({
+  data,
+  onUpdate,
+}: {
+  data: UserInterface;
+  onUpdate?: () => void;
+}) {
   const router = useRouter();
   const { updateStatus, isLoading } = useUpdateUser();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -74,7 +84,7 @@ export default function ProfileCard({ data, onUpdate }: { data: UserInterface; o
         setConfirmDelete(false);
         onUpdate?.();
       }),
-    [updateStatus, data.id, onUpdate]
+    [updateStatus, data.id, onUpdate],
   );
 
   return (
@@ -123,7 +133,6 @@ export function ProfileModalCard({
   data: any;
   close: () => void;
 }) {
-
   const router = useRouter();
   return (
     <div className="profile-card">
@@ -131,7 +140,7 @@ export function ProfileModalCard({
         sx={{
           display: "flex",
           alignItems: "flex-start",
-          justifyContent: "space-between"
+          justifyContent: "space-between",
         }}
       >
         <UserInfo data={data} />
