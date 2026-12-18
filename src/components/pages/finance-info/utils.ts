@@ -13,6 +13,8 @@ export const tint = (color: string, percent: number) => `color-mix(in srgb, ${co
 
 export const sumBy = <T>(list: T[], value: (item: T) => number) => list.reduce((sum, item) => sum + value(item), 0);
 
+export const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export const uid = (prefix: string) => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ── Formatting ──
@@ -20,6 +22,10 @@ export const uid = (prefix: string) => prefix + Date.now().toString(36) + Math.r
 export const fmtNum = (v: number) => v.toLocaleString("ru");
 export const fmtMln = (v: number) => (v / 1e6).toLocaleString("ru", { maximumFractionDigits: 1 }) + " млн";
 export const fmtShort = (d: Date) => d.getDate() + " " + MONTHS_SHORT[d.getMonth()];
+/** 01.05.26 */
+export const fmtDotted = (d: Date) => d.toLocaleDateString("ru", { day: "2-digit", month: "2-digit", year: "2-digit" });
+/** 14:45 10.02.2025 */
+export const fmtStamp = (d: Date) => d.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" }) + " " + d.toLocaleDateString("ru");
 
 /** 12 500 000 → "12.5 млн ₸", 8 400 → "8 тыс ₸" */
 export const fmtTenge = (v: number) => (v >= 1e6 ? (v / 1e6).toFixed(1) + " млн ₸" : v >= 1e3 ? Math.round(v / 1e3) + " тыс ₸" : v + " ₸");
@@ -36,10 +42,7 @@ export function today0() {
 
 export const daysBetween = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / DAY);
 
-export const isoToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+export const isoToday = () => toIso(new Date());
 
 /** "2026-12-15" → local Date (avoids the UTC shift of new Date(iso)) */
 export const parseIso = (s: string) => {
@@ -116,18 +119,33 @@ export function computeTaskDates(phases: Phase[]): Map<Task, TaskRange> {
   return res;
 }
 
-export interface StageOverride { payOk?: boolean; delivOk?: boolean }
-
-/** Money → delivery → works chain for a task: payment 14 days and delivery 5 days before the start. */
-export function taskStage(t: Task, d: TaskRange | undefined, ov?: StageOverride) {
+/**
+ * Money → materials → works chain of a task: payment 14 days and delivery 5 days before the start.
+ * `paid` / `delivered` set on the task win over the date-based guess.
+ */
+export function taskStage(t: Task, d: TaskRange | undefined) {
   if (!d) return null;
   const today = today0();
   const pd = new Date(d.start.getTime() - 14 * DAY);
   const dv = new Date(d.start.getTime() - 5 * DAY);
-  const started = (t.pct || 0) > 0 || t.status === "done" || t.status === "prog";
-  const payOk = ov?.payOk !== undefined ? ov.payOk : started || (pd <= today && t.status !== "wait" && t.status !== "delay");
-  const delivOk = ov?.delivOk !== undefined ? ov.delivOk : started || (dv <= today && payOk && t.status !== "delay");
-  return { pd, dv, payOk, delivOk, payLate: !payOk && pd < today, delivLate: !delivOk && dv < today, amt: Math.round((t.plan || 0) * 0.6) };
+  const started = isStarted(t);
+  const payOk = t.paid ?? (started || (pd <= today && t.status !== "wait" && t.status !== "delay"));
+  const delivOk = t.delivered ?? (started || (dv <= today && payOk && t.status !== "delay"));
+  return { pd, dv, payOk, delivOk, payLate: !payOk && pd < today, delivLate: !delivOk && dv < today };
+}
+export type TaskStage = NonNullable<ReturnType<typeof taskStage>>;
+
+export const isStarted = (t: Task) => (t.pct || 0) > 0 || t.status === "done" || t.status === "prog";
+
+/** Task with its place in the structure. */
+export function findTask(phases: Phase[], taskId: string | null) {
+  if (!taskId) return null;
+  for (const phase of phases)
+    for (const floor of phase.floors) {
+      const task = floor.tasks.find((t) => t.id === taskId);
+      if (task) return { task, phase, floor };
+    }
+  return null;
 }
 
 /** Duration-weighted progress */

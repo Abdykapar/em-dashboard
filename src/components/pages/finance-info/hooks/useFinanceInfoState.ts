@@ -1,120 +1,132 @@
-import { useCallback, useState } from "react";
-import {
-  Delivery, Floor, Material, Operation, Phase, Task, TeamMember,
-  deliveries as initialDeliveries, hierarchy, initialTeam, materials as initialMaterials, operations as initialOperations,
-} from "../data";
-import { uid } from "../utils";
+import { useCallback } from "react";
+import { Delivery, Floor, Material, Operation, Phase, Task, TeamMember } from "../data";
+import { fmtNum, uid } from "../utils";
+import { ProjectData, useFinanceInfoStore } from "./FinanceInfoStore";
+
+type Updater<T> = T | ((prev: T) => T);
+
+/** Maps every task of the structure; untouched branches keep their identity. */
+const mapTasks = (phases: Phase[], fn: (t: Task) => Task) =>
+  phases.map((ph) => ({ ...ph, floors: ph.floors.map((fl) => ({ ...fl, tasks: fl.tasks.map(fn) })) }));
 
 /**
- * Local (in-memory) state for the Finance info page. Every action here is the
- * single place to swap in an API call once backend endpoints exist.
+ * Data and actions of one object. Every action here is the single place to
+ * swap in an API call once backend endpoints exist.
  */
-export function useFinanceInfoState() {
-  const [phases, setPhases] = useState<Phase[]>(hierarchy);
-  const [team, setTeam] = useState<TeamMember[]>(initialTeam);
-  const [materials, setMaterials] = useState<Material[]>(initialMaterials);
-  const [operations, setOperations] = useState<Operation[]>(initialOperations);
-  const [deliveries, setDeliveries] = useState<Delivery[]>(initialDeliveries);
+export function useFinanceInfoState(objectId: string) {
+  const { projectOf, updateProject } = useFinanceInfoStore();
+  const { phases, team, materials, operations, deliveries } = projectOf(objectId);
 
-  // ── График ──
-  const addPhase = useCallback((p: Omit<Phase, "id" | "floors">) => {
+  /** useState-style setter for one field of this object's data */
+  const setter = useCallback(
+    <K extends keyof ProjectData>(key: K) =>
+      (value: Updater<ProjectData[K]>) =>
+        updateProject(objectId, (p) => ({ ...p, [key]: typeof value === "function" ? (value as (prev: ProjectData[K]) => ProjectData[K])(p[key]) : value })),
+    [objectId, updateProject],
+  );
+  const setPhases = setter("phases");
+  const setTeam = setter("team");
+  const setMaterials = setter("materials");
+  const setOperations = setter("operations");
+  const setDeliveries = setter("deliveries");
+
+  // ── Структура ──
+  const addPhase = (p: Omit<Phase, "id" | "floors">) => {
     const phase: Phase = { ...p, id: uid("ph_"), floors: [] };
     setPhases((list) => [...list, phase]);
     return phase;
-  }, []);
+  };
 
-  const addFloor = useCallback((phaseId: string, f: Omit<Floor, "id" | "tasks">) => {
+  const addFloor = (phaseId: string, f: Omit<Floor, "id" | "tasks">) => {
     const floor: Floor = { ...f, id: uid("fl_"), tasks: [] };
     setPhases((list) => list.map((ph) => (ph.id === phaseId ? { ...ph, floors: [...ph.floors, floor] } : ph)));
     return floor;
-  }, []);
+  };
 
-  const addTask = useCallback((phaseId: string, floorId: string, task: Task) => {
+  const deleteFloor = (floorId: string) =>
+    setPhases((list) => list.map((ph) => ({ ...ph, floors: ph.floors.filter((fl) => fl.id !== floorId) })));
+
+  const addTask = (phaseId: string, floorId: string, task: Omit<Task, "id">) =>
     setPhases((list) =>
       list.map((ph) =>
         ph.id !== phaseId
           ? ph
-          : { ...ph, floors: ph.floors.map((fl) => (fl.id === floorId ? { ...fl, tasks: [...fl.tasks, task] } : fl)) },
+          : { ...ph, floors: ph.floors.map((fl) => (fl.id === floorId ? { ...fl, tasks: [...fl.tasks, { ...task, id: uid("tk_") }] } : fl)) },
       ),
     );
-  }, []);
+
+  const updateTask = (taskId: string, patch: Partial<Task>) =>
+    setPhases((list) => mapTasks(list, (t) => (t.id === taskId ? { ...t, ...patch } : t)));
+
+  /** Replaces a task, moving it when its phase/floor changed. */
+  const saveTask = (taskId: string, phaseId: string, floorId: string, task: Omit<Task, "id">) =>
+    setPhases((list) => {
+      const without = list.map((ph) => ({ ...ph, floors: ph.floors.map((fl) => ({ ...fl, tasks: fl.tasks.filter((t) => t.id !== taskId) })) }));
+      const inPlace = list.some((ph) => ph.id === phaseId && ph.floors.some((fl) => fl.id === floorId && fl.tasks.some((t) => t.id === taskId)));
+      if (inPlace) return mapTasks(list, (t) => (t.id === taskId ? { ...task, id: taskId } : t));
+      return without.map((ph) =>
+        ph.id !== phaseId ? ph : { ...ph, floors: ph.floors.map((fl) => (fl.id === floorId ? { ...fl, tasks: [...fl.tasks, { ...task, id: taskId }] } : fl)) },
+      );
+    });
+
+  const deleteTask = (taskId: string) =>
+    setPhases((list) => list.map((ph) => ({ ...ph, floors: ph.floors.map((fl) => ({ ...fl, tasks: fl.tasks.filter((t) => t.id !== taskId) })) })));
 
   // ── Команда ──
-  const initialsFor = useCallback(
-    (name: string, exceptId?: string) => {
-      const clean = name.replace(/[«»"]/g, "").trim();
-      const w = clean.split(/\s+/).filter(Boolean);
-      const base = (w.length > 1 ? w[0][0] + w[1][0] : clean.slice(0, 2)).toUpperCase();
-      let ava = base, n = 2;
-      while (team.some((t) => t.ava === ava && t.id !== exceptId)) ava = base + n++;
-      return ava;
-    },
-    [team],
-  );
+  const initialsFor = (name: string, exceptId?: string) => {
+    const clean = name.replace(/[«»"]/g, "").trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    const base = (words.length > 1 ? words[0][0] + words[1][0] : clean.slice(0, 2)).toUpperCase();
+    let ava = base, n = 2;
+    while (team.some((t) => t.ava === ava && t.id !== exceptId)) ava = base + n++;
+    return ava;
+  };
 
   /** Creates or updates a member; returns the saved member */
-  const saveMember = useCallback(
-    (data: Omit<TeamMember, "id" | "ava">, id?: string) => {
-      if (id) {
-        const old = team.find((m) => m.id === id);
-        const saved = { ...old!, ...data };
-        setTeam((list) => list.map((m) => (m.id === id ? saved : m)));
-        // keep task assignee labels in sync, like the design does.
-        // Task objects are updated in place on purpose: Gantt stage overrides are keyed by task identity.
-        if (old) {
-          setPhases((list) =>
-            list.map((ph) => ({
-              ...ph,
-              floors: ph.floors.map((fl) => ({
-                ...fl,
-                tasks: fl.tasks.map((t) =>
-                  t.assignee === old.ava || t.assigneeName === old.name ? Object.assign(t, { assigneeName: saved.name, assigneeColor: saved.color }) : t,
-                ),
-              })),
-            })),
-          );
-        }
-        return saved;
-      }
-      const member: TeamMember = { ...data, id: uid("t_"), ava: initialsFor(data.name) };
-      setTeam((list) => [...list, member]);
-      return member;
-    },
-    [team, initialsFor],
-  );
+  const saveMember = (data: Omit<TeamMember, "id" | "ava">, id?: string) => {
+    const old = id ? team.find((m) => m.id === id) : undefined;
+    if (old) {
+      const saved = { ...old, ...data };
+      setTeam((list) => list.map((m) => (m.id === id ? saved : m)));
+      // keep task assignee labels in sync
+      setPhases((list) =>
+        mapTasks(list, (t) => (t.assignee === old.ava || t.assigneeName === old.name ? { ...t, assigneeName: saved.name, assigneeColor: saved.color } : t)),
+      );
+      return saved;
+    }
+    const member: TeamMember = { ...data, id: uid("t_"), ava: initialsFor(data.name) };
+    setTeam((list) => [...list, member]);
+    return member;
+  };
 
-  const deleteMember = useCallback((id: string) => setTeam((list) => list.filter((m) => m.id !== id)), []);
+  const deleteMember = (id: string) => setTeam((list) => list.filter((m) => m.id !== id));
 
   // ── Склад ──
-  const addMaterial = useCallback((m: Omit<Material, "id">, who: string) => {
+  const addMaterial = (m: Omit<Material, "id">, who: string) => {
     const id = uid("m_");
     setMaterials((list) => [...list, { ...m, id }]);
-    if (m.qty > 0) {
-      setOperations((ops) => [{ type: "in", mat: id, qty: m.qty, unit: m.unit, whon: who, phase: m.phase, ...nowStamp() }, ...ops]);
-    }
-  }, []);
+    if (m.qty > 0) setOperations((ops) => [{ type: "in", mat: id, qty: m.qty, unit: m.unit, whon: who, phase: m.phase, ...nowStamp() }, ...ops]);
+  };
 
   /** Stock in/out; returns an error message or null */
-  const addOperation = useCallback(
-    (op: Omit<Operation, "unit">): string | null => {
-      const mat = materials.find((m) => m.id === op.mat);
-      if (!mat) return "Выберите материал";
-      if (op.type === "out" && op.qty > mat.qty) return `Недостаточно на складе: ${mat.qty.toLocaleString("ru")} ${mat.unit}`;
-      setMaterials((list) => list.map((m) => (m.id === op.mat ? { ...m, qty: op.type === "in" ? m.qty + op.qty : Math.max(0, m.qty - op.qty) } : m)));
-      setOperations((ops) => [{ ...op, unit: mat.unit }, ...ops]);
-      return null;
-    },
-    [materials],
-  );
+  const addOperation = (op: Omit<Operation, "unit">): string | null => {
+    const mat = materials.find((m) => m.id === op.mat);
+    if (!mat) return "Выберите материал";
+    if (op.type === "out" && op.qty > mat.qty) return `Недостаточно на складе: ${fmtNum(mat.qty)} ${mat.unit}`;
+    setMaterials((list) => list.map((m) => (m.id === op.mat ? { ...m, qty: op.type === "in" ? m.qty + op.qty : Math.max(0, m.qty - op.qty) } : m)));
+    setOperations((ops) => [{ ...op, unit: mat.unit }, ...ops]);
+    return null;
+  };
 
-  const addDelivery = useCallback((d: Delivery) => {
+  const addDelivery = (d: Delivery) => {
     setDeliveries((list) => [...list, d]);
     if (d.status === "done") setMaterials((list) => list.map((m) => (m.id === d.mat ? { ...m, qty: m.qty + d.qty } : m)));
-  }, []);
+  };
 
   return {
     phases, team, materials, operations, deliveries,
-    addPhase, addFloor, addTask, saveMember, deleteMember, addMaterial, addOperation, addDelivery,
+    addPhase, addFloor, deleteFloor, addTask, updateTask, saveTask, deleteTask,
+    saveMember, deleteMember, addMaterial, addOperation, addDelivery,
   };
 }
 

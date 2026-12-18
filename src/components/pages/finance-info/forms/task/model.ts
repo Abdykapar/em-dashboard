@@ -1,7 +1,7 @@
 import { CatBudget, Phase, Task, TaskStatus, TeamMember } from "../../data";
-import { daysBetween, fmtNum, fmtShort, parseIso } from "../../utils";
+import { TaskRange, daysBetween, fmtNum, fmtShort, parseIso, toIso } from "../../utils";
 import { num } from "../fields";
-import { CATEGORIES, PAY_TYPES, Priority, REMINDERS, SHIFTS, WORK_DAYS } from "./options";
+import { BUDGET_ROWS, CATEGORIES, PAY_TYPES, Priority, REMINDERS, SHIFTS, WORK_DAYS } from "./options";
 
 /** Raw budget inputs per category (as typed). */
 export type Money = Record<keyof CatBudget, string>;
@@ -58,6 +58,36 @@ export const initialDraft = (phaseId?: string | null, floorId?: string | null): 
   shifts: SHIFTS[0],
 });
 
+/** Draft for editing an existing task. Tasks without a category split keep their totals under "Прочее". */
+export function taskToDraft(task: Task, phaseId: string, floorId: string, range?: TaskRange): TaskDraft {
+  const money = (split: CatBudget | undefined, total: number): Money => {
+    if (!split) return { ...EMPTY_MONEY, o: total ? String(total) : "" };
+    const m = { ...EMPTY_MONEY };
+    BUDGET_ROWS.forEach((r) => (m[r.k] = split[r.k] ? String(split[r.k]) : ""));
+    return m;
+  };
+  return {
+    ...initialDraft(phaseId, floorId),
+    name: task.name,
+    category: CATEGORIES.find((c) => c.label === task.category)?.id ?? "",
+    priority: task.priority ?? "mid",
+    status: task.status,
+    description: task.description ?? "",
+    assignee: task.assignee ?? "",
+    plan: money(task.cat, task.plan),
+    fact: money(task.catFact, task.fact),
+    payType: task.payType ?? PAY_TYPES[1],
+    supplier: task.supplier ?? "",
+    budgetNote: task.budgetNote ?? "",
+    start: range ? toIso(range.start) : "",
+    end: range ? toIso(range.end) : "",
+    dependsOn: task.dependsOn ?? "",
+    reminder: task.reminder ?? REMINDERS[1],
+    workDays: task.workDays ?? WORK_DAYS[1],
+    shifts: task.shifts ?? SHIFTS[0],
+  };
+}
+
 const toBudget = (m: Money): CatBudget => ({ p: num(m.p), m: num(m.m), t: num(m.t), o: num(m.o) });
 const budgetTotal = (b: CatBudget) => b.p + b.m + b.t + b.o;
 
@@ -106,12 +136,15 @@ export function validateDraft(draft: TaskDraft, info: DraftInfo): Record<string,
   ];
 }
 
-export function draftToTask(draft: TaskDraft, info: DraftInfo): Task {
+/** Builds the task to save; `original` keeps progress and workflow flags when editing. */
+export function draftToTask(draft: TaskDraft, info: DraftInfo, original?: Task): Omit<Task, "id"> {
   const { member, startDate, endDate } = info;
   const optional = (v: string) => v.trim() || undefined;
   return {
+    paid: original?.paid,
+    delivered: original?.delivered,
     name: draft.name.trim(),
-    pct: draft.status === "done" ? 100 : 0,
+    pct: draft.status === "done" ? 100 : original && original.status !== "done" ? original.pct : 0,
     status: draft.status,
     date: endDate ? fmtShort(endDate) : "—",
     dateStart: startDate ? fmtShort(startDate) : undefined,

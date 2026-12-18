@@ -4,6 +4,7 @@
 export type TaskStatus = "done" | "prog" | "delay" | "wait";
 
 export interface Task {
+  id: string;
   name: string;
   pct: number;
   status: TaskStatus;
@@ -29,6 +30,9 @@ export interface Task {
   workDays?: string;
   shifts?: string;
   budgetNote?: string;
+  // workflow before the works start (money → materials)
+  paid?: boolean;
+  delivered?: boolean;
 }
 
 export interface CatBudget { p: number; m: number; t: number; o: number }
@@ -54,7 +58,9 @@ export interface Phase {
   floors: Floor[];
 }
 
-export const hierarchy: Phase[] = [
+type SeedPhase = Omit<Phase, "floors"> & { floors: (Omit<Floor, "tasks"> & { tasks: Omit<Task, "id">[] })[] };
+
+const seedHierarchy: SeedPhase[] = [
   { id: "ph1", name: "Фаза 1", subtitle: "Подготовка", color: "#0891b2", budget: 50, floors: [] },
   {
     id: "ph2", name: "Фаза 2", subtitle: "Строительство", color: "#1e6ef4", budget: 180,
@@ -81,6 +87,12 @@ export const hierarchy: Phase[] = [
   { id: "ph3", name: "Фаза 3", subtitle: "Отделка", color: "#6b7280", budget: 90, floors: [] },
   { id: "ph4", name: "Фаза 4", subtitle: "Сдача", color: "#d97706", budget: 165, floors: [] },
 ];
+
+/** Demo structure with stable task ids. */
+export const hierarchy: Phase[] = seedHierarchy.map((ph) => ({
+  ...ph,
+  floors: ph.floors.map((fl) => ({ ...fl, tasks: fl.tasks.map((t, i) => ({ ...t, id: `${fl.id}_t${i}` })) })),
+}));
 
 export interface TeamMember {
   id: string;

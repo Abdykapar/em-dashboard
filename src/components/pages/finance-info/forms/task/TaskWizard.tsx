@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import { Phase, Task, TeamMember } from "../../data";
-import { cx } from "../../utils";
+import { TaskRange, cx } from "../../utils";
 import FiDialog from "../FiDialog";
 import { STEPS } from "./options";
-import { SetDraftField, describeDraft, draftToTask, initialDraft, validateDraft } from "./model";
+import { SetDraftField, describeDraft, draftToTask, initialDraft, taskToDraft, validateDraft } from "./model";
 import BasicsStep from "./BasicsStep";
 import BudgetStep from "./BudgetStep";
 import ScheduleStep from "./ScheduleStep";
@@ -18,7 +18,10 @@ interface Props {
   team: TeamMember[];
   phaseId?: string | null;
   floorId?: string | null;
-  onSave: (phaseId: string, floorId: string, task: Task) => void;
+  /** task being edited (with its current dates) */
+  task?: Task;
+  taskRange?: TaskRange;
+  onSave: (phaseId: string, floorId: string, task: Omit<Task, "id">) => void;
   onAddMember: (onCreated: (m: TeamMember) => void) => void;
 }
 
@@ -26,10 +29,12 @@ const LAST_STEP = STEPS.length - 1;
 const REQUIRED_STEPS = [0, 2];
 
 /** Four-step "new task" wizard: basics → budget → schedule → review. */
-export default function TaskWizard({ open, onClose, phases, team, phaseId, floorId, onSave, onAddMember }: Props) {
-  const [draft, setDraft] = useState(() => initialDraft(phaseId, floorId));
+export default function TaskWizard({ open, onClose, phases, team, phaseId, floorId, task, taskRange, onSave, onAddMember }: Props) {
+  const editing = !!task;
+  const [draft, setDraft] = useState(() => (task ? taskToDraft(task, phaseId ?? "", floorId ?? "", taskRange) : initialDraft(phaseId, floorId)));
   const [step, setStep] = useState(0);
-  const [maxVisited, setMaxVisited] = useState(0);
+  // when editing every step is reachable straight away
+  const [maxVisited, setMaxVisited] = useState(editing ? LAST_STEP : 0);
   // errors are shown only after the user tried to leave a step
   const [tried, setTried] = useState<boolean[]>(STEPS.map(() => false));
 
@@ -54,7 +59,7 @@ export default function TaskWizard({ open, onClose, phases, team, phaseId, floor
 
   const save = () => {
     if (!STEPS.slice(0, LAST_STEP).every((_, i) => stepValid(i))) return goTo(LAST_STEP);
-    onSave(draft.phaseId, draft.floorId, draftToTask(draft, info));
+    onSave(draft.phaseId, draft.floorId, draftToTask(draft, info, task));
   };
 
   const stepsBar = (
@@ -82,7 +87,7 @@ export default function TaskWizard({ open, onClose, phases, team, phaseId, floor
       {step < LAST_STEP ? (
         <button className="btn-next" onClick={() => goTo(step + 1)}>Далее →</button>
       ) : (
-        <button className="btn-save" onClick={save}>✓ Создать задачу</button>
+        <button className="btn-save" onClick={save}>{editing ? "✓ Сохранить" : "✓ Создать задачу"}</button>
       )}
     </>
   );
@@ -91,7 +96,7 @@ export default function TaskWizard({ open, onClose, phases, team, phaseId, floor
   const subtitle = phase ? `${phase.name} — ${phase.subtitle}${floor ? " · " + floor.name : ""}` : "Добавление задачи в график";
 
   return (
-    <FiDialog open={open} onClose={onClose} title="Новая задача" subtitle={subtitle} width={680} steps={stepsBar} footer={footer}>
+    <FiDialog open={open} onClose={onClose} title={editing ? "Редактировать задачу" : "Новая задача"} subtitle={subtitle} width={680} steps={stepsBar} footer={footer}>
       {step === 0 && (
         <BasicsStep
           draft={draft}

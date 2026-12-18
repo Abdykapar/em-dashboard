@@ -1,89 +1,127 @@
-import React from "react";
-import { Floor, Phase, Task, TaskStatus } from "../data";
+import React, { useState } from "react";
+import { enqueueSnackbar } from "notistack";
+import { Floor, Phase, Task, TeamMember } from "../data";
 import { TASK_STATUS } from "../constants";
-import { cx } from "../utils";
-import { OpenDialog } from "../forms/FinanceDialogs";
-import { Avatar, CardHeader, EmptyState, ProgressBar } from "../shared/ui";
+import { TaskRange, cx, daysBetween, fmtDotted, today0 } from "../utils";
+import { FinanceInfoState } from "../hooks/useFinanceInfoState";
+import { ProgressBar } from "../shared/ui";
 import { StructureSelection, TableFilter } from "./useStructureSelection";
+import { amountOf, isPaid } from "./SidePanel";
 
-interface Row { task: Task; phase: Phase; floor: Floor }
+interface Row { task: Task; phase: Phase; floor: Floor; range?: TaskRange }
 
-const rowsOf = (phase: Phase, floors = phase.floors): Row[] =>
-  floors.flatMap((floor) => floor.tasks.map((task) => ({ task, phase, floor })));
+type TabKey = "all" | "done" | "late" | "due" | "paid";
+const TABS: { key: TabKey; label: string }[] = [
+  { key: "all", label: "Все задачи" },
+  { key: "done", label: "Завершенные" },
+  { key: "late", label: "Просроченные" },
+  { key: "due", label: "К оплате" },
+  { key: "paid", label: "Оплаченные" },
+];
 
-/** Rows + heading for the current tree selection (falls back to all tasks). */
-function tableView(phases: Phase[], filter: TableFilter | null) {
-  const phase = filter ? phases.find((p) => p.id === filter.phaseId) : undefined;
-  const floor = phase && filter?.floorId ? phase.floors.find((f) => f.id === filter.floorId) : undefined;
-  const phaseTitle = phase && `${phase.name} — ${phase.subtitle}`;
+const isLate = ({ task, range }: Row) => task.status === "delay" || (task.status !== "done" && !!range && range.end < today0());
 
-  if (phase && floor) return { phase, floor, rows: rowsOf(phase, [floor]), title: floor.name, sub: phaseTitle };
-  if (phase) {
-    const rows = rowsOf(phase);
-    return { phase, floor, rows, title: phaseTitle, sub: `${phase.floors.length} этажей · ${rows.length} задач` };
-  }
-  const rows = phases.flatMap((p) => rowsOf(p));
-  return { phase, floor, rows, title: "Все задачи", sub: `${rows.length} задач · все этажи и фазы` };
-}
-
-function StatusBadge({ status }: { status: TaskStatus }) {
-  const cfg = TASK_STATUS[status];
-  return (
-    <span className={"status-dot tone-" + cfg.tone}>
-      {status === "wait" ? "—" : "●"} {cfg.title}
-    </span>
+/** Rows of the current tree selection (falls back to all tasks). */
+function filteredRows(phases: Phase[], dates: Map<Task, TaskRange>, filter: TableFilter | null) {
+  const scope = filter ? phases.filter((p) => p.id === filter.phaseId) : phases;
+  return scope.flatMap((phase) =>
+    phase.floors
+      .filter((floor) => !filter?.floorId || floor.id === filter.floorId)
+      .flatMap((floor) => floor.tasks.map((task) => ({ task, phase, floor, range: dates.get(task) }))),
   );
 }
 
-export default function TaskTable({ phases, selection, openDialog }: { phases: Phase[]; selection: StructureSelection; openDialog: OpenDialog }) {
-  const { phase, floor, rows, title, sub } = tableView(phases, selection.filter);
+interface Props {
+  state: FinanceInfoState;
+  dates: Map<Task, TaskRange>;
+  selection: StructureSelection;
+  selectedId: string | null;
+  onSelect: (taskId: string) => void;
+}
+
+export default function TaskTable({ state, dates, selection, selectedId, onSelect }: Props) {
+  const [tab, setTab] = useState<TabKey>("all");
+  const rows = filteredRows(state.phases, dates, selection.filter);
+
+  const byTab: Record<TabKey, (r: Row) => boolean> = {
+    all: () => true,
+    done: (r) => r.task.status === "done",
+    late: isLate,
+    due: (r) => !isPaid(r.task, dates),
+    paid: (r) => isPaid(r.task, dates),
+  };
+  const visible = rows.filter(byTab[tab]);
+  const scope = selection.filter && (() => {
+    const ph = state.phases.find((p) => p.id === selection.filter!.phaseId);
+    const fl = ph?.floors.find((f) => f.id === selection.filter!.floorId);
+    return ph ? (fl ? `${ph.name} · ${fl.name}` : ph.name) : null;
+  })();
+
+  const pay = (e: React.MouseEvent, t: Task) => {
+    e.stopPropagation();
+    state.updateTask(t.id, { paid: true });
+    enqueueSnackbar(`Оплата «${t.name}» отмечена`, { variant: "success" });
+  };
 
   return (
-    <div className="card">
-      <CardHeader title={title} sub={sub}>
-        {phase && <button className="btn-sm btn-xs" onClick={selection.reset}>✕ Сброс</button>}
-        <button className="btn-sm btn-primary" onClick={() => openDialog({ kind: "task", phaseId: phase?.id, floorId: floor?.id })}>
-          + Добавить
-        </button>
-      </CardHeader>
+    <div className="card tt-card">
+      <div className="tt-tabs">
+        {TABS.map((t) => (
+          <button key={t.key} className={cx(tab === t.key && "active")} onClick={() => setTab(t.key)}>
+            {t.label} <span>{rows.filter(byTab[t.key]).length}</span>
+          </button>
+        ))}
+        {scope && <button className="tt-scope" onClick={selection.reset} title="Сбросить фильтр">{scope} ✕</button>}
+      </div>
 
       <div className="table-scroll">
-        <table className="supply-table">
+        <table className="tt-table">
           <thead>
-            <tr><th>Задача</th><th>Снабженец</th><th>Прогресс</th><th>Срок</th><th>Статус</th></tr>
+            <tr><th>Задача</th><th>Снаб-ц &amp; Под-чик</th><th>Начало</th><th>Срок</th><th>Сумма</th><th>Процесс</th><th>Статус</th><th>Действие</th></tr>
           </thead>
           <tbody>
-            {rows.map(({ task, phase: rowPhase, floor: rowFloor }, i) => {
-              const color = TASK_STATUS[task.status].color;
-              return (
-                <tr key={i}>
-                  <td className="s-name">
-                    {task.name}
-                    {!floor && (
-                      <span className="floor-tag" onClick={() => selection.selectFloor(rowPhase.id, rowFloor.id)}>
-                        {rowFloor.icon} {rowFloor.name}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <div className="s-person">
-                      <Avatar initials={task.assignee || "НЗ"} color={task.assigneeColor || "var(--blue)"} />
-                      {task.assigneeName || "—"}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="s-pct" style={{ color }}>{task.pct}%</div>
-                    <ProgressBar thin value={task.pct} color={color} />
-                  </td>
-                  <td className={cx("s-date", task.status === "delay" && "late")}>{task.date || "—"}</td>
-                  <td><StatusBadge status={task.status} /></td>
-                </tr>
-              );
-            })}
+            {visible.map((row) => <TaskRow key={row.task.id} row={row} team={state.team} paid={isPaid(row.task, dates)} selected={row.task.id === selectedId} onSelect={onSelect} onPay={pay} />)}
           </tbody>
         </table>
+        {!visible.length && <div className="fi-empty lg">Задач нет</div>}
       </div>
-      {rows.length === 0 && <EmptyState icon="📋" className="lg">Задач нет</EmptyState>}
     </div>
+  );
+}
+
+function TaskRow({ row, team, paid, selected, onSelect, onPay }: {
+  row: Row; team: TeamMember[]; paid: boolean; selected: boolean;
+  onSelect: (id: string) => void; onPay: (e: React.MouseEvent, t: Task) => void;
+}) {
+  const { task, floor, range } = row;
+  const st = TASK_STATUS[task.status];
+  const late = isLate(row);
+  const member = team.find((m) => m.ava === task.assignee || m.name === task.assigneeName);
+  const days = range ? daysBetween(range.start, range.end) + 1 : null;
+
+  return (
+    <tr className={cx(selected && "selected")} onClick={() => onSelect(task.id)}>
+      <td>
+        <div className="tt-name">{task.name}</div>
+        <div className="tt-sub">{floor.name}</div>
+      </td>
+      <td>
+        <div className="tt-name">{member?.name ?? task.assigneeName ?? "—"}</div>
+        {(member?.role || task.supplier) && <div className="tt-sub">{member?.role ?? task.supplier}</div>}
+      </td>
+      <td className="tt-nowrap">{range ? fmtDotted(range.start) : task.dateStart || "—"}</td>
+      <td className={cx("tt-nowrap", late && "late")}>{days ? `${days} дней` : task.date || "—"}</td>
+      <td className="tt-nowrap">{amountOf(task)}</td>
+      <td>
+        <div className="tt-progress">
+          <ProgressBar value={task.pct || 0} color={late ? "var(--red)" : st.color} />
+          <span>{task.pct || 0}%</span>
+        </div>
+      </td>
+      <td><span className={cx("tt-status", "tone-" + (late && task.status !== "delay" ? "red" : st.tone))}>{late && task.status !== "delay" ? "Просрочено" : st.title}</span></td>
+      <td>
+        {paid ? <span className="tt-paid">Заплачено</span> : <button className="tt-pay" onClick={(e) => onPay(e, task)}>Заплатить</button>}
+      </td>
+    </tr>
   );
 }

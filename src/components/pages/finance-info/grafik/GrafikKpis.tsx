@@ -1,35 +1,26 @@
 import React from "react";
 import { Phase, TaskStatus } from "../data";
-import { allTasks, avgPct, sumBy } from "../utils";
+import { MONTHS } from "../constants";
+import { allTasks, fmtStamp } from "../utils";
 import StatCard from "../shared/StatCard";
-import { AlertIcon, CheckIcon, ClockIcon, MoneyIcon, TasksIcon } from "../shared/icons";
-
-const fmtBudget = (v: number) => (v >= 1e6 ? (v / 1e6).toFixed(1) + " млн" : (v / 1e3).toFixed(0) + " тыс");
+import { AlertCircleIcon, ClipboardCheckIcon, ClipboardListIcon, ListChecksIcon } from "../shared/icons";
 
 export default function GrafikKpis({ phases }: { phases: Phase[] }) {
   const tasks = allTasks(phases);
   const count = (status: TaskStatus) => tasks.filter((t) => t.status === status).length;
-  const total = tasks.length;
-  const done = count("done");
-  const inProgress = count("prog");
-  const delayed = count("delay");
-  const floorsCount = sumBy(phases, (p) => p.floors.length);
+  const now = new Date();
+  const updated = "Обновлен: " + fmtStamp(now);
 
   return (
-    <div className="stats-row">
-      <StatCard badge="Задачи" color="var(--blue)" icon={<TasksIcon />} coloredValue value={total} label="Всего задач" sub={`${floorsCount} этажей · ${phases.length} фаз`} />
-      <StatCard badge="Готово" color="var(--green)" icon={<CheckIcon />} coloredValue value={avgPct(tasks) + "%"} label="Готовность объекта" sub={`${done} завершено из ${total}`} />
-      <StatCard badge="В работе" color="var(--orange)" icon={<ClockIcon />} coloredValue value={inProgress} label="Активных задач" sub={inProgress > 0 ? `${inProgress} задач в процессе` : "Нет активных"} />
-      <StatCard badge="Задержка" color="var(--red)" icon={<AlertIcon />} coloredValue value={delayed} label="Задержек" sub={delayed > 0 ? "требуют внимания" : "Всё в срок ✓"} />
+    <div className="stats-row cols4">
+      <StatCard icon={<ClipboardListIcon />} label="Всего задач" value={tasks.length} sub={updated} />
+      <StatCard icon={<ClipboardCheckIcon />} label="Активных задач" value={count("prog")} sub={updated} />
+      <StatCard icon={<AlertCircleIcon />} label="Задержка" value={count("delay")} sub={updated} />
       <StatCard
-        badge="Бюджет"
-        color="var(--purple)"
-        icon={<MoneyIcon />}
-        coloredValue
-        value={fmtBudget(sumBy(tasks, (t) => t.plan || 0))}
-        valueSize={18}
-        label="Плановый бюджет"
-        sub={`${phases.length} фаз · ${floorsCount} этажей`}
+        icon={<ListChecksIcon />}
+        label="Готовность"
+        value={`${count("done")} из ${tasks.length}`}
+        sub={"За " + MONTHS[now.getMonth()].toLowerCase()}
       />
     </div>
   );

@@ -1,13 +1,13 @@
 "use client";
 
-import FinanceInfoPage from "@/components/pages/finance-info/FinanceInfoPage";
+import ObjectsListPage from "@/components/pages/finance-info/objects/ObjectsListPage";
 import Auth from "@/utils/Auth";
 import React from "react";
 
 export default function page() {
   return (
     <Auth>
-      <FinanceInfoPage />
+      <ObjectsListPage />
     </Auth>
   );
 }

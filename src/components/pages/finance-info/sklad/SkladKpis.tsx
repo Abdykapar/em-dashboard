@@ -21,12 +21,10 @@ export default function SkladKpis({ materials, operations, deliveries, materialB
 
   return (
     <div className="stats-row">
-      <StatCard badge="Склад" color="var(--blue)" coloredValue icon={<BoxIcon />} value={materials.length} label="Позиций на складе" sub={materials.filter((m) => m.qty > 0).length + " в наличии"} />
-      <StatCard badge="Приход" color="var(--green)" coloredValue icon={<TrendUpIcon />} value={delivered.length} label="Поставок за месяц" sub={fmtTenge(deliveredValue)} subColor="var(--green)" />
+      <StatCard color="var(--blue)" icon={<BoxIcon />} value={materials.length} label="Позиций на складе" sub={materials.filter((m) => m.qty > 0).length + " в наличии"} />
+      <StatCard color="var(--green)" icon={<TrendUpIcon />} value={delivered.length} label="Поставок за месяц" sub={fmtTenge(deliveredValue)} subColor="var(--green)" />
       <StatCard
-        badge="Расход"
         color="var(--orange)"
-        coloredValue
         icon={<TrendDownIcon />}
         value={todayOps.filter((o) => o.type === "out").length}
         label="Операций списания"
@@ -34,9 +32,7 @@ export default function SkladKpis({ materials, operations, deliveries, materialB
         subColor="var(--orange)"
       />
       <StatCard
-        badge="Критично"
         color="var(--red)"
-        coloredValue
         icon={<WarningIcon />}
         value={critical}
         label="Позиций мало"
@@ -44,9 +40,7 @@ export default function SkladKpis({ materials, operations, deliveries, materialB
         subColor={critical > 0 ? "var(--red)" : "var(--green)"}
       />
       <StatCard
-        badge="Стоимость"
         color="var(--purple)"
-        coloredValue
         valueSize={16}
         icon={<MoneyIcon />}
         value={fmtTenge(sumBy(materials, (m) => m.qty * m.price))}

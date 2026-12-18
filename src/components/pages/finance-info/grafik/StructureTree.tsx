@@ -1,16 +1,24 @@
 import React from "react";
-import { Floor, Phase } from "../data";
+import { Floor, Phase, Task } from "../data";
 import { TASK_STATUS } from "../constants";
-import { avgPct, cx, phaseTasks, sumBy } from "../utils";
+import { TaskRange, avgPct, cx, isStarted, phaseTasks, taskStage } from "../utils";
 import { OpenDialog } from "../forms/FinanceDialogs";
-import { CardHeader, Dot } from "../shared/ui";
+import { Dot, ProgressBar } from "../shared/ui";
+import { ChevronDownIcon, ChevronRightIcon, CoinIcon, EditIcon, PackageIcon, PlusIcon, RulerIcon, TrashIcon } from "../shared/icons";
 import { StructureSelection } from "./useStructureSelection";
+
+export type ConfirmDelete = (what: { kind: "floor" | "task"; id: string; name: string }) => void;
 
 interface Props {
   phases: Phase[];
+  dates: Map<Task, TaskRange>;
   selection: StructureSelection;
+  selectedId: string | null;
+  onSelect: (taskId: string) => void;
   openDialog: OpenDialog;
+  confirmDelete: ConfirmDelete;
 }
+type NodeProps = Omit<Props, "phases">;
 
 /** Runs `action` without letting the click bubble to the row underneath. */
 const stopping = (action: () => void) => (e: React.MouseEvent) => {
@@ -18,96 +26,114 @@ const stopping = (action: () => void) => (e: React.MouseEvent) => {
   action();
 };
 
-/** Phase → floor → task tree; selecting a node filters the task table. */
-export default function StructureTree({ phases, selection, openDialog }: Props) {
-  const { openPhase, openFloor } = selection;
+const tasksWord = (n: number) => {
+  const d = n % 10, h = n % 100;
+  return n + " " + (d === 1 && h !== 11 ? "задача" : d >= 2 && d <= 4 && (h < 12 || h > 14) ? "задачи" : "задач");
+};
 
+/** Phase → floor → task tree; opening a node filters the task table. */
+export default function StructureTree({ phases, ...rest }: Props) {
+  const { openPhase, openFloor } = rest.selection;
   return (
-    <div className="card">
-      <CardHeader title="Структура" className="compact">
-        <button className="btn-sm" onClick={() => openDialog({ kind: "floor", phaseId: openPhase ?? undefined })}>+ Этаж</button>
+    <div className="card st-card">
+      <div className="st-head">
+        <div className="st-title">Структура</div>
+        <button className="st-text-btn" onClick={() => rest.openDialog({ kind: "phase" })}><PlusIcon size={14} /> Фаза</button>
         <button
           className="btn-sm btn-primary"
-          onClick={() => openDialog({ kind: "task", phaseId: openPhase ?? undefined, floorId: openFloor ?? undefined })}
+          onClick={() => rest.openDialog({ kind: "task", phaseId: openPhase ?? undefined, floorId: openFloor ?? undefined })}
         >
-          + Задача
+          <PlusIcon size={14} /> Задача
         </button>
-      </CardHeader>
-      <div className="tree">
-        {phases.map((ph) => (
-          <PhaseNode key={ph.id} phase={ph} selection={selection} openDialog={openDialog} />
-        ))}
+      </div>
+      <div className="st-tree">
+        {phases.map((ph) => <PhaseNode key={ph.id} phase={ph} {...rest} />)}
+        {!phases.length && <div className="fi-empty">Фаз пока нет</div>}
       </div>
     </div>
   );
 }
 
-function PhaseNode({ phase, selection, openDialog }: { phase: Phase } & Omit<Props, "phases">) {
+function PhaseNode({ phase, ...rest }: { phase: Phase } & NodeProps) {
+  const { selection, openDialog } = rest;
   const tasks = phaseTasks(phase);
   const pct = avgPct(tasks);
-  const plan = sumBy(tasks, (t) => t.plan || 0);
   const open = selection.openPhase === phase.id;
 
   return (
-    <div className="tree-phase">
-      <div className={cx("tree-phase-row", open && "open")} onClick={() => selection.togglePhase(phase.id)}>
-        <span className="tree-phase-arrow">▶</span>
-        <Dot color={phase.color} size={9} />
-        <div className="tree-node-main">
-          <div className="tree-node-title">
-            {phase.name} <span>— {phase.subtitle}</span>
-          </div>
-          <div className="tree-node-meta">
-            {phase.floors.length} эт. · {tasks.length} зад. · {(plan / 1e6).toFixed(0)} млн ₸
-          </div>
-        </div>
-        <span className={cx("tree-pct", pct > 0 && "active")}>{pct}%</span>
-        <button className="tree-mini-btn" title="Добавить этаж" onClick={stopping(() => openDialog({ kind: "floor", phaseId: phase.id }))}>+</button>
+    <div className={cx("st-phase", open && "open")}>
+      <div className="st-phase-row" onClick={() => selection.togglePhase(phase.id)}>
+        <span className="st-chevron">{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
+        <span className="st-phase-name" title={phase.subtitle}>{phase.name} - {phase.subtitle}</span>
+        <span className="st-count">{tasksWord(tasks.length)}</span>
+        <ProgressBar value={pct} color="var(--muted2)" className="st-progress" />
+        <span className="st-pct">{pct}%</span>
       </div>
 
       {open && (
-        <div className="tree-floors">
-          {phase.floors.length === 0 && <div className="tree-empty">Этажи не добавлены</div>}
-          {phase.floors.map((fl) => (
-            <FloorNode key={fl.id} phase={phase} floor={fl} selection={selection} openDialog={openDialog} />
-          ))}
-          <button className="tree-add" onClick={() => openDialog({ kind: "floor", phaseId: phase.id })}>＋ Добавить этаж</button>
+        <div className="st-children">
+          {phase.floors.map((fl) => <FloorNode key={fl.id} phase={phase} floor={fl} {...rest} />)}
+          <button className="st-add" onClick={() => openDialog({ kind: "floor", phaseId: phase.id })}>
+            <PlusIcon size={14} /> Добавить этаж
+          </button>
         </div>
       )}
     </div>
   );
 }
 
-function FloorNode({ phase, floor, selection, openDialog }: { phase: Phase; floor: Floor } & Omit<Props, "phases">) {
+function FloorNode({ phase, floor, ...rest }: { phase: Phase; floor: Floor } & NodeProps) {
+  const { selection, openDialog, confirmDelete } = rest;
   const open = selection.openFloor === floor.id;
-  const pct = avgPct(floor.tasks);
   const addTask = () => openDialog({ kind: "task", phaseId: phase.id, floorId: floor.id });
 
   return (
     <>
-      <div className={cx("tree-floor-row", open && "active")} onClick={() => selection.toggleFloor(phase.id, floor.id)}>
-        <span className="tree-floor-arrow">▶</span>
-        <span className="tree-floor-icon">{floor.icon || "🏠"}</span>
-        <span className="tree-floor-name">{floor.name}</span>
-        <span className="tree-count">{floor.tasks.length} зад.</span>
-        <span className={cx("tree-pct", pct > 0 && "active")}>{pct}%</span>
-        <button className="tree-mini-btn" title="Добавить задачу" onClick={stopping(addTask)}>+</button>
+      <div className={cx("st-floor-row", open && "open")} onClick={() => selection.toggleFloor(phase.id, floor.id)}>
+        <span className="st-chevron">{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
+        <span className="st-floor-name">{floor.name}</span>
+        <button className="st-icon-btn" title="Добавить задачу" onClick={stopping(addTask)}><PlusIcon size={14} /></button>
+        <button className="st-icon-btn danger" title="Удалить этаж" onClick={stopping(() => confirmDelete({ kind: "floor", id: floor.id, name: floor.name }))}>
+          <TrashIcon />
+        </button>
+        <span className="st-count">{tasksWord(floor.tasks.length)}</span>
       </div>
 
       {open && (
-        <div className="tree-tasks">
-          {floor.tasks.map((t, i) => (
-            <div className="tree-task-row" key={i}>
-              <Dot color={TASK_STATUS[t.status].color} size={7} />
-              <span className="tree-task-name">{t.name}</span>
-              <span className="tree-count">{t.pct}%</span>
-              <span className="tree-count">{t.date}</span>
-            </div>
-          ))}
-          {floor.tasks.length === 0 && <div className="tree-empty deep">Задач нет</div>}
-          <button className="tree-add deep" onClick={addTask}>＋ Добавить задачу</button>
+        <div className="st-tasks">
+          {floor.tasks.map((t) => <TaskNode key={t.id} task={t} phase={phase} floor={floor} {...rest} />)}
+          {!floor.tasks.length && <div className="st-empty">Задач нет</div>}
         </div>
       )}
     </>
+  );
+}
+
+function TaskNode({ task, phase, floor, dates, selectedId, onSelect, openDialog, confirmDelete }: { task: Task; phase: Phase; floor: Floor } & NodeProps) {
+  const stage = taskStage(task, dates.get(task));
+  const paid = stage?.payOk ?? !!task.paid;
+  const delivered = stage?.delivOk ?? !!task.delivered;
+  // stage icons: grey = not yet, coloured = done
+  const icons = [
+    { key: "pay", icon: <CoinIcon />, on: paid, title: paid ? "Оплачено" : "Не оплачено" },
+    { key: "deliv", icon: <PackageIcon />, on: delivered, title: delivered ? "Материалы доставлены" : "Материалы не доставлены" },
+    { key: "work", icon: <RulerIcon />, on: isStarted(task), title: isStarted(task) ? "Работы идут" : "Работы не начаты" },
+  ];
+
+  return (
+    <div className={cx("st-task-row", task.id === selectedId && "selected")} onClick={() => onSelect(task.id)}>
+      <Dot color={TASK_STATUS[task.status].color} size={7} />
+      <span className="st-task-name" title={task.name}>{task.name}</span>
+      <button className="st-icon-btn" title="Редактировать" onClick={stopping(() => openDialog({ kind: "task", phaseId: phase.id, floorId: floor.id, taskId: task.id }))}>
+        <EditIcon />
+      </button>
+      <button className="st-icon-btn danger" title="Удалить" onClick={stopping(() => confirmDelete({ kind: "task", id: task.id, name: task.name }))}>
+        <TrashIcon />
+      </button>
+      <span className="st-stages">
+        {icons.map((i) => <span key={i.key} className={cx("st-stage", i.key, i.on && "on")} title={i.title}>{i.icon}</span>)}
+      </span>
+      <span className="st-pct">{task.pct || 0}%</span>
+    </div>
   );
 }

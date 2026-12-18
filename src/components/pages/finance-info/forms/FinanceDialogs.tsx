@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from "react";
 import { enqueueSnackbar } from "notistack";
 import { TeamMember } from "../data";
-import { fmtNum } from "../utils";
+import { computeTaskDates, findTask, fmtNum } from "../utils";
 import { FinanceInfoState } from "../hooks/useFinanceInfoState";
 import { TEAM_COLORS } from "./fields";
 import { FloorForm, PhaseForm } from "./StructureForms";
@@ -14,7 +14,7 @@ import TeamMemberForm from "./TeamMemberForm";
 export type DialogRequest =
   | { kind: "phase" }
   | { kind: "floor"; phaseId?: string }
-  | { kind: "task"; phaseId?: string; floorId?: string }
+  | { kind: "task"; phaseId?: string; floorId?: string; taskId?: string }
   | { kind: "material" }
   | { kind: "stock"; type: "in" | "out"; materialId?: string }
   | { kind: "delivery"; materialId?: string }
@@ -51,11 +51,21 @@ export function useFinanceDialogs(state: FinanceInfoState) {
         <FloorForm key={main.key} open onClose={closeMain} phases={phases} phaseId={main.phaseId}
           onSave={(phaseId, f) => { state.addFloor(phaseId, f); closeMain(); ok(`Этаж «${f.name}» добавлен`); }} />
       )}
-      {main?.kind === "task" && (
-        <TaskWizard key={main.key} open onClose={closeMain} phases={phases} team={team} phaseId={main.phaseId} floorId={main.floorId}
-          onAddMember={(onCreated) => open({ kind: "member", onCreated })}
-          onSave={(phaseId, floorId, t) => { state.addTask(phaseId, floorId, t); closeMain(); ok(`Задача «${t.name}» создана`); }} />
-      )}
+      {main?.kind === "task" && (() => {
+        const editing = findTask(phases, main.taskId ?? null);
+        return (
+          <TaskWizard key={main.key} open onClose={closeMain} phases={phases} team={team}
+            phaseId={editing?.phase.id ?? main.phaseId} floorId={editing?.floor.id ?? main.floorId}
+            task={editing?.task} taskRange={editing ? computeTaskDates(phases).get(editing.task) : undefined}
+            onAddMember={(onCreated) => open({ kind: "member", onCreated })}
+            onSave={(phaseId, floorId, t) => {
+              if (editing) state.saveTask(editing.task.id, phaseId, floorId, t);
+              else state.addTask(phaseId, floorId, t);
+              closeMain();
+              ok(`Задача «${t.name}» ${editing ? "сохранена" : "создана"}`);
+            }} />
+        );
+      })()}
       {main?.kind === "material" && (
         <MaterialForm key={main.key} open onClose={closeMain} materials={materials}
           onSave={(m) => { state.addMaterial(m, team.find((t) => t.type === "staff")?.name || "—"); closeMain(); ok(`Товар «${m.name}» добавлен на склад`); }} />

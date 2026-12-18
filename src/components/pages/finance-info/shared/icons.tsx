@@ -1,8 +1,8 @@
-// Feather-style 16px stroke icons used in KPI tiles and toolbars.
+// Feather-style stroke icons (16px by default) used across the Finance info pages.
 import React from "react";
 
-const Svg = ({ children }: { children: React.ReactNode }) => (
-  <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+const Svg = ({ size = 16, strokeWidth = 2, children }: { size?: number; strokeWidth?: number; children: React.ReactNode }) => (
+  <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
     {children}
   </svg>
 );
@@ -74,5 +74,132 @@ export const SearchIcon = () => (
   <Svg>
     <circle cx="11" cy="11" r="8" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </Svg>
+);
+
+export const PlusIcon = ({ size = 24 }: { size?: number }) => (
+  <Svg size={size} strokeWidth={1.6}>
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </Svg>
+);
+
+export const ImageIcon = () => (
+  <Svg size={48} strokeWidth={1.3}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </Svg>
+);
+
+export const ChevronLeftIcon = () => (
+  <Svg size={20} strokeWidth={1.6}>
+    <polyline points="15 18 9 12 15 6" />
+  </Svg>
+);
+
+export const ChevronRightIcon = () => (
+  <Svg size={18} strokeWidth={1.6}>
+    <polyline points="9 18 15 12 9 6" />
+  </Svg>
+);
+
+export const ChevronDownIcon = () => (
+  <Svg size={18} strokeWidth={1.6}>
+    <polyline points="6 9 12 15 18 9" />
+  </Svg>
+);
+
+export const ChartIcon = () => (
+  <Svg size={22} strokeWidth={1.5}>
+    <polyline points="3 3 3 21 21 21" />
+    <polyline points="6 15 10 10 14 13 20 6" />
+  </Svg>
+);
+
+export const ClipboardListIcon = () => (
+  <Svg size={22} strokeWidth={1.5}>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <polyline points="7 9 8.5 10.5 11 8" />
+    <polyline points="7 15 8.5 16.5 11 14" />
+    <line x1="13.5" y1="9.5" x2="17" y2="9.5" />
+    <line x1="13.5" y1="15.5" x2="17" y2="15.5" />
+  </Svg>
+);
+
+export const ClipboardCheckIcon = () => (
+  <Svg size={22} strokeWidth={1.5}>
+    <rect x="4" y="5" width="16" height="16" rx="4" />
+    <path d="M9 3h6v4H9z" />
+    <polyline points="9 13.5 11 15.5 15 11.5" />
+  </Svg>
+);
+
+export const AlertCircleIcon = () => (
+  <Svg size={22} strokeWidth={1.5}>
+    <circle cx="12" cy="12" r="9.5" />
+    <line x1="12" y1="7.5" x2="12" y2="13" />
+    <line x1="12" y1="16.5" x2="12.01" y2="16.5" />
+  </Svg>
+);
+
+export const ListChecksIcon = () => (
+  <Svg size={22} strokeWidth={1.5}>
+    <polyline points="3 5 4.5 6.5 7 4" />
+    <polyline points="3 12 4.5 13.5 7 11" />
+    <polyline points="3 19 4.5 20.5 7 18" />
+    <line x1="10" y1="5.5" x2="21" y2="5.5" />
+    <line x1="10" y1="12.5" x2="21" y2="12.5" />
+    <line x1="10" y1="19.5" x2="21" y2="19.5" />
+  </Svg>
+);
+
+export const EditIcon = () => (
+  <Svg size={18} strokeWidth={1.6}>
+    <path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z" />
+    <line x1="3" y1="21.5" x2="21" y2="21.5" />
+  </Svg>
+);
+
+export const TrashIcon = () => (
+  <Svg size={18} strokeWidth={1.6}>
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+    <path d="M10 11v6M14 11v6" />
+    <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+  </Svg>
+);
+
+/** Money step (payment from the accountant) */
+export const CoinIcon = () => (
+  <Svg size={20} strokeWidth={1.6}>
+    <path d="M20.5 12a8.5 8.5 0 11-5-7.75" />
+    <polyline points="17 3 21 3 21 7" />
+    <line x1="21" y1="3" x2="15.5" y2="8.5" />
+    <path d="M14.5 9.5c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 3.9 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2-.4-2.5-1.2M12 7v1.3M12 15.7V17" />
+  </Svg>
+);
+
+/** Materials step */
+export const PackageIcon = () => (
+  <Svg size={20} strokeWidth={1.6}>
+    <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+    <polyline points="3 8 12 13 21 8" />
+    <line x1="12" y1="13" x2="12" y2="21" />
+  </Svg>
+);
+
+/** Works step */
+export const RulerIcon = () => (
+  <Svg size={20} strokeWidth={1.6}>
+    <rect x="2" y="8" width="20" height="8" rx="2" />
+    <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
+  </Svg>
+);
+
+export const CheckCircleIcon = () => (
+  <Svg size={20} strokeWidth={1.6}>
+    <circle cx="12" cy="12" r="9.5" />
+    <polyline points="8 12.5 11 15.5 16.5 9.5" />
   </Svg>
 );

@@ -1,48 +1,65 @@
 import React, { useMemo, useState } from "react";
-import { Phase } from "../data";
-import { allTasks, computeTaskDates } from "../utils";
+import { enqueueSnackbar } from "notistack";
+import ConfirmModal from "@/components/elements/ConfirmModal";
+import { computeTaskDates } from "../utils";
 import { OpenDialog } from "../forms/FinanceDialogs";
+import { FinanceInfoState } from "../hooks/useFinanceInfoState";
 import GanttChart from "./gantt/GanttChart";
 import GrafikKpis from "./GrafikKpis";
-import PhaseFilter from "./PhaseFilter";
-import CalendarCard from "./CalendarCard";
-import StructureTree from "./StructureTree";
+import SidePanel from "./SidePanel";
+import StructureTree, { ConfirmDelete } from "./StructureTree";
 import TaskTable from "./TaskTable";
 import { useStructureSelection } from "./useStructureSelection";
 
-export default function GrafikTab({ phases, openDialog }: { phases: Phase[]; openDialog: OpenDialog }) {
-  const dates = useMemo(() => computeTaskDates(phases), [phases]);
-  const [phaseFilter, setPhaseFilter] = useState<string | null>(null);
-  const selection = useStructureSelection();
+type Pending = Parameters<ConfirmDelete>[0];
 
-  const tasks = allTasks(phases);
-  const ganttPhases = phaseFilter ? phases.filter((p) => p.id === phaseFilter) : phases;
+export default function GrafikTab({ state, openDialog }: { state: FinanceInfoState; openDialog: OpenDialog }) {
+  const { phases } = state;
+  const dates = useMemo(() => computeTaskDates(phases), [phases]);
+  const selection = useStructureSelection();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+
+  const select = (id: string) => setSelectedId((cur) => (cur === id ? null : id));
+
+  const confirm = () => {
+    if (!pending) return;
+    if (pending.kind === "floor") state.deleteFloor(pending.id);
+    else state.deleteTask(pending.id);
+    if (pending.kind === "task" && pending.id === selectedId) setSelectedId(null);
+    enqueueSnackbar(`«${pending.name}» удалено`, { variant: "success" });
+    setPending(null);
+  };
 
   return (
     <div className="content">
       <GrafikKpis phases={phases} />
 
-      <div className="middle-row">
-        <div className="card gantt-card">
-          <div className="gantt-card-head">
-            <div className="ch-title">Диаграмма Ганта</div>
-            <PhaseFilter
-              phases={phases}
-              total={tasks.length}
-              value={phaseFilter}
-              onChange={setPhaseFilter}
-              onAdd={() => openDialog({ kind: "phase" })}
-            />
-          </div>
-          <GanttChart phases={ganttPhases} dates={dates} />
-        </div>
-        <CalendarCard tasks={tasks} dates={dates} />
+      <div className="gt-row-layout">
+        <GanttChart phases={phases} dates={dates} selectedId={selectedId} onSelect={select} />
+        <SidePanel state={state} dates={dates} selectedId={selectedId} onClose={() => setSelectedId(null)} />
       </div>
 
       <div className="split-tree">
-        <StructureTree phases={phases} selection={selection} openDialog={openDialog} />
-        <TaskTable phases={phases} selection={selection} openDialog={openDialog} />
+        <StructureTree
+          phases={phases}
+          dates={dates}
+          selection={selection}
+          selectedId={selectedId}
+          onSelect={select}
+          openDialog={openDialog}
+          confirmDelete={setPending}
+        />
+        <TaskTable state={state} dates={dates} selection={selection} selectedId={selectedId} onSelect={select} />
       </div>
+
+      <ConfirmModal
+        open={!!pending}
+        question={pending?.kind === "floor" ? "Удалить этаж?" : "Удалить задачу?"}
+        description={pending ? `«${pending.name}»${pending.kind === "floor" ? " и все его задачи" : ""} будут удалены.` : ""}
+        handleClose={() => setPending(null)}
+        handleConfirm={confirm}
+      />
     </div>
   );
 }
