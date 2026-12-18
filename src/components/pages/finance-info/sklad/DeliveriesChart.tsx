@@ -59,7 +59,7 @@ export default function DeliveriesChart({ deliveries, materialById }: { deliveri
         data: rows.map((_, i) => i),
         width: 130,
         valueFormatter: (i: number) => materialById(rows[i]?.d.mat ?? "")?.name ?? "—",
-        tickLabelStyle: { fontSize: 11 },
+        tickLabelStyle: { fontSize: 12 },
       }]}
       xAxis={[{
         min: 0,
@@ -96,7 +96,7 @@ export default function DeliveriesChart({ deliveries, materialById }: { deliveri
           label="Сегодня"
           labelAlign="start"
           lineStyle={{ stroke: c.blue, strokeWidth: 1.5, opacity: 0.6 }}
-          labelStyle={{ fill: c.blue, fontSize: 10, fontWeight: 700 }}
+          labelStyle={{ fill: c.blue, fontSize: 10, fontWeight: 500 }}
         />
       )}
     </BarChart>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Task, TeamMember } from "../data";
-import { Avatar, Badge, ProgressBar } from "../shared/ui";
+import { Avatar, ProgressBar } from "../shared/ui";
+import { ClipboardListIcon, EditIcon, PhoneIcon, TrashIcon, WrenchIcon } from "../shared/icons";
 
 /** Amount in millions, up to one decimal: 12.5 → "12,5" */
 export const fmtAmount = (v?: number) => (+(v || 0)).toLocaleString("ru", { maximumFractionDigits: 1 });
@@ -23,41 +24,48 @@ export default function MemberCard({ member: m, tasks, onEdit, onDelete }: Props
         <Avatar initials={m.ava} color={m.color} size="lg" />
         <div className="tm-head-text">
           <div className="tm-name">{m.name}</div>
-          <div className="tm-badges">
-            <Badge tone={isContractor ? "orange" : "blue"}>{isContractor ? "🔧 Подрядчик" : m.role || "Сотрудник"}</Badge>
-            {m.sales && <Badge tone="green">продажи</Badge>}
+          <div className="tm-role">
+            {isContractor ? "Подрядчик" : m.role || "Сотрудник"}
+            {m.sales && <span className="tm-tag">продажи</span>}
           </div>
         </div>
+        <button className="st-icon-btn" title="Изменить" onClick={onEdit}><EditIcon /></button>
+        <button className="st-icon-btn danger" title="Удалить" onClick={onDelete}><TrashIcon /></button>
       </div>
 
       <div className="tm-info">
         {isContractor && (
-          <>
-            🛠 {m.work || "—"}
-            {m.contact ? " · контакт: " + m.contact : ""}
-            <br />
-          </>
+          <div className="tm-line">
+            <WrenchIcon />
+            <span>{m.work || "—"}{m.contact ? " · контакт: " + m.contact : ""}</span>
+          </div>
         )}
-        📞 {m.phone || "—"}
-        <br />
-        📋 Задач: <b>{tasks.length}</b>
-        {tasks.length > 0 && " · " + taskPreview}
+        <div className="tm-line">
+          <PhoneIcon />
+          <span>{m.phone || "—"}</span>
+        </div>
+        <div className="tm-line">
+          <ClipboardListIcon />
+          <span>
+            Задач: <b>{tasks.length}</b>
+            {tasks.length > 0 && " · " + taskPreview}
+          </span>
+        </div>
       </div>
 
       {isContractor && (
-        <div>
-          <div className="tm-contract">
-            <span>Договор: <b>{fmtAmount(m.contract)} млн</b></span>
-            <span className="tm-contract-paid">оплачено {fmtAmount(m.paid)} млн · {paidPct}%</span>
+        <div className="tm-contract">
+          <div className="tm-contract-head">
+            <span>Договор</span>
+            <b>{fmtAmount(m.contract)} млн ₸</b>
           </div>
-          <ProgressBar className="flush" value={paidPct} color={paidPct >= 100 ? "var(--green)" : "var(--orange)"} />
+          <div className="tm-progress">
+            <ProgressBar className="flush" value={paidPct} color={paidPct >= 100 ? "var(--green)" : "var(--blue)"} />
+            <span>{paidPct}%</span>
+          </div>
+          <div className="tm-contract-paid">оплачено {fmtAmount(m.paid)} млн ₸</div>
         </div>
       )}
-
-      <div className="tm-actions">
-        <button className="tm-act" onClick={onEdit}>✎ Изменить</button>
-        <button className="tm-act danger" onClick={onDelete}>Удалить</button>
-      </div>
     </div>
   );
 }

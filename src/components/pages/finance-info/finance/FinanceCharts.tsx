@@ -114,14 +114,14 @@ export function CoverageChart({ cost, price: priceM, sold }: { cost: number; pri
         barLabel={(item) => (item.value ?? 0) + "%"}
         borderRadius={5}
         grid={{ vertical: true }}
-        sx={{ "& .MuiBarLabel-root": { fill: "#fff", fontWeight: 700, fontSize: 11 } }}
+        sx={{ "& .MuiBarLabel-root": { fill: "#fff", fontWeight: 500, fontSize: 12 } }}
       >
         <ChartsReferenceLine
           x={100}
           label="100% — издержки покрыты"
           labelAlign="start"
           lineStyle={{ stroke: c.green, strokeDasharray: "4 3", strokeWidth: 2 }}
-          labelStyle={{ fill: c.green, fontSize: 10, fontWeight: 700 }}
+          labelStyle={{ fill: c.green, fontSize: 10, fontWeight: 500 }}
         />
       </BarChart>
       <div className="chart-footer">

@@ -203,3 +203,99 @@ export const CheckCircleIcon = () => (
     <polyline points="8 12.5 11 15.5 16.5 9.5" />
   </Svg>
 );
+
+export const UsersIcon = () => (
+  <Svg>
+    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+  </Svg>
+);
+
+export const WrenchIcon = () => (
+  <Svg>
+    <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+  </Svg>
+);
+
+export const FileTextIcon = () => (
+  <Svg>
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+    <polyline points="14 2 14 8 20 8" />
+    <line x1="16" y1="13" x2="8" y2="13" />
+    <line x1="16" y1="17" x2="8" y2="17" />
+  </Svg>
+);
+
+export const WalletIcon = () => (
+  <Svg>
+    <path d="M20 7H5a2 2 0 010-4h13v4" />
+    <path d="M3 5v14a2 2 0 002 2h15a1 1 0 001-1v-4M21 11h-4a2 2 0 000 4h4z" />
+  </Svg>
+);
+
+export const HomeIcon = () => (
+  <Svg>
+    <path d="M3 10l9-7 9 7v10a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </Svg>
+);
+
+export const PhoneIcon = ({ size = 14 }: { size?: number }) => (
+  <Svg size={size}>
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
+  </Svg>
+);
+
+export const PieChartIcon = () => (
+  <Svg>
+    <path d="M21.21 15.89A10 10 0 118 2.83" />
+    <path d="M22 12A10 10 0 0012 2v10z" />
+  </Svg>
+);
+
+export const LayersIcon = () => (
+  <Svg>
+    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+    <polyline points="2 17 12 22 22 17" />
+    <polyline points="2 12 12 17 22 12" />
+  </Svg>
+);
+
+export const TargetIcon = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="6" />
+    <circle cx="12" cy="12" r="2" />
+  </Svg>
+);
+
+export const GridIcon = () => (
+  <Svg>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M3 9h18M3 15h18M9 3v18" />
+  </Svg>
+);
+
+export const ArrowUpIcon = ({ size = 14 }: { size?: number }) => (
+  <Svg size={size}>
+    <line x1="12" y1="19" x2="12" y2="5" />
+    <polyline points="5 12 12 5 19 12" />
+  </Svg>
+);
+
+export const ArrowDownIcon = ({ size = 14 }: { size?: number }) => (
+  <Svg size={size}>
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <polyline points="19 12 12 19 5 12" />
+  </Svg>
+);
+
+export const TruckIcon = () => (
+  <Svg>
+    <rect x="1" y="3" width="15" height="13" />
+    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+    <circle cx="5.5" cy="18.5" r="2.5" />
+    <circle cx="18.5" cy="18.5" r="2.5" />
+  </Svg>
+);

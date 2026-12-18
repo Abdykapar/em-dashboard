@@ -2,7 +2,7 @@ import React from "react";
 import { Delivery, Material, Operation } from "../data";
 import { fmtTenge, sumBy } from "../utils";
 import StatCard from "../shared/StatCard";
-import { BoxIcon, MoneyIcon, TrendDownIcon, TrendUpIcon, WarningIcon } from "../shared/icons";
+import { BoxIcon, MoneyIcon, TrendDownIcon, TruckIcon, WarningIcon } from "../shared/icons";
 import type { MaterialLookup } from "./SkladTab";
 
 interface Props {
@@ -21,27 +21,18 @@ export default function SkladKpis({ materials, operations, deliveries, materialB
 
   return (
     <div className="stats-row">
-      <StatCard color="var(--blue)" icon={<BoxIcon />} value={materials.length} label="Позиций на складе" sub={materials.filter((m) => m.qty > 0).length + " в наличии"} />
-      <StatCard color="var(--green)" icon={<TrendUpIcon />} value={delivered.length} label="Поставок за месяц" sub={fmtTenge(deliveredValue)} subColor="var(--green)" />
+      <StatCard icon={<BoxIcon />} value={materials.length} label="Позиций на складе" sub={materials.filter((m) => m.qty > 0).length + " в наличии"} />
+      <StatCard icon={<TruckIcon />} value={delivered.length} label="Поставок за месяц" sub={"на " + fmtTenge(deliveredValue)} />
+      <StatCard icon={<TrendDownIcon />} value={todayOps.filter((o) => o.type === "out").length} label="Операций списания" sub={todayOps.length + " операций сегодня"} />
       <StatCard
-        color="var(--orange)"
-        icon={<TrendDownIcon />}
-        value={todayOps.filter((o) => o.type === "out").length}
-        label="Операций списания"
-        sub={todayOps.length + " всего"}
-        subColor="var(--orange)"
-      />
-      <StatCard
-        color="var(--red)"
+        color={critical > 0 ? "var(--red)" : undefined}
         icon={<WarningIcon />}
         value={critical}
-        label="Позиций мало"
-        sub={critical > 0 ? low + " позиций мало" : "Всё в норме ✓"}
-        subColor={critical > 0 ? "var(--red)" : "var(--green)"}
+        label="Критичный остаток"
+        sub={critical > 0 ? low + " позиций мало" : "Всё в норме"}
+        subColor={critical > 0 ? "var(--red)" : undefined}
       />
       <StatCard
-        color="var(--purple)"
-        valueSize={16}
         icon={<MoneyIcon />}
         value={fmtTenge(sumBy(materials, (m) => m.qty * m.price))}
         label="Остатки на складе"

@@ -3,8 +3,8 @@ import { Material } from "../data";
 import { Tone } from "../constants";
 import { cx, fmtNum } from "../utils";
 import { OpenDialog } from "../forms/FinanceDialogs";
-import { Badge, CardHeader, ProgressBar } from "../shared/ui";
-import { SearchIcon } from "../shared/icons";
+import { CardHeader, ProgressBar } from "../shared/ui";
+import { ArrowDownIcon, ArrowUpIcon, BoxIcon, PlusIcon, SearchIcon } from "../shared/icons";
 
 /** Stock vs. norm → % filled plus the colour and label to show. */
 function stockLevel(m: Material): { pct: number; tone: Tone; color: string; label: string } {
@@ -25,33 +25,32 @@ export default function MaterialsTable({ materials, openDialog }: { materials: M
 
   return (
     <div className="card">
-      <CardHeader title="Остатки материалов" sub={category === "all" ? "Все категории" : category}>
+      <CardHeader icon={<BoxIcon />} title="Остатки материалов" sub={category === "all" ? "Все категории" : category}>
         <label className="search-box">
           <SearchIcon />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск..." />
         </label>
-        {category !== "all" && <button className="btn-sm btn-xs" onClick={() => setCategory("all")}>✕ Все</button>}
-        <button className="btn-sm btn-xs btn-primary" onClick={() => openDialog({ kind: "material" })}>＋ Новый товар</button>
-        <button className="btn-sm btn-xs" onClick={() => openDialog({ kind: "stock", type: "in" })}>↑ Приход</button>
-        <button className="btn-sm btn-xs btn-primary" onClick={() => openDialog({ kind: "stock", type: "out" })}>↓ Списать</button>
+        <button className="btn-sm" onClick={() => openDialog({ kind: "stock", type: "in" })}><ArrowUpIcon /> Приход</button>
+        <button className="btn-sm" onClick={() => openDialog({ kind: "stock", type: "out" })}><ArrowDownIcon /> Списать</button>
+        <button className="btn-sm btn-primary" onClick={() => openDialog({ kind: "material" })}><PlusIcon size={14} /> Товар</button>
       </CardHeader>
 
-      <div className="sk-cat-tabs">
+      <div className="tt-tabs">
         {categories.map((c) => (
-          <button key={c} className={cx("sk-cat-tab", category === c && "active")} onClick={() => setCategory(c)}>
+          <button key={c} className={cx(category === c && "active")} onClick={() => setCategory(c)}>
             {c === "all" ? "Все" : c}
           </button>
         ))}
       </div>
 
       <div className="table-scroll">
-        <table className="sk-mat-table">
+        <table className="tt-table sk-mat-table">
           <thead>
             <tr><th>Материал</th><th>Остаток</th><th>Норма</th><th>Цена/ед.</th><th>Статус</th><th /></tr>
           </thead>
           <tbody>
             {!visible.length && (
-              <tr><td colSpan={6} className="fi-empty">Ничего не найдено</td></tr>
+              <tr className="empty"><td colSpan={6} className="fi-empty">Ничего не найдено</td></tr>
             )}
             {visible.map((m) => {
               const level = stockLevel(m);
@@ -67,11 +66,11 @@ export default function MaterialsTable({ materials, openDialog }: { materials: M
                     <ProgressBar thin value={level.pct} color={level.color} />
                   </td>
                   <td className="sk-price">{fmtNum(m.price)} ₸</td>
-                  <td><Badge tone={level.tone} className="sm">{level.label}</Badge></td>
+                  <td><span className={"tt-status tone-" + level.tone}>{level.label}</span></td>
                   <td>
                     <div className="row-actions">
-                      <button className="btn-sm icon-btn in" title="Приход" onClick={() => openDialog({ kind: "stock", type: "in", materialId: m.id })}>↑</button>
-                      <button className="btn-sm icon-btn out" title="Списать" disabled={m.qty === 0} onClick={() => openDialog({ kind: "stock", type: "out", materialId: m.id })}>↓</button>
+                      <button className="st-icon-btn in" title="Приход" onClick={() => openDialog({ kind: "stock", type: "in", materialId: m.id })}><ArrowUpIcon /></button>
+                      <button className="st-icon-btn danger" title="Списать" disabled={m.qty === 0} onClick={() => openDialog({ kind: "stock", type: "out", materialId: m.id })}><ArrowDownIcon /></button>
                     </div>
                   </td>
                 </tr>

@@ -3,6 +3,7 @@ import { Phase, TeamMember } from "../data";
 import { allTasks, financeData, fmtMln, sumBy } from "../utils";
 import StatCard from "../shared/StatCard";
 import { FnCard } from "../shared/ui";
+import { AlertCircleIcon, ChartIcon, CheckCircleIcon, HomeIcon, PieChartIcon, TrendUpIcon, WalletIcon } from "../shared/icons";
 import { DEFAULT_ASSUMPTIONS, breakEven, categoryTotals } from "./calc";
 import { CoverageChart, MoneyCurve } from "./FinanceCharts";
 import PhaseSpendCard from "./PhaseSpendCard";
@@ -30,12 +31,18 @@ export default function FinanceTab({ phases, team }: { phases: Phase[]; team: Te
   return (
     <div className="content">
       <div className="stats-row">
-        <StatCard icon="₸" color="var(--purple)" label="Плановый бюджет" value={fmtMln(plan)} sub={D.length + " фаз"} />
-        <StatCard icon="✓" color="var(--green)" label="Освоено (факт)" value={fmtMln(fact)} sub={pct + "% от плана"} />
-        <StatCard icon="◔" color="var(--blue)" label="Остаток к освоению" value={fmtMln(left)} sub={100 - pct + "% бюджета"} />
-        <StatCard icon="!" color="var(--red)" label="Перерасход по задачам" value={fmtMln(overrun)} sub="факт выше плана" />
+        <StatCard icon={<WalletIcon />} label="Плановый бюджет" value={fmtMln(plan)} sub={D.length + " фаз"} />
+        <StatCard icon={<CheckCircleIcon />} label="Освоено (факт)" value={fmtMln(fact)} sub={pct + "% от плана"} />
+        <StatCard icon={<PieChartIcon />} label="Остаток к освоению" value={fmtMln(left)} sub={100 - pct + "% бюджета"} />
         <StatCard
-          icon="🏠"
+          icon={<AlertCircleIcon />}
+          color={overrun > 0 ? "var(--red)" : undefined}
+          label="Перерасход по задачам"
+          value={fmtMln(overrun)}
+          sub="факт выше плана"
+        />
+        <StatCard
+          icon={<HomeIcon />}
           color={salesColor}
           label="Нужно продать"
           value={be.need + " кв. в месяц"}
@@ -51,6 +58,7 @@ export default function FinanceTab({ phases, team }: { phases: Phase[]; team: Te
 
       <div className="grid-2">
         <FnCard
+          icon={<TrendUpIcon />}
           title="Деньги по месяцам"
           sub="накопленно, млн ₸"
           hint="Красная линия — все расходы (стройка + постоянные), зелёная — продажи квартир. Пока зелёная выше красной — вы в плюсе. Серая пунктирная — плановые траты на стройку, синяя — фактические."
@@ -58,6 +66,7 @@ export default function FinanceTab({ phases, team }: { phases: Phase[]; team: Te
           <MoneyCurve D={D} months={be.months} fixed={assumptions.fixed} price={assumptions.price} rate={assumptions.rate} cur={assumptions.cur} />
         </FnCard>
         <FnCard
+          icon={<ChartIcon />}
           title="Продажи и покрытие издержек"
           sub="сколько квартир — какой % покрыт"
           hint="Каждая полоса — сколько процентов месячных издержек закроют продажи при таком количестве квартир в месяц. Зелёная линия — 100%, цель достигнута."

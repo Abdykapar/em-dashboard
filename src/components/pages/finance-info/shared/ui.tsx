@@ -3,8 +3,9 @@ import React from "react";
 import { Tone } from "../constants";
 import { cx } from "../utils";
 
-/** Card title row with optional subtitle and right-aligned actions. */
-export function CardHeader({ title, sub, className, children }: {
+/** Card title row: icon + title, optional subtitle and right-aligned actions. */
+export function CardHeader({ icon, title, sub, className, children }: {
+  icon?: React.ReactNode;
   title: React.ReactNode;
   sub?: React.ReactNode;
   className?: string;
@@ -12,17 +13,21 @@ export function CardHeader({ title, sub, className, children }: {
 }) {
   return (
     <div className={cx("card-header", className)}>
-      <div>
-        <div className="ch-title">{title}</div>
-        {sub && <div className="ch-sub">{sub}</div>}
+      <div className="ch-main">
+        {icon && <span className="ch-icon">{icon}</span>}
+        <div>
+          <div className="ch-title">{title}</div>
+          {sub && <div className="ch-sub">{sub}</div>}
+        </div>
       </div>
       {children && <div className="card-actions">{children}</div>}
     </div>
   );
 }
 
-/** Finance-style card: bold heading, grey subheading and an explanatory hint. */
-export function FnCard({ title, sub, hint, className, children }: {
+/** Finance-style card: icon + heading, grey subheading and an explanatory hint. */
+export function FnCard({ icon, title, sub, hint, className, children }: {
+  icon?: React.ReactNode;
   title?: React.ReactNode;
   sub?: React.ReactNode;
   hint?: React.ReactNode;
@@ -33,7 +38,9 @@ export function FnCard({ title, sub, hint, className, children }: {
     <div className={cx("fn-card", className)}>
       {title && (
         <div className="fn-h">
-          {title} {sub && <span className="fn-sub">{sub}</span>}
+          {icon && <span className="fn-h-icon">{icon}</span>}
+          <span>{title}</span>
+          {sub && <span className="fn-sub">{sub}</span>}
         </div>
       )}
       {hint && <div className="fn-hint">{hint}</div>}

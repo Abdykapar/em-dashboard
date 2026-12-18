@@ -2,6 +2,7 @@ import React from "react";
 import { FN_CATS } from "../constants";
 import { fmtMln } from "../utils";
 import { FnCard } from "../shared/ui";
+import { PieChartIcon } from "../shared/icons";
 import { CategoryTotals } from "./calc";
 import { Donut } from "./FinanceCharts";
 
@@ -11,6 +12,7 @@ export default function CategoryCard({ cats, total }: { cats: CategoryTotals; to
 
   return (
     <FnCard
+      icon={<PieChartIcon />}
       title="По категориям"
       sub="доля от плана"
       hint="На что уходят деньги: люди — зарплаты и бригады, материалы — бетон, арматура, кирпич, техника — аренда машин, прочее — накладные расходы."
@@ -26,7 +28,7 @@ export default function CategoryCard({ cats, total }: { cats: CategoryTotals; to
       {FN_CATS.map((c) => (
         <div className="fn-cat" key={c.k}>
           <span className="sw" style={{ background: c.c }} />
-          {c.ico} {c.n}
+          {c.n}
           <span className="v">
             {fmtMln(cats.plan[c.k])}
             <small>

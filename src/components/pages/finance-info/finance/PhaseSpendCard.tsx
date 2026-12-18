@@ -2,6 +2,7 @@ import React from "react";
 import { Tone } from "../constants";
 import { PhaseFinance, fmtMln, tint } from "../utils";
 import { Badge, Dot, FnCard, ProgressBar } from "../shared/ui";
+import { LayersIcon } from "../shared/icons";
 
 const spendState = (spentPct: number): { tone: Tone; label: string } =>
   spentPct >= 100 ? { tone: "green", label: "завершена" } : spentPct > 0 ? { tone: "blue", label: "в работе" } : { tone: "muted", label: "не начата" };
@@ -10,6 +11,7 @@ const spendState = (spentPct: number): { tone: Tone; label: string } =>
 export default function PhaseSpendCard({ D }: { D: PhaseFinance[] }) {
   return (
     <FnCard
+      icon={<LayersIcon />}
       title="Расходы по фазам"
       sub="план / факт, ₸"
       hint="Тёмная полоса — уже потрачено, светлая — весь бюджет фазы. Чем длиннее тёмная, тем ближе фаза к завершению по деньгам."

@@ -2,6 +2,7 @@
 @use "mixins" as *;
 
 .fi-page.fi-dialog {
+  font-family: Gilroy, sans-serif;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -11,7 +12,7 @@
   overflow: hidden;
 
   .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid var(--border2); }
-  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-title { font-size: 16px; font-weight: 500; }
   .modal-subtitle { font-size: 12px; color: var(--muted2); margin-top: 2px; }
   .modal-close {
     width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--border2); color: var(--muted2);
@@ -27,7 +28,7 @@
     &.active { color: var(--blue); border-bottom-color: var(--blue); }
     &.done { color: var(--green); }
   }
-  .step-num { @include center; width: 20px; height: 20px; border-radius: 50%; font-size: 10px; font-weight: 700; background: var(--border2); color: var(--muted); }
+  .step-num { @include center; width: 20px; height: 20px; border-radius: 50%; font-size: 10px; font-weight: 500; background: var(--border2); color: var(--muted); }
   .modal-step.active .step-num { background: var(--blue); color: #fff; }
   .modal-step.done .step-num { background: var(--green); color: #fff; }
 
@@ -36,13 +37,13 @@
   .modal-foot-group { display: flex; gap: 8px; }
 
   .btn-ghost {
-    padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    padding: 8px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;
     border: 1.5px solid var(--border); background: var(--white); color: var(--text);
     &:hover { background: var(--border2); }
   }
   .btn-next, .btn-save, .btn-red {
     display: flex; align-items: center; gap: 7px; padding: 9px 22px; border-radius: 8px; border: none; cursor: pointer;
-    font-size: 13px; font-weight: 600; color: #fff;
+    font-size: 14px; font-weight: 500; color: #fff;
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
   .btn-next { background: var(--blue); }
@@ -56,12 +57,12 @@
   .form-row.cols2 { grid-template-columns: 1fr 1fr; }
   .form-row.cols3 { grid-template-columns: 1fr 1fr 1fr; }
   .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted2); }
+  .form-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted2); }
   .form-label .req { color: var(--red); margin-left: 2px; }
   .form-input, .form-select, .form-textarea {
     width: 100%; padding: 9px 12px; border-radius: 8px; outline: none;
     background: var(--surface2); border: 1.5px solid var(--border);
-    font-family: inherit; font-size: 13px; color: var(--text);
+    font-family: inherit; font-size: 14px; color: var(--text);
     transition: border-color 0.15s, box-shadow 0.15s;
     &:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light); background: var(--white); }
     &.invalid { border-color: var(--red); }
@@ -69,8 +70,8 @@
   }
   .form-select option { background: var(--white); color: var(--text); }
   .form-textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
-  .field-error { font-size: 11px; color: var(--red); }
-  .form-hint { font-size: 11px; color: var(--muted); }
+  .field-error { font-size: 12px; color: var(--red); }
+  .form-hint { font-size: 12px; color: var(--muted); }
   .form-check { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
 
   // ── task wizard: category cards (colour from --sel) ──
@@ -82,7 +83,7 @@
     &.selected { border-color: var(--sel); background: color-mix(in srgb, var(--sel) 10%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sel) 14%, transparent); }
   }
   .ccb-icon { @include center; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; }
-  .ccb-label { font-size: 11px; font-weight: 600; }
+  .ccb-label { font-size: 12px; font-weight: 500; }
 
   .priority-btns { display: flex; gap: 8px; }
   .prio-btn {
@@ -100,16 +101,16 @@
     &:hover { border-color: var(--blue); }
     &.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
   }
-  .a-ava { @include center; width: 22px; height: 22px; border-radius: 50%; font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .a-ava { @include center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 500; color: #fff; flex-shrink: 0; }
   .team-add-chip {
     display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 1.5px dashed var(--blue-soft);
-    color: var(--blue); font-size: 12px; font-weight: 600; cursor: pointer; background: var(--blue-light);
+    color: var(--blue); font-size: 12px; font-weight: 500; cursor: pointer; background: var(--blue-light);
   }
 
   // ── task wizard: budget ──
   .bic-head {
     display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px; gap: 8px; padding: 0 12px 6px;
-    font-size: 10px; font-weight: 600; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.5px;
+    font-size: 10px; font-weight: 500; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.5px;
     .fact { color: var(--green); }
   }
   .bic-row {
@@ -118,11 +119,11 @@
   }
   .bic-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .bic-icon { @include center; width: 30px; height: 30px; border-radius: 7px; font-size: 14px; flex-shrink: 0; }
-  .bic-title { font-size: 12px; font-weight: 600; }
+  .bic-title { font-size: 12px; font-weight: 500; }
   .bic-sub { font-size: 10px; color: var(--muted); }
   .bic-actual { background: var(--green-light); }
   .bic-totals { display: flex; gap: 10px; margin: 6px 0 14px; .review-card { flex: 1; margin: 0; } }
-  .bic-total { font-size: 15px; font-weight: 700; &.plan { color: var(--blue); } &.fact { color: var(--green); } }
+  .bic-total { font-size: 16px; font-weight: 500; &.plan { color: var(--blue); } &.fact { color: var(--green); } }
   .bic-variance {
     border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; font-weight: 500;
     &.over { background: var(--red-light); color: var(--red); }
@@ -136,14 +137,14 @@
     > .end { text-align: right; }
     .rc-title { margin-bottom: 4px; }
   }
-  .date-summary-days { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: var(--blue-light); color: var(--blue); white-space: nowrap; }
+  .date-summary-days { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 20px; background: var(--blue-light); color: var(--blue); white-space: nowrap; }
 
   // ── review cards ──
   .review-card { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
-  .rc-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
+  .rc-title { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
   .rc-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 12px; border-bottom: 1px solid var(--border2); &:last-child { border-bottom: none; } }
   .rc-key { color: var(--muted2); }
-  .rc-val { font-weight: 600; text-align: right; &.accent { color: var(--blue); } }
+  .rc-val { font-weight: 500; text-align: right; &.accent { color: var(--blue); } }
   .rc-fact { color: var(--green); }
 
   // ── colour picker ──

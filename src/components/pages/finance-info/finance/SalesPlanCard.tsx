@@ -1,6 +1,7 @@
 import React from "react";
 import { aptWord, fmtMln } from "../utils";
 import { ProgressBar } from "../shared/ui";
+import { HomeIcon } from "../shared/icons";
 import { ASSUMPTION_INPUTS, Assumptions, BreakEven } from "./calc";
 
 interface Props {
@@ -16,7 +17,7 @@ export default function SalesPlanCard({ be, assumptions, onChange }: Props) {
 
   return (
     <div className="fn-card sales-plan">
-      <div className="fn-kicker">🏠 План продаж на месяц</div>
+      <div className="fn-h"><span className="fn-h-icon"><HomeIcon /></span><span>План продаж на месяц</span></div>
       <div className="sales-plan-body">
         <div>
           <div className="sales-plan-text">Нужно продать</div>
@@ -40,7 +41,7 @@ export default function SalesPlanCard({ be, assumptions, onChange }: Props) {
         </div>
       </div>
       <details className="fn-det">
-        <summary>⚙ Изменить допущения (срок, издержки, цена квартиры)</summary>
+        <summary>Изменить допущения (срок, издержки, цена квартиры)</summary>
         <div className="fn-inputs">
           {ASSUMPTION_INPUTS.map((input) => (
             <div className="row" key={input.key}>

@@ -5,6 +5,7 @@ import { allTasks, sumBy } from "../utils";
 import { OpenDialog } from "../forms/FinanceDialogs";
 import StatCard from "../shared/StatCard";
 import { Segmented } from "../shared/ui";
+import { FileTextIcon, PlusIcon, UsersIcon, WalletIcon, WrenchIcon } from "../shared/icons";
 import MemberCard, { fmtAmount } from "./MemberCard";
 
 type Filter = "all" | TeamMember["type"];
@@ -34,25 +35,27 @@ export default function TeamTab({ phases, team, onDelete, openDialog }: Props) {
   return (
     <div className="content">
       <div className="stats-row cols4">
-        <StatCard icon="👤" color="var(--blue)" label="Сотрудников" value={staff.length} sub="в команде проекта" />
-        <StatCard icon="🔧" color="var(--orange)" label="Подрядчиков" value={contractors.length} sub="на объекте" />
-        <StatCard icon="📄" color="var(--purple)" label="По договорам" value={fmtAmount(contractSum) + " млн"} sub="сумма всех договоров" />
-        <StatCard icon="₸" color="var(--green)" label="Осталось выплатить" value={fmtAmount(contractSum - paid) + " млн"} sub={"оплачено " + fmtAmount(paid) + " млн"} />
+        <StatCard icon={<UsersIcon />} label="Сотрудников" value={staff.length} sub="в команде проекта" />
+        <StatCard icon={<WrenchIcon />} label="Подрядчиков" value={contractors.length} sub="на объекте" />
+        <StatCard icon={<FileTextIcon />} label="По договорам" value={fmtAmount(contractSum) + " млн"} sub="сумма всех договоров" />
+        <StatCard icon={<WalletIcon />} label="Осталось выплатить" value={fmtAmount(contractSum - paid) + " млн"} sub={"оплачено " + fmtAmount(paid) + " млн"} />
       </div>
 
       <div className="fn-card">
         <div className="team-toolbar">
           <div className="fn-h">
-            Команда и подрядчики <span className="fn-sub">кто отвечает за задачи</span>
+            <span className="fn-h-icon"><UsersIcon /></span>
+            <span>Команда и подрядчики</span>
+            <span className="fn-sub">кто отвечает за задачи</span>
           </div>
-          <Segmented options={FILTERS} value={filter} onChange={setFilter} />
+          <Segmented options={FILTERS} value={filter} onChange={setFilter} className="pill" />
           <button className="btn-sm btn-primary team-add" onClick={() => openDialog({ kind: "member" })}>
-            ＋ Добавить
+            <PlusIcon size={14} /> Добавить
           </button>
         </div>
 
         {visible.length === 0 ? (
-          <div className="team-empty">Пока никого нет. Нажмите «＋ Добавить».</div>
+          <div className="team-empty">Пока никого нет. Нажмите «+ Добавить».</div>
         ) : (
           <div className="team-grid">
             {visible.map((m) => (

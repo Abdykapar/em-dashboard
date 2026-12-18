@@ -2,6 +2,7 @@ import React from "react";
 import { TeamMember, deals } from "../data";
 import { fmtMln } from "../utils";
 import { Avatar, FnCard, ProgressBar } from "../shared/ui";
+import { TargetIcon } from "../shared/icons";
 import { BreakEven, isOpenDeal } from "./calc";
 
 interface Props {
@@ -16,7 +17,8 @@ export default function ManagerGoalsCard({ be, managers, soldBy, onSoldChange }:
   return (
     <FnCard
       className="manager-goals"
-      title="🎯 Цель для каждого менеджера"
+      icon={<TargetIcon />}
+      title="Цель для каждого менеджера"
       sub="на этот месяц"
       hint="Общая цель команды делится поровну между менеджерами. Впишите, сколько квартир каждый уже продал в этом месяце — полоса покажет, сколько ему осталось."
     >

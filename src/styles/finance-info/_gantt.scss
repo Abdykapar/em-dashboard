@@ -7,11 +7,11 @@ $row-h: 44px;
   .gt-row-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: stretch; }
 
   .gt-card { padding: 16px; display: flex; flex-direction: column; }
-  .gt-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; svg { color: var(--blue); } }
+  .gt-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; svg { color: var(--blue); } }
   .gt-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
   .gt-phase {
     display: inline-flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--border); background: var(--white); color: var(--text); font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); background: var(--white); color: var(--text); font-size: 14px; font-weight: 500;
     max-width: 280px;
     span { @include ellipsis; }
     &:hover { border-color: var(--blue); }
@@ -19,7 +19,7 @@ $row-h: 44px;
   .gt-zoom {
     display: flex; gap: 4px;
     button {
-      padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer;
+      padding: 6px 14px; border-radius: 8px; font-size: 14px; cursor: pointer;
       border: 1px solid transparent; background: none; color: var(--muted2);
       &.active { border-color: var(--blue); color: var(--blue); }
     }
@@ -33,15 +33,15 @@ $row-h: 44px;
   .gt-axis { position: relative; height: 42px; }
   .gt-col-label {
     position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 11px; color: var(--muted); line-height: 1.3; overflow: hidden;
-    span:last-child { font-size: 12px; font-weight: 600; color: var(--text); }
-    &.current, &.current span:last-child { color: var(--blue); font-weight: 700; }
+    font-size: 12px; color: var(--muted); line-height: 1.3; overflow: hidden;
+    span:last-child { font-size: 12px; font-weight: 500; color: var(--text); }
+    &.current, &.current span:last-child { color: var(--blue); font-weight: 500; }
   }
 
   // label column stays visible while the timeline scrolls
   .gt-label {
     position: sticky; left: 0; z-index: 2; background: var(--white);
-    padding: 0 12px; line-height: $row-h; font-size: 13px; @include ellipsis;
+    padding: 0 12px; line-height: $row-h; font-size: 14px; @include ellipsis;
   }
 
   .gt-body { position: relative; }
@@ -56,7 +56,7 @@ $row-h: 44px;
     // sticky label: opaque base under the same tint
     .gt-label { background: linear-gradient(var(--row-tint), var(--row-tint)), var(--white); }
     &:hover { --row-tint: var(--hover); }
-    &.selected { --row-tint: var(--blue-light); .gt-label { font-weight: 600; } }
+    &.selected { --row-tint: var(--blue-light); .gt-label { font-weight: 500; } }
     &.empty { cursor: default; --row-tint: transparent; }
   }
   .gt-no-tasks { color: var(--muted); font-size: 12px; }
