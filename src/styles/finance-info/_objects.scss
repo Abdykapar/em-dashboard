@@ -21,13 +21,8 @@
 
   // ── objects list ──
   .fi-objects { padding: 16px; }
-  .fi-objects-add {
-    @include center; width: 100%; height: 56px; border: none; border-radius: 8px; cursor: pointer;
-    background: var(--line); color: var(--muted2); transition: background 0.15s;
-    &:hover { background: var(--blue-light); color: var(--blue); }
-  }
   .fi-objects-loading { @include center; padding: 48px; }
-  .fi-objects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
+  .fi-objects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
   .fi-object {
     color: var(--text); text-decoration: none; min-width: 0;
     &:hover .fi-object-photo { box-shadow: 0 0 0 2px var(--blue); }

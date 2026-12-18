@@ -9,7 +9,6 @@ import GrafikTab from "./grafik/GrafikTab";
 import SkladTab from "./sklad/SkladTab";
 import TeamTab from "./team/TeamTab";
 import { useFinanceInfoState } from "./hooks/useFinanceInfoState";
-import { useFinanceInfoStore } from "./hooks/FinanceInfoStore";
 import { useFinanceDialogs } from "./forms/FinanceDialogs";
 import { ChevronLeftIcon } from "./shared/icons";
 import { cx } from "./utils";
@@ -22,15 +21,14 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-/** Name of a backend object, or of one added locally on the list page. */
+/** Name of the backend object. */
 function useObjectName(objectId: string) {
-  const local = useFinanceInfoStore().localObjects.find((o) => o.id === objectId);
   const { data, fetch } = useSourceId();
   useEffect(() => {
-    if (!local) fetch(objectId);
+    fetch(objectId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [objectId, local]);
-  return local?.name ?? data?.name ?? "";
+  }, [objectId]);
+  return data?.name ?? "";
 }
 
 /** One construction object: schedule, finances, team and stock. */

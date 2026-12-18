@@ -159,15 +159,4 @@
     .cat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .bic-row { grid-template-columns: 1fr 1fr; .bic-label { grid-column: 1 / -1; } }
   }
-
-  // object photo (objects/AddObjectDialog)
-  .photo-picker {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    height: 180px; border: 1px dashed var(--border); border-radius: 10px; overflow: hidden; cursor: pointer;
-    background: var(--surface2); color: var(--muted2); font-size: 12px;
-    &:hover { border-color: var(--blue); color: var(--blue); }
-    input { display: none; }
-    svg { width: 32px; height: 32px; }
-    img { width: 100%; height: 100%; object-fit: cover; }
-  }
 }
