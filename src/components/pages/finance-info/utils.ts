@@ -15,8 +15,6 @@ export const sumBy = <T>(list: T[], value: (item: T) => number) => list.reduce((
 
 export const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-export const uid = (prefix: string) => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
 // ── Formatting ──
 
 export const fmtNum = (v: number) => v.toLocaleString("ru");
@@ -120,8 +118,8 @@ export function computeTaskDates(phases: Phase[]): Map<Task, TaskRange> {
 }
 
 /**
- * Money → materials → works chain of a task: payment 14 days and delivery 5 days before the start.
- * `paid` / `delivered` set on the task win over the date-based guess.
+ * Money → materials → works chain of a task: payment is due 14 days and delivery 5 days before the start.
+ * A started task counts as paid and delivered.
  */
 export function taskStage(t: Task, d: TaskRange | undefined) {
   if (!d) return null;
@@ -129,8 +127,8 @@ export function taskStage(t: Task, d: TaskRange | undefined) {
   const pd = new Date(d.start.getTime() - 14 * DAY);
   const dv = new Date(d.start.getTime() - 5 * DAY);
   const started = isStarted(t);
-  const payOk = t.paid ?? (started || (pd <= today && t.status !== "wait" && t.status !== "delay"));
-  const delivOk = t.delivered ?? (started || (dv <= today && payOk && t.status !== "delay"));
+  const payOk = !!t.paid || started;
+  const delivOk = !!t.delivered || started;
   return { pd, dv, payOk, delivOk, payLate: !payOk && pd < today, delivLate: !delivOk && dv < today };
 }
 export type TaskStage = NonNullable<ReturnType<typeof taskStage>>;
@@ -164,13 +162,8 @@ export function weightedProgress(tasks: Task[], dates: Map<Task, TaskRange>) {
 
 type CatMap = Record<CatKey, number>;
 
-/** Typical category split per phase, used where tasks don't carry their own. */
-const FN_RATIO: Record<string, CatMap> = {
-  ph1: { p: 0.25, m: 0.15, t: 0.45, o: 0.15 },
-  ph2: { p: 0.3, m: 0.45, t: 0.15, o: 0.1 },
-  ph3: { p: 0.35, m: 0.45, t: 0.05, o: 0.15 },
-  ph4: { p: 0.3, m: 0.2, t: 0.1, o: 0.4 },
-};
+/** Typical category split, used where tasks or the phase budget don't carry their own. */
+const DEFAULT_RATIO: CatMap = { p: 0.3, m: 0.4, t: 0.15, o: 0.15 };
 
 export interface PhaseFinance { ph: Phase; plan: number; fact: number; cat: CatMap; cf: CatMap }
 
@@ -180,7 +173,7 @@ export function financeData(phases: Phase[]): PhaseFinance[] {
     const tPlan = sumBy(tasks, (t) => t.plan || 0);
     const fact = sumBy(tasks, (t) => t.fact || 0);
     const plan = Math.max((ph.budget || 0) * 1e6, tPlan);
-    const base = FN_RATIO[ph.id] || { p: 0.3, m: 0.4, t: 0.15, o: 0.15 };
+    const base = DEFAULT_RATIO;
     const cat: CatMap = { p: 0, m: 0, t: 0, o: 0 };
     const cf: CatMap = { p: 0, m: 0, t: 0, o: 0 };
     const rest = Math.max(plan - tPlan, 0);

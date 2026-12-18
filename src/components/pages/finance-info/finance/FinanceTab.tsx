@@ -1,20 +1,32 @@
 import React, { useMemo, useState } from "react";
-import { Phase, TeamMember } from "../data";
+import { Deal, DealInput, Phase, TeamMember } from "../data";
 import { allTasks, financeData, fmtMln, sumBy } from "../utils";
 import StatCard from "../shared/StatCard";
 import { FnCard } from "../shared/ui";
 import { AlertCircleIcon, ChartIcon, CheckCircleIcon, HomeIcon, PieChartIcon, TrendUpIcon, WalletIcon } from "../shared/icons";
-import { DEFAULT_ASSUMPTIONS, breakEven, categoryTotals } from "./calc";
+import { Assumptions, breakEven, categoryTotals } from "./calc";
 import { CoverageChart, MoneyCurve } from "./FinanceCharts";
 import PhaseSpendCard from "./PhaseSpendCard";
 import CategoryCard from "./CategoryCard";
 import PhaseCategoryMatrix from "./PhaseCategoryMatrix";
 import SalesPlanCard from "./SalesPlanCard";
 import ManagerGoalsCard from "./ManagerGoalsCard";
+import DealsCard from "./DealsCard";
 
-export default function FinanceTab({ phases, team }: { phases: Phase[]; team: TeamMember[] }) {
-  const [assumptions, setAssumptions] = useState(DEFAULT_ASSUMPTIONS);
-  const [soldBy, setSoldBy] = useState<Record<string, number>>({ НА: 1 });
+interface Props {
+  phases: Phase[];
+  team: TeamMember[];
+  deals: Deal[];
+  assumptions: Assumptions;
+  onAssumptionsChange: (next: Assumptions) => void;
+  onAddDeal: (deal: DealInput) => Promise<unknown>;
+  onUpdateDeal: (id: string, patch: Partial<DealInput>) => void;
+  onDeleteDeal: (id: string) => Promise<unknown>;
+}
+
+export default function FinanceTab({ phases, team, deals, assumptions, onAssumptionsChange, onAddDeal, onUpdateDeal, onDeleteDeal }: Props) {
+  // apartments sold this month per manager (TeamMember id); not stored on the server yet
+  const [soldBy, setSoldBy] = useState<Record<string, number>>({});
 
   const D = useMemo(() => financeData(phases), [phases]);
   const plan = sumBy(D, (d) => d.plan);
@@ -25,7 +37,7 @@ export default function FinanceTab({ phases, team }: { phases: Phase[]; team: Te
   const cats = categoryTotals(D);
 
   const managers = team.filter((m) => m.type === "staff" && m.sales);
-  const be = breakEven(left, assumptions, managers, soldBy);
+  const be = breakEven(left, assumptions, managers, soldBy, deals);
   const salesColor = be.ok ? "var(--green)" : "var(--orange)";
 
   return (
@@ -76,12 +88,14 @@ export default function FinanceTab({ phases, team }: { phases: Phase[]; team: Te
       </div>
 
       <PhaseCategoryMatrix D={D} cats={cats.plan} total={plan} />
-      <SalesPlanCard be={be} assumptions={assumptions} onChange={setAssumptions} />
+      <SalesPlanCard be={be} assumptions={assumptions} onChange={onAssumptionsChange} />
+      <DealsCard deals={deals} team={team} onAdd={onAddDeal} onUpdate={onUpdateDeal} onDelete={onDeleteDeal} />
       <ManagerGoalsCard
         be={be}
         managers={managers}
+        deals={deals}
         soldBy={soldBy}
-        onSoldChange={(ava, n) => setSoldBy((s) => ({ ...s, [ava]: n }))}
+        onSoldChange={(memberId, n) => setSoldBy((s) => ({ ...s, [memberId]: n }))}
       />
     </div>
   );

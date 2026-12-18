@@ -23,10 +23,10 @@ export default function OperationsFeed({ operations, materialById }: { operation
 
       {!visible.length && <EmptyState>Нет операций</EmptyState>}
       <div className="sk-op-list">
-        {visible.map((op, i) => {
+        {visible.map((op) => {
           const incoming = op.type === "in";
           return (
-            <div className="sk-op-item" key={i}>
+            <div className="sk-op-item" key={op.id}>
               <span className={cx("sk-op-icon", incoming ? "in" : "out")}>{incoming ? <ArrowUpIcon /> : <ArrowDownIcon />}</span>
               <div className="sk-op-main">
                 <div className="cell-title">{materialById(op.mat)?.name || "—"}</div>

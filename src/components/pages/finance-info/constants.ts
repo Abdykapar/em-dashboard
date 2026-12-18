@@ -1,4 +1,4 @@
-import { Delivery, TaskStatus } from "./data";
+import { DealStage, Delivery, TaskStatus } from "./data";
 
 export const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 export const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
@@ -41,3 +41,13 @@ export const FN_CATS = [
   { k: "o", n: "Прочее", ico: "📌", c: "#7c3aed" },
 ] as const;
 export type CatKey = (typeof FN_CATS)[number]["k"];
+
+/** Sales funnel stages in their order; won / lost close a deal. */
+export const DEAL_STAGES: { k: DealStage; title: string; tone: Tone }[] = [
+  { k: "new", title: "Новая", tone: "muted" },
+  { k: "qualify", title: "Квалификация", tone: "blue" },
+  { k: "meet", title: "Встреча", tone: "purple" },
+  { k: "proposal", title: "Предложение", tone: "orange" },
+  { k: "won", title: "Выиграна", tone: "green" },
+  { k: "lost", title: "Проиграна", tone: "red" },
+];

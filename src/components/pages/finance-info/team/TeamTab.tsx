@@ -23,7 +23,7 @@ export default function TeamTab({ phases, team, onDelete, openDialog }: Props) {
   const [toDelete, setToDelete] = useState<TeamMember | null>(null);
 
   const tasks = allTasks(phases);
-  const tasksOf = (m: TeamMember): Task[] => tasks.filter((t) => t.assignee === m.ava || t.assigneeName === m.name);
+  const tasksOf = (m: TeamMember): Task[] => tasks.filter((t) => t.assignee === m.id);
 
   const staff = team.filter((m) => m.type === "staff");
   const contractors = team.filter((m) => m.type === "contractor");
@@ -68,7 +68,7 @@ export default function TeamTab({ phases, team, onDelete, openDialog }: Props) {
       <ConfirmModal
         open={!!toDelete}
         question={`Удалить «${toDelete?.name ?? ""}»?`}
-        description={deleteTaskCount ? `Назначен на задач: ${deleteTaskCount}. В задачах имя сохранится.` : "Карточка будет удалена из справочника."}
+        description={deleteTaskCount ? `Назначен на задач: ${deleteTaskCount}. Они останутся без ответственного.` : "Карточка будет удалена из справочника."}
         handleClose={() => setToDelete(null)}
         handleConfirm={() => {
           if (toDelete) onDelete(toDelete.id);

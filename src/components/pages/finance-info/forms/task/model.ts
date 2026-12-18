@@ -16,7 +16,7 @@ export interface TaskDraft {
   priority: Priority;
   status: TaskStatus;
   description: string;
-  assignee: string; // TeamMember.ava
+  assignee: string; // TeamMember id
   // step 2 — budget
   plan: Money;
   fact: Money;
@@ -104,7 +104,7 @@ export function describeDraft(draft: TaskDraft, phases: Phase[], team: TeamMembe
   return {
     phase,
     floor: phase?.floors.find((f) => f.id === draft.floorId),
-    member: team.find((m) => m.ava === draft.assignee),
+    member: team.find((m) => m.id === draft.assignee),
     categoryLabel: CATEGORIES.find((c) => c.id === draft.category)?.label,
     plan,
     fact,
@@ -150,7 +150,7 @@ export function draftToTask(draft: TaskDraft, info: DraftInfo, original?: Task):
     dateStart: startDate ? fmtShort(startDate) : undefined,
     start: startDate || undefined,
     end: endDate || undefined,
-    assignee: member?.ava,
+    assignee: member?.id,
     assigneeName: member?.name,
     assigneeColor: member?.color,
     plan: info.planTotal,

@@ -1,4 +1,4 @@
-import { Deal, TeamMember, deals } from "../data";
+import { Deal, TeamMember } from "../data";
 import { CatKey, FN_CATS } from "../constants";
 import { PhaseFinance, sumBy } from "../utils";
 
@@ -39,7 +39,8 @@ export type CategoryTotals = ReturnType<typeof categoryTotals>;
  * How many apartments must be sold each month so sales cover the remaining
  * construction spend (spread over the months left) plus fixed costs.
  */
-export function breakEven(left: number, a: Assumptions, managers: TeamMember[], soldBy: Record<string, number>) {
+/** `soldBy`: apartments sold this month per manager (TeamMember id). */
+export function breakEven(left: number, a: Assumptions, managers: TeamMember[], soldBy: Record<string, number>, deals: Deal[]) {
   const months = Math.max(a.months, 1);
   const burn = left / months;
   const fixed = a.fixed * 1e6;
@@ -47,7 +48,7 @@ export function breakEven(left: number, a: Assumptions, managers: TeamMember[], 
   const price = a.price * 1e6;
   const exact = price ? cost / price : 0;
   const need = price ? Math.ceil(cost / price) : 0;
-  const sold = sumBy(managers, (m) => soldBy[m.ava] || 0);
+  const sold = sumBy(managers, (m) => soldBy[m.id] || 0);
   const gap = Math.max(need - sold, 0);
   const managerCount = managers.length || 1;
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { TeamMember, deals } from "../data";
+import { Deal, TeamMember } from "../data";
 import { fmtMln } from "../utils";
 import { Avatar, FnCard, ProgressBar } from "../shared/ui";
 import { TargetIcon } from "../shared/icons";
@@ -8,12 +8,14 @@ import { BreakEven, isOpenDeal } from "./calc";
 interface Props {
   be: BreakEven;
   managers: TeamMember[];
+  deals: Deal[];
+  /** apartments sold this month per manager (TeamMember id) */
   soldBy: Record<string, number>;
-  onSoldChange: (ava: string, sold: number) => void;
+  onSoldChange: (memberId: string, sold: number) => void;
 }
 
 /** Team sales target split evenly between sales managers. */
-export default function ManagerGoalsCard({ be, managers, soldBy, onSoldChange }: Props) {
+export default function ManagerGoalsCard({ be, managers, deals, soldBy, onSoldChange }: Props) {
   return (
     <FnCard
       className="manager-goals"
@@ -37,18 +39,26 @@ export default function ManagerGoalsCard({ be, managers, soldBy, onSoldChange }:
       </div>
       <div className="manager-goals-grid">
         {managers.map((m) => (
-          <ManagerCard key={m.id} member={m} be={be} sold={soldBy[m.ava] || 0} onSoldChange={(n) => onSoldChange(m.ava, n)} />
+          <ManagerCard
+            key={m.id}
+            member={m}
+            be={be}
+            openDeals={deals.filter((d) => d.manager === m.id && isOpenDeal(d)).length}
+            sold={soldBy[m.id] || 0}
+            onSoldChange={(n) => onSoldChange(m.id, n)}
+          />
         ))}
       </div>
     </FnCard>
   );
 }
 
-function ManagerCard({ member, be, sold, onSoldChange }: { member: TeamMember; be: BreakEven; sold: number; onSoldChange: (n: number) => void }) {
+function ManagerCard({ member, be, openDeals, sold, onSoldChange }: {
+  member: TeamMember; be: BreakEven; openDeals: number; sold: number; onSoldChange: (n: number) => void;
+}) {
   const target = be.shareApts;
   const done = sold >= target;
   const monthsPerSale = target > 0 ? Math.max(1, Math.round(1 / target)) : 0;
-  const openDeals = deals.filter((d) => d.who === member.ava && isOpenDeal(d)).length;
 
   return (
     <div className="fn-mgr">

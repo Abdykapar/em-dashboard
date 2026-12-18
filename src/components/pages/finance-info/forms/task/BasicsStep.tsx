@@ -102,7 +102,7 @@ export default function BasicsStep({ draft, set, error, phases, team, onAddMembe
       <Field label="Ответственный">
         <div className="assignee-grid">
           {team.map((m) => (
-            <div key={m.id} className={cx("assignee-chip", draft.assignee === m.ava && "selected")} onClick={() => set("assignee", draft.assignee === m.ava ? "" : m.ava)}>
+            <div key={m.id} className={cx("assignee-chip", draft.assignee === m.id && "selected")} onClick={() => set("assignee", draft.assignee === m.id ? "" : m.id)}>
               <div className="a-ava" style={{ background: m.color }}>{m.ava}</div>
               <span>{m.type === "contractor" ? "🔧 " : ""}{m.name}</span>
             </div>

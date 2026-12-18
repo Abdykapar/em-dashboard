@@ -104,7 +104,7 @@ export default function TaskWizard({ open, onClose, phases, team, phaseId, floor
           error={errorsOf(0)}
           phases={phases}
           team={team}
-          onAddMember={() => onAddMember((m) => set("assignee", m.ava))}
+          onAddMember={() => onAddMember((m) => set("assignee", m.id))}
         />
       )}
       {step === 1 && <BudgetStep draft={draft} set={set} info={info} />}

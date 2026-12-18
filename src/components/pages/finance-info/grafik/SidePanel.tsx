@@ -26,7 +26,7 @@ export const amountOf = (t: Task) => fmtNum(t.plan || 0) + " ₸";
 
 /** "Name (role)" of the task's assignee. */
 export function assigneeLabel(t: Task, team: TeamMember[]) {
-  const member = team.find((m) => m.ava === t.assignee || m.name === t.assigneeName);
+  const member = team.find((m) => m.id === t.assignee);
   const name = member?.name ?? t.assigneeName;
   if (!name) return "Не назначен";
   return member?.role ? `${name} (${member.role})` : name;

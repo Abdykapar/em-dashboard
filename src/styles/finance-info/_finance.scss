@@ -64,8 +64,20 @@
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; margin-top: 12px;
     label { display: block; font-size: 12px; color: var(--muted2); margin: 0 0 4px; }
     .row { margin-bottom: 12px; }
-    input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; background: var(--gray-light); color: var(--text); }
-    input:focus { outline: none; border-color: var(--blue); background: var(--white); }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; background: var(--gray-light); color: var(--text); }
+    input:focus, select:focus { outline: none; border-color: var(--blue); background: var(--white); }
+    input.invalid { border-color: var(--red); }
+  }
+  .fn-error { font-size: 12px; color: var(--red); margin-top: 4px; }
+
+  // deals (sales funnel of the object), laid out like the sales plan
+  .fn-card.deals-card { box-shadow: inset 3px 0 0 var(--orange); }
+  .deals-add-actions { display: flex; justify-content: flex-end; }
+  .deals-table { margin-top: 14px; }
+  .deal-select {
+    font: inherit; font-size: 12px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 7px;
+    background: var(--white); color: var(--text); cursor: pointer; max-width: 100%;
+    &.tt-status { border-color: transparent; font-weight: 500; }
   }
 
   // manager goals

@@ -96,7 +96,7 @@ function TaskRow({ row, team, paid, selected, onSelect, onPay }: {
   const { task, floor, range } = row;
   const st = TASK_STATUS[task.status];
   const late = isLate(row);
-  const member = team.find((m) => m.ava === task.assignee || m.name === task.assigneeName);
+  const member = team.find((m) => m.id === task.assignee);
   const days = range ? daysBetween(range.start, range.end) + 1 : null;
 
   return (

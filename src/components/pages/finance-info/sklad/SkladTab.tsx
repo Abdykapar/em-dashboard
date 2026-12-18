@@ -1,5 +1,5 @@
 import React from "react";
-import { Delivery, Material, Operation } from "../data";
+import { Delivery, Material, Need, Operation } from "../data";
 import { OpenDialog } from "../forms/FinanceDialogs";
 import MaterialsTable from "./MaterialsTable";
 import OperationsFeed from "./OperationsFeed";
@@ -11,12 +11,13 @@ interface Props {
   materials: Material[];
   operations: Operation[];
   deliveries: Delivery[];
+  needs: Need[];
   openDialog: OpenDialog;
 }
 
 export type MaterialLookup = (id: string) => Material | undefined;
 
-export default function SkladTab({ materials, operations, deliveries, openDialog }: Props) {
+export default function SkladTab({ materials, operations, deliveries, needs, openDialog }: Props) {
   const materialById: MaterialLookup = (id) => materials.find((m) => m.id === id);
 
   return (
@@ -30,7 +31,7 @@ export default function SkladTab({ materials, operations, deliveries, openDialog
 
       <div className="grid-2 align-start">
         <DeliveriesCard deliveries={deliveries} materialById={materialById} openDialog={openDialog} />
-        <NeedsTable materials={materials} openDialog={openDialog} />
+        <NeedsTable needs={needs} openDialog={openDialog} />
       </div>
     </div>
   );

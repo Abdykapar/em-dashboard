@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Delivery, Material, Operation, TeamMember } from "../data";
+import { Delivery, DeliveryInput, Material, OperationInput, TeamMember } from "../data";
 import { DELIVERY_STATUS } from "../constants";
 import { fmtNum, isoToday, parseIso } from "../utils";
-import { nowStamp } from "../hooks/useFinanceInfoState";
 import FiDialog, { FormFooter } from "./FiDialog";
 import { Field, SimpleSelect, fieldClass, num } from "./fields";
 
@@ -100,13 +99,15 @@ export function MaterialForm({ open, onClose, materials, onSave }: {
 // ── Stock in / out ──
 export function StockOpForm({ open, onClose, type, materialId, materials, team, onSave }: {
   open: boolean; onClose: () => void; type: "in" | "out"; materialId?: string; materials: Material[]; team: TeamMember[];
-  onSave: (op: Omit<Operation, "unit">) => string | null;
+  /** resolves to an error message to show, or null */
+  onSave: (op: OperationInput) => Promise<string | null | undefined>;
 }) {
   const staff = team.filter((m) => m.type === "staff");
+  const staffOptions = [["", "— Не указан —"] as const, ...staff.map((s) => [s.id, s.name] as const)];
   const [mat, setMat] = useState(materialId || materials[0]?.id || "");
   const [qty, setQty] = useState("");
   const [date, setDate] = useState(isoToday());
-  const [who, setWho] = useState(staff[0]?.name || "");
+  const [who, setWho] = useState(staff[0]?.id || "");
   const [zone, setZone] = useState(ZONES[0]);
   const [supplier, setSupplier] = useState("");
   const [comment, setComment] = useState("");
@@ -117,10 +118,19 @@ export function StockOpForm({ open, onClose, type, materialId, materials, team, 
   const m = materials.find((x) => x.id === mat);
   const qtyErr = !tried ? "" : num(qty) <= 0 ? "Укажите количество" : !isIn && m && num(qty) > m.qty ? `Недостаточно на складе: ${fmtNum(m.qty)} ${m.unit}` : "";
 
-  const save = () => {
+  const save = async () => {
     setTried(true);
     if (!mat || num(qty) <= 0 || (!isIn && m && num(qty) > m.qty)) return;
-    const err = onSave({ type, mat, qty: num(qty), whon: who || "—", phase: zone, ...nowStamp(date), supplier: isIn ? supplier.trim() || undefined : undefined, comment: comment.trim() || undefined });
+    const err = await onSave({
+      type,
+      mat,
+      qty: num(qty),
+      performedBy: who || undefined,
+      phase: zone,
+      day: date,
+      supplier: isIn ? supplier.trim() || undefined : undefined,
+      comment: comment.trim() || undefined,
+    });
     if (err) setSaveErr(err);
   };
 
@@ -142,7 +152,7 @@ export function StockOpForm({ open, onClose, type, materialId, materials, team, 
       </div>
       <div className="form-row cols2">
         <Field label="Ответственный">
-          <SimpleSelect value={who} onChange={setWho} options={staff.map((s) => s.name)} />
+          <SimpleSelect value={who} onChange={setWho} options={staffOptions} />
         </Field>
         <Field label="Этаж / Зона">
           <SimpleSelect value={zone} onChange={setZone} options={ZONE_OPTIONS} />
@@ -164,7 +174,7 @@ export function StockOpForm({ open, onClose, type, materialId, materials, team, 
 
 // ── Delivery ──
 export function DeliveryForm({ open, onClose, materialId, materials, onSave }: {
-  open: boolean; onClose: () => void; materialId?: string; materials: Material[]; onSave: (d: Delivery) => void;
+  open: boolean; onClose: () => void; materialId?: string; materials: Material[]; onSave: (d: DeliveryInput) => void;
 }) {
   const [mat, setMat] = useState(materialId || materials[0]?.id || "");
   const m = materials.find((x) => x.id === mat);
